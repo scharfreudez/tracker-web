@@ -4,7 +4,7 @@ import { html, render, useState, useEffect, useMemo, useErrorBoundary } from "./
 try { const f = document.getElementById("gfonts"); if (f) f.media = "all"; } catch {}
 
 // Public settings only (no secrets).
-const CFG = { api: "https://hxnfvmhtrwrfdevcrqus.supabase.co/functions/v1/tracker/api", bot: "SyapBos_bot", version: "7" };
+const CFG = { api: "https://hxnfvmhtrwrfdevcrqus.supabase.co/functions/v1/tracker/api", bot: "SyapBos_bot", version: "8" };
 const TG_HASH = (() => { try { return new URLSearchParams(location.hash.slice(1)).get("tgWebAppData") || ""; } catch { return ""; } })();
 const tga = () => (window.Telegram && window.Telegram.WebApp) || null;
 const tgInitData = () => (tga() && tga().initData) || TG_HASH;
@@ -39,7 +39,7 @@ const THEMES = {
     c: ["#F1F4F8", "#FFFFFF", "#DDE3EA", "#EEF1F5", "#0F172A", "#334155", "#475569", "#5B6B80", "#F7F9FB", "#94A3B8", "#FFFFFF", "#CBD5E1", "#1D4ED8", "#FFFFFF", "#EEF3FF", "#B42318", "#FDA29B", "#ECFDF3", "#ABEFC6", "#085D3A", "#FFFAEB", "#FEDF89", "#7A2E0E", "#F97066", "#0B1B33", "#0B1B33", "#FFFFFF", "#A9B8CF", "#0B1B33", "#7CA2FF", "#FFFFFF", "#0B1B33", "transparent", "#2D4466", "#E2E8F0"],
     p: ["#E9EEF4", "#334155", "#FEF0C7", "#7A2E0E", "#FEE4E2", "#912018", "#DCFAE6", "#085D3A", "#E0EAFF", "#1E3A8A"], sw: ["#0B1B33", "#7CA2FF"] }),
   cute: P({ n: ["Imut", "Cute"], dark: 0, font: "'Nunito',system-ui,sans-serif", hfont: "'Fredoka','Nunito',sans-serif", r: 22, rc: 14,
-    c: ["#FFF4F7", "#FFFFFF", "#F6D5E1", "#FBE7EE", "#3F2633", "#5C3B4C", "#7A5566", "#8E6677", "#FFF8FA", "#D99AB4", "#FFFFFF", "#EEC1D2", "#C2356F", "#FFFFFF", "#FDE8F0", "#C0262D", "#F4A6AB", "#E6F8EF", "#A9E4C6", "#1B6B45", "#FFF6DB", "#F7D98C", "#7A4A00", "#C2356F", "#FFFFFF", "#FFE3EC", "#3F2633", "#7A5566", "#F6D5E1", "#C2356F", "#C2356F", "#FFFFFF", "#FFFFFF", "#EEC1D2", "#5C3B4C"],
+    c: ["#FFF4F7", "#FFFFFF", "#F6D5E1", "#FBE7EE", "#3F2633", "#5C3B4C", "#7A5566", "#8E6677", "#FFF8FA", "#D99AB4", "#FFFFFF", "#EEC1D2", "#C2356F", "#FFFFFF", "#FDE8F0", "#C0262D", "#F4A6AB", "#E6F8EF", "#A9E4C6", "#1B6B45", "#FFF6DB", "#F7D98C", "#7A4A00", "#C2356F", "#FFFFFF", "#FFE3EC", "#3F2633", "#7A5566", "#F6D5E1", "#A3285A", "#C2356F", "#FFFFFF", "#FFFFFF", "#EEC1D2", "#5C3B4C"],
     p: ["#F3EAF8", "#5B3E73", "#FFF0CC", "#7A4A00", "#FFE3E6", "#9B1C23", "#D9F5E6", "#1B6B45", "#E4ECFF", "#2F3F8F"], sw: ["#FFE3EC", "#C2356F"] }),
   classic: P({ n: ["Klasik", "Classic"], dark: 0, font: "'Source Sans 3',system-ui,sans-serif", hfont: "'Playfair Display',Georgia,serif", r: 4, rc: 3,
     c: ["#F3EEE4", "#FFFDF7", "#D9CFBD", "#ECE5D8", "#2A241F", "#4A4037", "#5E5449", "#736759", "#F8F3EA", "#A8997F", "#FFFDF7", "#CDBFA8", "#1F3A5F", "#FFFDF7", "#E7EDF4", "#8E2424", "#D9A9A2", "#EAF1E6", "#BFD3B5", "#2E5527", "#F7EED8", "#E2CD9B", "#6A4A0C", "#E8C77A", "#1F3A5F", "#1F3A5F", "#FFFDF7", "#C9D3E0", "#1F3A5F", "#E8C77A", "#FFFDF7", "#1F3A5F", "transparent", "#4A6587", "#FFFDF7"],
@@ -246,8 +246,10 @@ function App() {
           </div></details>
       </div>
     </div>
-    <nav class="tabs" role="tablist">${tabs.map(([k, label, n]) => html`<button role="tab" aria-selected=${tab === k} class=${"tab" + (tab === k ? " on" : "")} onClick=${() => setTab(k)}>${label}${n ? html`<span class="badge">${n}</span>` : null}</button>`)}</nav>
   </div></header>
+  <div class="tabbar"><div class="wrap">
+    <nav class="tabs" role="tablist">${tabs.map(([k, label, n]) => html`<button role="tab" aria-selected=${tab === k} class=${"tab" + (tab === k ? " on" : "")} onClick=${() => setTab(k)}>${label}${n ? html`<span class="badge">${n}</span>` : null}</button>`)}</nav>
+  </div></div>
   <div class="layout">
     <main class="main">
       ${msg ? html`<div class="toast"><p class=${msg.ok ? "ok" : "err"} role="status" style=${msg.ok ? "" : "background:var(--surface);border:1px solid var(--dangerline);border-radius:var(--rc);padding:8px 10px"}>${msg.text} <button class="btn sm" style="margin-left:8px" onClick=${() => setMsg(null)} aria-label="OK">OK</button></p></div>` : null}
@@ -322,7 +324,7 @@ function Detail({ x, t, L, name, act, close, me }) {
   if (x.can.ret) acts.push(["d", t.giveBack, () => { if (!note.trim()) { setErr(t.needNote); return; } act("task.return", { id: x.id, note, time: rt }); }]);
   if (x.can.direct) acts.push(["", t.direct, () => act("task.direct", { id: x.id, note })]);
   const noAct = !acts.length && !x.can.edit;
-  return html`<section class="card" id="detail" style="scroll-margin-top:12px">
+  return html`<section class="card" id="detail" style="scroll-margin-top:76px">
     <div class="kv" style="align-items:center"><span>${t.detail}</span><button class="btn sm" aria-label=${t.close} onClick=${close}>✕</button></div>
     <h2 style="font-size:18px">${x.title}</h2>
     <div class="btns"><${Pill} k=${x.status}>${t.st[x.status]}<//>${x.changed ? html`<span class="pill p-changed">${t.changed}</span>` : null}</div>
