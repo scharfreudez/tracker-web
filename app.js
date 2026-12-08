@@ -4,7 +4,7 @@ import { html, render, useState, useEffect, useMemo, useErrorBoundary } from "./
 try { const f = document.getElementById("gfonts"); if (f) f.media = "all"; } catch {}
 
 // Public settings only (no secrets).
-const CFG = { api: "https://hxnfvmhtrwrfdevcrqus.supabase.co/functions/v1/tracker/api", bot: "SyapBos_bot", version: "9" };
+const CFG = { api: "https://hxnfvmhtrwrfdevcrqus.supabase.co/functions/v1/tracker/api", bot: "SyapBos_bot", version: "10" };
 const TG_HASH = (() => { try { return new URLSearchParams(location.hash.slice(1)).get("tgWebAppData") || ""; } catch { return ""; } })();
 const tga = () => (window.Telegram && window.Telegram.WebApp) || null;
 const tgInitData = () => (tga() && tga().initData) || TG_HASH;
@@ -35,10 +35,10 @@ const THEMES = {
   purple: P({ n: ["Ungu", "Purple"], dark: 0, font: "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif", hfont: "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif", hw: 800, r: 16, rc: 10,
     c: ["#FFFFFF", "#FFFFFF", "#E7E3EE", "#EFEBF5", "#1F1B24", "#3A3442", "#6B6575", "#6B6575", "#F6F3FB", "#CFC8DB", "#FFFFFF", "#D9D3E4", "#4B2E83", "#FFFFFF", "#F1ECF9", "#B42318", "#F4B4AE", "#E6F4F1", "#B5DDD2", "#00695C", "#FFF4EA", "#F3CDA8", "#8A3A07", "#4B2E83", "#FFFFFF", "#FFFFFF", "#1F1B24", "#6B6575", "#FFFFFF", "#4B2E83", "#4B2E83", "#FFFFFF", "#F6F3FB", "#E7E3EE", "#3A3442"],
     p: ["#F1EEF6", "#3A3442", "#FFF1E3", "#8A3A07", "#FDE7E5", "#9B1C1C", "#E3F4EF", "#00695C", "#F1ECF9", "#4B2E83"], sw: ["#FFFFFF", "#4B2E83"] }),
-  lime: P({ n: ["Lime", "Lime"], dark: 0, font: "'Bricolage Grotesque',system-ui,sans-serif", hfont: "'Bricolage Grotesque',system-ui,sans-serif", hw: 800, track: "-0.02em", r: 18, rc: 12,
+  lime: P({ n: ["Default - Lime", "Default - Lime"], dark: 0, font: "'Bricolage Grotesque',system-ui,sans-serif", hfont: "'Bricolage Grotesque',system-ui,sans-serif", hw: 800, track: "-0.02em", r: 18, rc: 12,
     c: ["#F7F5EF", "#FFFFFF", "#0A0F0D", "#E4E2D9", "#111111", "#2B2F2C", "#4E544F", "#545A55", "#F3F6E4", "#0A0F0D", "#FFFFFF", "#0A0F0D", "#2F6B1E", "#FFFFFF", "#EEF7C9", "#B3261E", "#B3261E", "#E7F6DF", "#0A0F0D", "#1E5B12", "#FFF6CF", "#0A0F0D", "#6B4A00", "#122922", "#D6EE30", "#122922", "#F7F7F2", "#B9C9C1", "#0A0F0D", "#D6EE30", "#D6EE30", "#122922", "transparent", "#3E5A50", "#E8EFE9"],
     p: ["#F3F1EA", "#2B2F2C", "#FFF1B8", "#5C3F00", "#FCD9D4", "#8C1D16", "#D6EE30", "#122922", "#DCEFFA", "#143E5C"], sw: ["#122922", "#D6EE30"],
-    x: { "--bw": "2px", "--ink": "#0A0F0D", "--shadow": "4px 5px 0 #0A0F0D", "--bshadow": "3px 3px 0 #0A0F0D", "--btnbg": "#D6EE30", "--btnfg": "#122922" } }),
+    x: { "--ink": "#0A0F0D", "--btnbg": "#D6EE30", "--btnfg": "#122922" } }),
   professional: P({ n: ["Profesional", "Professional"], dark: 0, font: "'IBM Plex Sans',Inter,system-ui,sans-serif", hfont: "'IBM Plex Sans',Inter,sans-serif", r: 8, rc: 6,
     c: ["#F1F4F8", "#FFFFFF", "#DDE3EA", "#EEF1F5", "#0F172A", "#334155", "#475569", "#5B6B80", "#F7F9FB", "#94A3B8", "#FFFFFF", "#CBD5E1", "#1D4ED8", "#FFFFFF", "#EEF3FF", "#B42318", "#FDA29B", "#ECFDF3", "#ABEFC6", "#085D3A", "#FFFAEB", "#FEDF89", "#7A2E0E", "#F97066", "#0B1B33", "#0B1B33", "#FFFFFF", "#A9B8CF", "#0B1B33", "#7CA2FF", "#FFFFFF", "#0B1B33", "transparent", "#2D4466", "#E2E8F0"],
     p: ["#E9EEF4", "#334155", "#FEF0C7", "#7A2E0E", "#FEE4E2", "#912018", "#DCFAE6", "#085D3A", "#E0EAFF", "#1E3A8A"], sw: ["#0B1B33", "#7CA2FF"] }),
@@ -49,17 +49,20 @@ const THEMES = {
     c: ["#F3EEE4", "#FFFDF7", "#D9CFBD", "#ECE5D8", "#2A241F", "#4A4037", "#5E5449", "#736759", "#F8F3EA", "#A8997F", "#FFFDF7", "#CDBFA8", "#1F3A5F", "#FFFDF7", "#E7EDF4", "#8E2424", "#D9A9A2", "#EAF1E6", "#BFD3B5", "#2E5527", "#F7EED8", "#E2CD9B", "#6A4A0C", "#E8C77A", "#1F3A5F", "#1F3A5F", "#FFFDF7", "#C9D3E0", "#1F3A5F", "#E8C77A", "#FFFDF7", "#1F3A5F", "transparent", "#4A6587", "#FFFDF7"],
     p: ["#ECE5D8", "#4A4037", "#F2E5C4", "#6A4A0C", "#F4E0DA", "#7A1F1F", "#E0EADA", "#2E5527", "#E7EDF4", "#1F3A5F"], sw: ["#1F3A5F", "#E8C77A"] }),
 };
-const TKEYS = ["purple", "lime", "professional", "cute", "classic"];
+const TKEYS = ["lime", "purple", "professional", "cute", "classic"];
 const VARS = ["bg", "surface", "border", "line", "text", "text2", "muted", "subtle", "soft", "strongborder", "inputbg", "inputborder", "accent", "onaccent", "accentsoft", "danger", "dangerline", "successbg", "successline", "successtext", "warnbg", "warnline", "warntext", "badgebg", "badgetext", "hbg", "htext", "hmuted", "hborder", "haccent", "uselbg", "useltext", "ubg", "uborder", "utext"];
 const PV = ["pt-bg", "pt-fg", "pd-bg", "pd-fg", "pr-bg", "pr-fg", "pc-bg", "pc-fg", "pi-bg", "pi-fg"];
 function applyTheme(k) {
-  const t = THEMES[k] || THEMES.purple, s = document.documentElement.style;
+  const t = THEMES[k] || THEMES.lime, s = document.documentElement.style;
   VARS.forEach((v, i) => s.setProperty(`--${v}`, t.c[i]));
   PV.forEach((v, i) => s.setProperty(`--${v}`, t.p[i]));
   s.setProperty("--r", t.r + "px"); s.setProperty("--rc", t.rc + "px");
   s.setProperty("--font", t.font); s.setProperty("--hfont", t.hfont); s.setProperty("--htrack", t.track || "0"); s.setProperty("--hw", String(t.hw || 700));
-  ["--bw", "--ink", "--shadow", "--bshadow", "--btnbg", "--btnfg"].forEach((v) => s.removeProperty(v));
-  Object.entries(t.x || {}).forEach(([k, v]) => s.setProperty(k, v));
+  // Base look for every theme (from Lime): thick ink borders and hard offset shadows in the theme's own ink colour.
+  const x = t.x || {}, ink = x["--ink"] || t.c[4];
+  s.setProperty("--ink", ink); s.setProperty("--bw", "2px");
+  s.setProperty("--shadow", `4px 5px 0 ${ink}`); s.setProperty("--bshadow", `3px 3px 0 ${ink}`);
+  s.setProperty("--btnbg", x["--btnbg"] || t.c[12]); s.setProperty("--btnfg", x["--btnfg"] || t.c[13]);
   s.setProperty("color-scheme", t.dark ? "dark" : "light");
 }
 
@@ -200,7 +203,7 @@ function Login({ L, error }) {
 // ---------- app ----------
 function App() {
   const [L, setL] = useState(store.get("tt_lang") || "en");
-  const [theme, setTheme] = useState(store.get("tt_theme") || "purple");
+  const [theme, setTheme] = useState(store.get("tt_theme") || "lime");
   const [phase, setPhase] = useState("boot");
   const [loginErr, setLoginErr] = useState("");
   const [d, setD] = useState(null);
