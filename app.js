@@ -4,7 +4,7 @@ import { html, render, useState, useEffect, useMemo, useErrorBoundary } from "./
 try { const f = document.getElementById("gfonts"); if (f) f.media = "all"; } catch {}
 
 // Public settings only (no secrets).
-const CFG = { api: "https://hxnfvmhtrwrfdevcrqus.supabase.co/functions/v1/tracker/api", bot: "SyapBos_bot", version: "8" };
+const CFG = { api: "https://hxnfvmhtrwrfdevcrqus.supabase.co/functions/v1/tracker/api", bot: "SyapBos_bot", version: "9" };
 const TG_HASH = (() => { try { return new URLSearchParams(location.hash.slice(1)).get("tgWebAppData") || ""; } catch { return ""; } })();
 const tga = () => (window.Telegram && window.Telegram.WebApp) || null;
 const tgInitData = () => (tga() && tga().initData) || TG_HASH;
@@ -35,6 +35,10 @@ const THEMES = {
   purple: P({ n: ["Ungu", "Purple"], dark: 0, font: "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif", hfont: "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif", hw: 800, r: 16, rc: 10,
     c: ["#FFFFFF", "#FFFFFF", "#E7E3EE", "#EFEBF5", "#1F1B24", "#3A3442", "#6B6575", "#6B6575", "#F6F3FB", "#CFC8DB", "#FFFFFF", "#D9D3E4", "#4B2E83", "#FFFFFF", "#F1ECF9", "#B42318", "#F4B4AE", "#E6F4F1", "#B5DDD2", "#00695C", "#FFF4EA", "#F3CDA8", "#8A3A07", "#4B2E83", "#FFFFFF", "#FFFFFF", "#1F1B24", "#6B6575", "#FFFFFF", "#4B2E83", "#4B2E83", "#FFFFFF", "#F6F3FB", "#E7E3EE", "#3A3442"],
     p: ["#F1EEF6", "#3A3442", "#FFF1E3", "#8A3A07", "#FDE7E5", "#9B1C1C", "#E3F4EF", "#00695C", "#F1ECF9", "#4B2E83"], sw: ["#FFFFFF", "#4B2E83"] }),
+  lime: P({ n: ["Lime", "Lime"], dark: 0, font: "'Bricolage Grotesque',system-ui,sans-serif", hfont: "'Bricolage Grotesque',system-ui,sans-serif", hw: 800, track: "-0.02em", r: 18, rc: 12,
+    c: ["#F7F5EF", "#FFFFFF", "#0A0F0D", "#E4E2D9", "#111111", "#2B2F2C", "#4E544F", "#545A55", "#F3F6E4", "#0A0F0D", "#FFFFFF", "#0A0F0D", "#2F6B1E", "#FFFFFF", "#EEF7C9", "#B3261E", "#B3261E", "#E7F6DF", "#0A0F0D", "#1E5B12", "#FFF6CF", "#0A0F0D", "#6B4A00", "#122922", "#D6EE30", "#122922", "#F7F7F2", "#B9C9C1", "#0A0F0D", "#D6EE30", "#D6EE30", "#122922", "transparent", "#3E5A50", "#E8EFE9"],
+    p: ["#F3F1EA", "#2B2F2C", "#FFF1B8", "#5C3F00", "#FCD9D4", "#8C1D16", "#D6EE30", "#122922", "#DCEFFA", "#143E5C"], sw: ["#122922", "#D6EE30"],
+    x: { "--bw": "2px", "--ink": "#0A0F0D", "--shadow": "4px 5px 0 #0A0F0D", "--bshadow": "3px 3px 0 #0A0F0D", "--btnbg": "#D6EE30", "--btnfg": "#122922" } }),
   professional: P({ n: ["Profesional", "Professional"], dark: 0, font: "'IBM Plex Sans',Inter,system-ui,sans-serif", hfont: "'IBM Plex Sans',Inter,sans-serif", r: 8, rc: 6,
     c: ["#F1F4F8", "#FFFFFF", "#DDE3EA", "#EEF1F5", "#0F172A", "#334155", "#475569", "#5B6B80", "#F7F9FB", "#94A3B8", "#FFFFFF", "#CBD5E1", "#1D4ED8", "#FFFFFF", "#EEF3FF", "#B42318", "#FDA29B", "#ECFDF3", "#ABEFC6", "#085D3A", "#FFFAEB", "#FEDF89", "#7A2E0E", "#F97066", "#0B1B33", "#0B1B33", "#FFFFFF", "#A9B8CF", "#0B1B33", "#7CA2FF", "#FFFFFF", "#0B1B33", "transparent", "#2D4466", "#E2E8F0"],
     p: ["#E9EEF4", "#334155", "#FEF0C7", "#7A2E0E", "#FEE4E2", "#912018", "#DCFAE6", "#085D3A", "#E0EAFF", "#1E3A8A"], sw: ["#0B1B33", "#7CA2FF"] }),
@@ -44,17 +48,8 @@ const THEMES = {
   classic: P({ n: ["Klasik", "Classic"], dark: 0, font: "'Source Sans 3',system-ui,sans-serif", hfont: "'Playfair Display',Georgia,serif", r: 4, rc: 3,
     c: ["#F3EEE4", "#FFFDF7", "#D9CFBD", "#ECE5D8", "#2A241F", "#4A4037", "#5E5449", "#736759", "#F8F3EA", "#A8997F", "#FFFDF7", "#CDBFA8", "#1F3A5F", "#FFFDF7", "#E7EDF4", "#8E2424", "#D9A9A2", "#EAF1E6", "#BFD3B5", "#2E5527", "#F7EED8", "#E2CD9B", "#6A4A0C", "#E8C77A", "#1F3A5F", "#1F3A5F", "#FFFDF7", "#C9D3E0", "#1F3A5F", "#E8C77A", "#FFFDF7", "#1F3A5F", "transparent", "#4A6587", "#FFFDF7"],
     p: ["#ECE5D8", "#4A4037", "#F2E5C4", "#6A4A0C", "#F4E0DA", "#7A1F1F", "#E0EADA", "#2E5527", "#E7EDF4", "#1F3A5F"], sw: ["#1F3A5F", "#E8C77A"] }),
-  malam: P({ n: ["Malam", "Night"], dark: 1, font: "Inter,system-ui,sans-serif", hfont: "Inter,system-ui,sans-serif", r: 12, rc: 8,
-    c: ["#0F1217", "#171B22", "#262C36", "#20252E", "#E6E8EC", "#C9CED6", "#A0A7B4", "#8C94A1", "#1F242D", "#4A5160", "#0F1217", "#353C48", "#6EA8FE", "#0B1220", "#16213A", "#F97066", "#7A2A24", "#0F2E20", "#1F5A3D", "#75E0A7", "#3A2A0A", "#6B4E12", "#FEC84B", "#F97066", "#0F1217", "#171B22", "#E6E8EC", "#A0A7B4", "#262C36", "#6EA8FE", "#E6E8EC", "#0F1217", "transparent", "#353C48", "#C9CED6"],
-    p: ["#262C36", "#D0D5DD", "#3A2A0A", "#FEC84B", "#3D1714", "#FDA29B", "#0F2E20", "#75E0A7", "#1B2840", "#BBD3FF"], sw: ["#0F1217", "#6EA8FE"] }),
-  devlight: P({ n: ["DevTools Terang", "DevTools Light"], dark: 0, font: "Inter,system-ui,sans-serif", hfont: "Figtree,Inter,sans-serif", track: "-0.02em", r: 10, rc: 8,
-    c: ["#FBFCFD", "#FFFFFF", "#E3E5E8", "#F2F3F6", "#181B1F", "#3A3F46", "#656970", "#656970", "#F2F3F6", "#B6BBC2", "#FFFFFF", "#D3D7DD", "#0A72DA", "#FFFFFF", "#E5F0FE", "#C4232B", "#F3B3B6", "#EAF7EF", "#B5E2C4", "#1C7A3D", "#FFF7E6", "#F7D79A", "#7A4B00", "#0A72DA", "#FFFFFF", "#FFFFFF", "#181B1F", "#656970", "#E3E5E8", "#0A72DA", "#181B1F", "#FFFFFF", "#FFFFFF", "#D3D7DD", "#3A3F46"],
-    p: ["#F2F3F6", "#3A3F46", "#FFF1D6", "#7A4B00", "#FDE4E5", "#A51D24", "#E3F5EA", "#1C7A3D", "#E5F0FE", "#004FA7"], sw: ["#FFFFFF", "#0A72DA"] }),
-  devdark: P({ n: ["DevTools Gelap", "DevTools Dark"], dark: 1, font: "Inter,system-ui,sans-serif", hfont: "Figtree,Inter,sans-serif", track: "-0.02em", r: 10, rc: 8,
-    c: ["#090C11", "#12161C", "#23282F", "#1A1E25", "#F3F5F8", "#D2D7DE", "#9CA5B1", "#8B94A0", "#1A1E25", "#3A414B", "#090C11", "#2E343C", "#438DE8", "#090C11", "#23344A", "#E9504D", "#5A2224", "#10291B", "#1E4D31", "#5FD18A", "#2E2209", "#5C4413", "#F5C451", "#438DE8", "#090C11", "#090C11", "#F3F5F8", "#9CA5B1", "#23282F", "#6AA7F0", "#F3F5F8", "#090C11", "transparent", "#2E343C", "#D2D7DE"],
-    p: ["#1A1E25", "#D2D7DE", "#2E2209", "#F5C451", "#3A1516", "#F4A4A2", "#10291B", "#5FD18A", "#23344A", "#BBD6FA"], sw: ["#090C11", "#438DE8"] }),
 };
-const TKEYS = ["purple", "professional", "cute", "classic", "malam", "devlight", "devdark"];
+const TKEYS = ["purple", "lime", "professional", "cute", "classic"];
 const VARS = ["bg", "surface", "border", "line", "text", "text2", "muted", "subtle", "soft", "strongborder", "inputbg", "inputborder", "accent", "onaccent", "accentsoft", "danger", "dangerline", "successbg", "successline", "successtext", "warnbg", "warnline", "warntext", "badgebg", "badgetext", "hbg", "htext", "hmuted", "hborder", "haccent", "uselbg", "useltext", "ubg", "uborder", "utext"];
 const PV = ["pt-bg", "pt-fg", "pd-bg", "pd-fg", "pr-bg", "pr-fg", "pc-bg", "pc-fg", "pi-bg", "pi-fg"];
 function applyTheme(k) {
@@ -63,8 +58,50 @@ function applyTheme(k) {
   PV.forEach((v, i) => s.setProperty(`--${v}`, t.p[i]));
   s.setProperty("--r", t.r + "px"); s.setProperty("--rc", t.rc + "px");
   s.setProperty("--font", t.font); s.setProperty("--hfont", t.hfont); s.setProperty("--htrack", t.track || "0"); s.setProperty("--hw", String(t.hw || 700));
+  ["--bw", "--ink", "--shadow", "--bshadow", "--btnbg", "--btnfg"].forEach((v) => s.removeProperty(v));
+  Object.entries(t.x || {}).forEach(([k, v]) => s.setProperty(k, v));
   s.setProperty("color-scheme", t.dark ? "dark" : "light");
 }
+
+
+// ---------- click animations: each kind of control reacts differently ----------
+const FX_COLORS = ["var(--accent)", "var(--haccent)", "#F6DB5B", "#F06859", "#B7AEF3", "#5FD18A"];
+function fxClass(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); el.addEventListener("animationend", () => el.classList.remove(cls), { once: true }); }
+function fxConfetti(el) {
+  const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  for (let i = 0; i < 18; i++) {
+    const b = document.createElement("i"), a = (Math.PI * 2 * i) / 18 + Math.random() * 0.4, d = 50 + Math.random() * 70;
+    b.className = "fx-bit"; b.style.left = cx + "px"; b.style.top = cy + "px"; b.style.background = FX_COLORS[i % FX_COLORS.length];
+    b.style.setProperty("--dx", Math.cos(a) * d + "px"); b.style.setProperty("--dy", Math.sin(a) * d - 30 + "px"); b.style.setProperty("--rot", Math.random() * 540 + "deg");
+    if (i % 3 === 0) b.style.borderRadius = "999px";
+    document.body.appendChild(b); setTimeout(() => b.remove(), 1000);
+  }
+}
+function fxStamp(el) {
+  const r = el.getBoundingClientRect(), s = document.createElement("div");
+  s.className = "fx-stamp"; s.textContent = "✓ OK"; s.style.left = r.left + r.width / 2 + "px"; s.style.top = r.top - 10 + "px";
+  document.body.appendChild(s); setTimeout(() => s.remove(), 950);
+}
+function fxRipple(el, e) {
+  const r = el.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2.2, s = document.createElement("span");
+  s.className = "fx-ripple"; s.style.width = s.style.height = d + "px";
+  s.style.left = (e.clientX || r.left + r.width / 2) - r.left - d / 2 + "px"; s.style.top = (e.clientY || r.top + r.height / 2) - r.top - d / 2 + "px";
+  el.appendChild(s); setTimeout(() => s.remove(), 600);
+}
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.addEventListener("click", (e) => {
+  const el = e.target.closest && e.target.closest("button, summary, a.chip, a.btn");
+  if (!el || el.disabled) return;
+  const kind = el.dataset.fx;
+  if (kind === "confetti") { fxConfetti(el); fxRipple(el, e); }
+  else if (kind === "stamp") { fxStamp(el); fxRipple(el, e); }
+  else if (kind === "shake") fxClass(el, "fx-shake");
+  else if (el.classList.contains("fab")) fxClass(el, "fx-spin");
+  else if (el.classList.contains("tab")) fxClass(el, "fx-pop");
+  else if (el.tagName === "SUMMARY") fxClass(el, "fx-twirl");
+  else if (el.classList.contains("chip")) fxClass(el, "fx-jelly");
+  else if (el.classList.contains("row")) fxClass(el, "fx-sweep");
+  else if (el.classList.contains("btn")) fxRipple(el, e);
+}, true);
 
 // ---------- text ----------
 const T = {
@@ -319,10 +356,10 @@ function Detail({ x, t, L, name, act, close, me }) {
   useEffect(() => { setNote(""); setErr(""); setNd(""); setNtm(""); setNp(""); }, [x.id]);
   const badge = (v, lim) => v ? html` <${Pill} k=${new Date(v) <= new Date(lim) ? "checked" : "returned"}>${new Date(v) <= new Date(lim) ? t.onTime : t.late}<//>` : null;
   const acts = [];
-  if (x.can.done) acts.push(["p", t.markDone, () => act("task.done", { id: x.id, note })]);
-  if (x.can.check) acts.push(["p", x.step + 1 >= x.levels ? t.checkClose : t.checkPass, () => act("task.check", { id: x.id, note })]);
-  if (x.can.ret) acts.push(["d", t.giveBack, () => { if (!note.trim()) { setErr(t.needNote); return; } act("task.return", { id: x.id, note, time: rt }); }]);
-  if (x.can.direct) acts.push(["", t.direct, () => act("task.direct", { id: x.id, note })]);
+  if (x.can.done) acts.push(["p", t.markDone, () => act("task.done", { id: x.id, note }), "confetti"]);
+  if (x.can.check) acts.push(["p", x.step + 1 >= x.levels ? t.checkClose : t.checkPass, () => act("task.check", { id: x.id, note }), "stamp"]);
+  if (x.can.ret) acts.push(["d", t.giveBack, () => { if (!note.trim()) { setErr(t.needNote); return; } act("task.return", { id: x.id, note, time: rt }); }, "shake"]);
+  if (x.can.direct) acts.push(["", t.direct, () => act("task.direct", { id: x.id, note }), "stamp"]);
   const noAct = !acts.length && !x.can.edit;
   return html`<section class="card" id="detail" style="scroll-margin-top:76px">
     <div class="kv" style="align-items:center"><span>${t.detail}</span><button class="btn sm" aria-label=${t.close} onClick=${close}>✕</button></div>
@@ -343,7 +380,7 @@ function Detail({ x, t, L, name, act, close, me }) {
     ${acts.length || x.can.edit ? html`<${Field} label=${t.note}><textarea class="inp" rows="3" placeholder=${t.notePh} value=${note} onInput=${(e) => { setNote(e.target.value); setErr(""); }}></textarea><//>` : null}
     ${x.can.ret ? html`<${Field} label=${t.retTime} hint=${t.retHint}><input class="inp" type="time" style="max-width:160px" value=${rt} onInput=${(e) => setRt(e.target.value)} /><//>` : null}
     ${err ? html`<p class="err" role="alert">${err}</p>` : null}
-    ${acts.length ? html`<div class="btns">${acts.map(([k, l, f]) => html`<button class=${"btn " + k} onClick=${f}>${l}</button>`)}</div>` : null}
+    ${acts.length ? html`<div class="btns">${acts.map(([k, l, f, fx]) => html`<button class=${"btn " + k} data-fx=${fx} onClick=${f}>${l}</button>`)}</div>` : null}
     ${x.can.edit ? html`<div class="sep"><b class="small">${t.editTitle}</b>
       <div class="fgrid"><${Field} label=${t.newDl}><input class="inp" type="date" value=${nd} onInput=${(e) => setNd(e.target.value)} /><//><${Field} label=${t.newTime}><input class="inp" type="time" value=${ntm} onInput=${(e) => setNtm(e.target.value)} /><//></div>
       ${x.swap.length ? html`<${Field} label=${t.newPic}><${Sel} label=${t.newPic} value=${np} onChange=${setNp} opts=${[{ v: "", l: t.keep }].concat(x.swap.map((p) => ({ v: p, l: name(p) })))} /><//>` : null}
