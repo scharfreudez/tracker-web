@@ -4,7 +4,7 @@ import { html, render, useState, useEffect, useMemo, useErrorBoundary } from "./
 try { const f = document.getElementById("gfonts"); if (f) f.media = "all"; } catch {}
 
 // Public settings only (no secrets).
-const CFG = { api: "https://hxnfvmhtrwrfdevcrqus.supabase.co/functions/v1/tracker/api", bot: "SyapBos_bot", version: "6" };
+const CFG = { api: "https://hxnfvmhtrwrfdevcrqus.supabase.co/functions/v1/tracker/api", bot: "SyapBos_bot", version: "7" };
 const TG_HASH = (() => { try { return new URLSearchParams(location.hash.slice(1)).get("tgWebAppData") || ""; } catch { return ""; } })();
 const tga = () => (window.Telegram && window.Telegram.WebApp) || null;
 const tgInitData = () => (tga() && tga().initData) || TG_HASH;
@@ -32,6 +32,9 @@ const fmtD = (d, L) => { const x = new Date(`${d}T00:00:00Z`); return `${DAY[L][
 // ---------- themes ----------
 const P = (o) => o;
 const THEMES = {
+  purple: P({ n: ["Ungu", "Purple"], dark: 0, font: "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif", hfont: "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif", hw: 800, r: 16, rc: 10,
+    c: ["#FFFFFF", "#FFFFFF", "#E7E3EE", "#EFEBF5", "#1F1B24", "#3A3442", "#6B6575", "#6B6575", "#F6F3FB", "#CFC8DB", "#FFFFFF", "#D9D3E4", "#4B2E83", "#FFFFFF", "#F1ECF9", "#B42318", "#F4B4AE", "#E6F4F1", "#B5DDD2", "#00695C", "#FFF4EA", "#F3CDA8", "#8A3A07", "#4B2E83", "#FFFFFF", "#FFFFFF", "#1F1B24", "#6B6575", "#FFFFFF", "#4B2E83", "#4B2E83", "#FFFFFF", "#F6F3FB", "#E7E3EE", "#3A3442"],
+    p: ["#F1EEF6", "#3A3442", "#FFF1E3", "#8A3A07", "#FDE7E5", "#9B1C1C", "#E3F4EF", "#00695C", "#F1ECF9", "#4B2E83"], sw: ["#FFFFFF", "#4B2E83"] }),
   professional: P({ n: ["Profesional", "Professional"], dark: 0, font: "'IBM Plex Sans',Inter,system-ui,sans-serif", hfont: "'IBM Plex Sans',Inter,sans-serif", r: 8, rc: 6,
     c: ["#F1F4F8", "#FFFFFF", "#DDE3EA", "#EEF1F5", "#0F172A", "#334155", "#475569", "#5B6B80", "#F7F9FB", "#94A3B8", "#FFFFFF", "#CBD5E1", "#1D4ED8", "#FFFFFF", "#EEF3FF", "#B42318", "#FDA29B", "#ECFDF3", "#ABEFC6", "#085D3A", "#FFFAEB", "#FEDF89", "#7A2E0E", "#F97066", "#0B1B33", "#0B1B33", "#FFFFFF", "#A9B8CF", "#0B1B33", "#7CA2FF", "#FFFFFF", "#0B1B33", "transparent", "#2D4466", "#E2E8F0"],
     p: ["#E9EEF4", "#334155", "#FEF0C7", "#7A2E0E", "#FEE4E2", "#912018", "#DCFAE6", "#085D3A", "#E0EAFF", "#1E3A8A"], sw: ["#0B1B33", "#7CA2FF"] }),
@@ -51,21 +54,21 @@ const THEMES = {
     c: ["#090C11", "#12161C", "#23282F", "#1A1E25", "#F3F5F8", "#D2D7DE", "#9CA5B1", "#8B94A0", "#1A1E25", "#3A414B", "#090C11", "#2E343C", "#438DE8", "#090C11", "#23344A", "#E9504D", "#5A2224", "#10291B", "#1E4D31", "#5FD18A", "#2E2209", "#5C4413", "#F5C451", "#438DE8", "#090C11", "#090C11", "#F3F5F8", "#9CA5B1", "#23282F", "#6AA7F0", "#F3F5F8", "#090C11", "transparent", "#2E343C", "#D2D7DE"],
     p: ["#1A1E25", "#D2D7DE", "#2E2209", "#F5C451", "#3A1516", "#F4A4A2", "#10291B", "#5FD18A", "#23344A", "#BBD6FA"], sw: ["#090C11", "#438DE8"] }),
 };
-const TKEYS = ["professional", "cute", "classic", "malam", "devlight", "devdark"];
+const TKEYS = ["purple", "professional", "cute", "classic", "malam", "devlight", "devdark"];
 const VARS = ["bg", "surface", "border", "line", "text", "text2", "muted", "subtle", "soft", "strongborder", "inputbg", "inputborder", "accent", "onaccent", "accentsoft", "danger", "dangerline", "successbg", "successline", "successtext", "warnbg", "warnline", "warntext", "badgebg", "badgetext", "hbg", "htext", "hmuted", "hborder", "haccent", "uselbg", "useltext", "ubg", "uborder", "utext"];
 const PV = ["pt-bg", "pt-fg", "pd-bg", "pd-fg", "pr-bg", "pr-fg", "pc-bg", "pc-fg", "pi-bg", "pi-fg"];
 function applyTheme(k) {
-  const t = THEMES[k] || THEMES.professional, s = document.documentElement.style;
+  const t = THEMES[k] || THEMES.purple, s = document.documentElement.style;
   VARS.forEach((v, i) => s.setProperty(`--${v}`, t.c[i]));
   PV.forEach((v, i) => s.setProperty(`--${v}`, t.p[i]));
   s.setProperty("--r", t.r + "px"); s.setProperty("--rc", t.rc + "px");
-  s.setProperty("--font", t.font); s.setProperty("--hfont", t.hfont); s.setProperty("--htrack", t.track || "0");
+  s.setProperty("--font", t.font); s.setProperty("--hfont", t.hfont); s.setProperty("--htrack", t.track || "0"); s.setProperty("--hw", String(t.hw || 700));
   s.setProperty("color-scheme", t.dark ? "dark" : "light");
 }
 
 // ---------- text ----------
 const T = {
-  id: { app: "Tracker Tim Akunting", tToday: "Hari ini", tTasks: "Semua tugas", tMeet: "Rapat", tKpi: "KPI", tSet: "Pengaturan", theme: "Tema",
+  id: { app: "Tracker Tim Akunting", eyebrow: "TIM AKUNTING", newTask: "Tugas", menu: "Menu", tlDone: "Dikerjakan", tlReturned: "Diminta revisi", tlClosed: "Ditutup", tlWait: "menunggu", tlNow: "sekarang", tToday: "Hari ini", tTasks: "Semua tugas", tMeet: "Rapat", tKpi: "KPI", tSet: "Pengaturan", theme: "Tema",
     mOver: "Terlambat", mToday: "Jatuh tempo hari ini", mCheck: "Menunggu cek saya", mMeet: "Rapat menunggu saya",
     gOver: "Terlambat", gToday: "Hari ini", gCheck: "Menunggu cek saya", gNext: "Mendatang", none: "Tidak ada.",
     st: { todo: "To Do", done: "Selesai, menunggu cek", returned: "Perlu revisi", checked: "Sudah dicek" }, changed: "Diubah",
@@ -102,7 +105,7 @@ const T = {
     sHol: "Hari libur dan cuti bersama", holNote: "Sumber: SKB 3 Menteri 2026 dan 2027. Tugas dan pengingat tidak dibuat pada tanggal ini.", holType: { nat: "Libur nasional", cb: "Cuti bersama" }, hType: "Jenis", addHol: "Tambah tanggal",
     sApp: "Alamat aplikasi", appNote: "Alamat Cloudflare aplikasi ini. Dipakai untuk tombol di bot dan tautan masuk.", lang: "Bahasa" },
 };
-T.en = { ...T.id, app: "Accounting Team Tracker", tToday: "Today", tTasks: "All tasks", tMeet: "Meetings", tKpi: "KPI", tSet: "Settings", theme: "Theme",
+T.en = { ...T.id, app: "Accounting Team Tracker", eyebrow: "ACCOUNTING TEAM", newTask: "Task", menu: "Menu", tlDone: "Worked on", tlReturned: "Revision requested", tlClosed: "Closed", tlWait: "waiting", tlNow: "now", tToday: "Today", tTasks: "All tasks", tMeet: "Meetings", tKpi: "KPI", tSet: "Settings", theme: "Theme",
   mOver: "Overdue", mToday: "Due today", mCheck: "Waiting for my check", mMeet: "Meetings waiting for me", gOver: "Overdue", gToday: "Today", gCheck: "Waiting for my check", gNext: "Upcoming", none: "None.",
   st: { todo: "To Do", done: "Done, waiting for check", returned: "Revision requested", checked: "Checked" }, changed: "Changed", revDue: "Revision deadline", checkedAt: "Checked", late: "late", onTime: "on time", checker: "Check",
   detail: "Task detail", close: "Close detail", pic: "Assignee", allMode: "everyone must finish", section: "Section", recurring: "Recurring", yes: "Yes", no: "No", checks: "Checks", noCheck: "No check", times: "Times",
@@ -160,7 +163,7 @@ function Login({ L, error }) {
 // ---------- app ----------
 function App() {
   const [L, setL] = useState(store.get("tt_lang") || "en");
-  const [theme, setTheme] = useState(store.get("tt_theme") || "professional");
+  const [theme, setTheme] = useState(store.get("tt_theme") || "purple");
   const [phase, setPhase] = useState("boot");
   const [loginErr, setLoginErr] = useState("");
   const [d, setD] = useState(null);
@@ -170,6 +173,7 @@ function App() {
   const t = T[L];
   useEffect(() => applyTheme(theme), [theme]);
   useEffect(() => { document.documentElement.lang = L; }, [L]);
+  useEffect(() => { const f = (e) => document.querySelectorAll("details.menu[open]").forEach((m) => { if (!m.contains(e.target)) m.open = false; }); document.addEventListener("click", f); return () => document.removeEventListener("click", f); }, []);
 
   const load = async () => {
     try { const j = await call("data.load"); setD(j); setPhase("ok");
@@ -219,22 +223,30 @@ function App() {
   const tabs = [["today", t.tToday, gOver.length], ["tasks", t.tTasks, 0], ["meet", t.tMeet, mWait], ["kpi", t.tKpi, 0]].concat(me.admin ? [["set", t.tSet, 0]] : []);
   const task = d.tasks.find((x) => x.id === sel);
   const tgOff = !ppl[me.id]?.telegram;
+  function goNew() { setTab("set"); setTimeout(() => document.getElementById("s-tasks")?.scrollIntoView({ behavior: "smooth" }), 80); }
 
   return html`
   <header class="hdr"><div class="wrap">
     <div class="hrow">
-      <div><h1 style="font-size:20px;color:var(--htext)">${t.app}</h1><div class="hmuted">${me.name} · ${posName(ppl[me.id]?.position)}</div></div>
-      <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
-        <label class="tsel"><span class="hmuted">${t.theme}</span>
-          <select class="inp tselect" aria-label=${t.theme} value=${theme} onChange=${(e) => setPrefs(L, e.target.value)}>
-            ${TKEYS.map((k) => html`<option value=${k}>${THEMES[k].n[L === "id" ? 0 : 1]}</option>`)}
-          </select></label>
-        <button class=${"chip" + (L === "en" ? " on" : "")} aria-label="English" onClick=${() => setPrefs("en", theme)}>EN</button>
-        <button class=${"chip" + (L === "id" ? " on" : "")} aria-label="Bahasa Indonesia" onClick=${() => setPrefs("id", theme)}>ID</button>
-        <button class="chip" onClick=${async () => { await call("auth.logout").catch(() => {}); store.set("tt_session", null); setPhase("login"); }}>${t.logout}</button>
+      <div class="brand"><span class="mark" aria-hidden="true">AT</span>
+        <div><div class="eyebrow">${t.eyebrow}</div><h1 class="htitle">${t.app}</h1><div class="hmuted">${me.name} · ${posName(ppl[me.id]?.position)}</div></div></div>
+      <div class="hact">
+        ${me.admin ? html`<button class="btn p hnew" onClick=${goNew}><span aria-hidden="true">＋</span> ${t.newTask}</button>` : null}
+        <details class="menu"><summary class="chip" aria-label=${t.menu}>⋯</summary>
+          <div class="menupop">
+            <label class="f">${t.theme}
+              <select class="inp" aria-label=${t.theme} value=${theme} onChange=${(e) => setPrefs(L, e.target.value)}>
+                ${TKEYS.map((k) => html`<option value=${k}>${THEMES[k].n[L === "id" ? 0 : 1]}</option>`)}
+              </select></label>
+            <div class="seg2">
+              <button class=${"chip" + (L === "en" ? " on" : "")} aria-label="English" onClick=${() => setPrefs("en", theme)}>EN</button>
+              <button class=${"chip" + (L === "id" ? " on" : "")} aria-label="Bahasa Indonesia" onClick=${() => setPrefs("id", theme)}>ID</button>
+            </div>
+            <button class="btn" onClick=${async () => { await call("auth.logout").catch(() => {}); store.set("tt_session", null); setPhase("login"); }}>${t.logout}</button>
+          </div></details>
       </div>
     </div>
-    <nav class="tabs">${tabs.map(([k, label, n]) => html`<button class=${"tab" + (tab === k ? " on" : "")} onClick=${() => setTab(k)}>${label}${n ? html`<span class="badge">${n}</span>` : null}</button>`)}</nav>
+    <nav class="tabs" role="tablist">${tabs.map(([k, label, n]) => html`<button role="tab" aria-selected=${tab === k} class=${"tab" + (tab === k ? " on" : "")} onClick=${() => setTab(k)}>${label}${n ? html`<span class="badge">${n}</span>` : null}</button>`)}</nav>
   </div></header>
   <div class="layout">
     <main class="main">
@@ -255,7 +267,8 @@ function App() {
       ${task ? html`<${Detail} x=${task} t=${t} L=${L} name=${name} act=${act} close=${() => setSel(null)} me=${me} />` : null}
       <${Calendar} d=${d} t=${t} L=${L} />
     </aside>
-  </div>`;
+  </div>
+  ${me.admin && tab !== "set" ? html`<button class="fab" onClick=${goNew} aria-label=${t.newTask}><span aria-hidden="true">＋</span> ${t.newTask}</button>` : null}`;
 
   function Group({ title, list, color }) {
     const sorted = list.slice().sort((a, b) => new Date(a.activeDue) - new Date(b.activeDue));
@@ -268,11 +281,35 @@ function App() {
         const meta = [x.assignees.map((a) => name(a.person_id)).join(", "), SEC[x.section] || x.section].concat(x.checker ? [`${t.checker}: ${name(x.checker)}`] : []).join(" · ");
         return html`<button class=${"row" + (sel === x.id ? " sel" : "")} onClick=${() => { setSel(x.id); if (innerWidth < 900) setTimeout(() => document.getElementById("detail")?.scrollIntoView({ behavior: "smooth" }), 50); }}>
           <span class="grow"><b>${x.title}</b><span class="small muted">${meta}</span><span class=${"small " + (over(x) ? "late" : "muted")}>${due}</span></span>
-          <span class="pills">${x.changed ? html`<span class="pill p-changed">${t.changed}</span>` : null}<${Pill} k=${x.status}>${t.st[x.status]}${prog}<//></span>
+          <span class="pills"><${Steps} x=${x} />${x.changed ? html`<span class="pill p-changed">${t.changed}</span>` : null}<${Pill} k=${x.status}>${t.st[x.status]}${prog}<//></span>
         </button>`;
       })}
     </section>`;
   }
+}
+
+// Progress strip: one dot for the work itself, then one per check level.
+function Steps({ x }) {
+  const total = 1 + (x.levels || 0);
+  const filled = x.status === "checked" ? total : x.status === "done" ? 1 + (x.step || 0) : 0;
+  return html`<span class="steps" aria-hidden="true">${Array.from({ length: total }, (_, i) => html`<i class=${i < filled ? "on" : i === filled && x.status !== "checked" ? (x.status === "returned" && i === 0 ? "ret" : "cur") : ""}></i>`)}</span>`;
+}
+
+// Vertical timeline of the check chain: work -> each checker -> closed.
+function Timeline({ x, t, L, name }) {
+  const who = x.assignees.map((a) => name(a.person_id)).join(", ");
+  const items = [];
+  if (x.status === "returned") items.push({ s: "ret", h: t.tlReturned, who, sub: `${t.revDue} ${fmt(x.returnDue, L)}` });
+  else items.push({ s: x.status === "todo" ? "cur" : "on", h: t.tlDone, who, sub: x.status === "todo" ? `${t.deadline} ${fmt(x.activeDue, L)}` : fmt(x.revisionDone || x.firstDone, L) });
+  (x.chain || []).slice(0, x.levels || 0).forEach((p, i) => {
+    const st = x.status === "checked" || (x.status === "done" && i < x.step) ? "on" : x.status === "done" && i === x.step ? "cur" : "";
+    items.push({ s: st, h: name(p), who: `${t.checker} ${i + 1}`, sub: st === "cur" ? t.tlNow : st ? "" : t.tlWait });
+  });
+  items.push({ s: x.status === "checked" ? "on" : "", h: t.tlClosed, sub: x.checkedAt ? fmt(x.checkedAt, L) : "" });
+  return html`<ol class="tl">${items.map((it) => html`<li class=${"tl-" + (it.s || "off")}>
+    <span class="tl-dot" aria-hidden="true">${it.s === "on" ? "✓" : it.s === "ret" ? "!" : ""}</span>
+    <div><b>${it.h}</b>${it.who ? html` <span class="small muted">· ${it.who}</span>` : null}${it.sub ? html`<div class="small muted">${it.sub}</div>` : null}</div>
+  </li>`)}</ol>`;
 }
 
 function Detail({ x, t, L, name, act, close, me }) {
@@ -292,7 +329,7 @@ function Detail({ x, t, L, name, act, close, me }) {
     <div class="kv"><span>${t.pic}</span><span>${x.assignees.map((a) => name(a.person_id)).join(", ")}${x.mode === "all" && x.assignees.length > 1 ? ` (${t.allMode})` : ""}</span></div>
     <div class="kv"><span>${t.section}</span><span>${SEC[x.section] || x.section}</span></div>
     <div class="kv"><span>${t.recurring}</span><span>${x.recurring ? t.yes : t.no}</span></div>
-    <div class="kv"><span>${t.checks}</span><span>${x.levels ? x.chain.map((p, i) => name(p) + (x.status === "checked" || i < x.step ? " ✓" : "")).join(" → ") : t.noCheck}</span></div>
+    <div class="sep"><b class="small">${t.checks}${x.levels ? "" : " · " + t.noCheck}</b><${Timeline} x=${x} t=${t} L=${L} name=${name} /></div>
     <div class="sep"><b class="small">${t.times}</b>
       <div class="kv"><span>${t.deadline}</span><span>${fmt(x.due, L)}</span></div>
       ${x.kpiDue !== x.due ? html`<div class="kv"><span>${t.kpiDue}</span><span>${fmt(x.kpiDue, L)}</span></div>` : null}
