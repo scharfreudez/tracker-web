@@ -1,0 +1,581 @@
+import { html, render, useState, useEffect, useMemo, useErrorBoundary } from "./vendor/preact-htm.js?v=6";
+
+// Web fonts load without blocking the first paint (enabled here because CSP blocks inline handlers).
+try { const f = document.getElementById("gfonts"); if (f) f.media = "all"; } catch {}
+
+// Public settings only (no secrets).
+const CFG = { api: "https://hxnfvmhtrwrfdevcrqus.supabase.co/functions/v1/tracker/api", bot: "SyapBos_bot", version: "6" };
+const TG_HASH = (() => { try { return new URLSearchParams(location.hash.slice(1)).get("tgWebAppData") || ""; } catch { return ""; } })();
+const tga = () => (window.Telegram && window.Telegram.WebApp) || null;
+const tgInitData = () => (tga() && tga().initData) || TG_HASH;
+
+// ---------- storage (fails safely in private mode) ----------
+// Telegram Web runs the app inside a third-party iframe, where browsers may block localStorage.
+// Keep a copy in memory so the session survives for this visit either way.
+const mem = {};
+const store = {
+  get(k) { let v = null; try { v = localStorage.getItem(k); } catch {} return v ?? (k in mem ? mem[k] : null); },
+  set(k, v) { if (v == null) delete mem[k]; else mem[k] = v; try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} },
+};
+
+// ---------- time (Jakarta, UTC+7) ----------
+const OFF = 7 * 3600e3;
+const pad = (n) => String(n).padStart(2, "0");
+const DAY = { id: ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"], en: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] };
+const MON = { id: ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"], en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] };
+const sh = (v) => new Date(new Date(v).getTime() + OFF);
+const wibDate = (v = new Date()) => { const x = sh(v); return `${x.getUTCFullYear()}-${pad(x.getUTCMonth() + 1)}-${pad(x.getUTCDate())}`; };
+const hm = (v, L) => { const x = sh(v); return `${pad(x.getUTCHours())}${L === "id" ? "." : ":"}${pad(x.getUTCMinutes())}`; };
+const fmt = (v, L) => { if (!v) return L === "id" ? "Belum" : "Not yet"; const x = sh(v); return `${DAY[L][x.getUTCDay()]}, ${x.getUTCDate()} ${MON[L][x.getUTCMonth()]} ${hm(v, L)}`; };
+const fmtD = (d, L) => { const x = new Date(`${d}T00:00:00Z`); return `${DAY[L][x.getUTCDay()]}, ${x.getUTCDate()} ${MON[L][x.getUTCMonth()]} ${x.getUTCFullYear()}`; };
+
+// ---------- themes ----------
+const P = (o) => o;
+const THEMES = {
+  professional: P({ n: ["Profesional", "Professional"], dark: 0, font: "'IBM Plex Sans',Inter,system-ui,sans-serif", hfont: "'IBM Plex Sans',Inter,sans-serif", r: 8, rc: 6,
+    c: ["#F1F4F8", "#FFFFFF", "#DDE3EA", "#EEF1F5", "#0F172A", "#334155", "#475569", "#5B6B80", "#F7F9FB", "#94A3B8", "#FFFFFF", "#CBD5E1", "#1D4ED8", "#FFFFFF", "#EEF3FF", "#B42318", "#FDA29B", "#ECFDF3", "#ABEFC6", "#085D3A", "#FFFAEB", "#FEDF89", "#7A2E0E", "#F97066", "#0B1B33", "#0B1B33", "#FFFFFF", "#A9B8CF", "#0B1B33", "#7CA2FF", "#FFFFFF", "#0B1B33", "transparent", "#2D4466", "#E2E8F0"],
+    p: ["#E9EEF4", "#334155", "#FEF0C7", "#7A2E0E", "#FEE4E2", "#912018", "#DCFAE6", "#085D3A", "#E0EAFF", "#1E3A8A"], sw: ["#0B1B33", "#7CA2FF"] }),
+  cute: P({ n: ["Imut", "Cute"], dark: 0, font: "'Nunito',system-ui,sans-serif", hfont: "'Fredoka','Nunito',sans-serif", r: 22, rc: 14,
+    c: ["#FFF4F7", "#FFFFFF", "#F6D5E1", "#FBE7EE", "#3F2633", "#5C3B4C", "#7A5566", "#8E6677", "#FFF8FA", "#D99AB4", "#FFFFFF", "#EEC1D2", "#C2356F", "#FFFFFF", "#FDE8F0", "#C0262D", "#F4A6AB", "#E6F8EF", "#A9E4C6", "#1B6B45", "#FFF6DB", "#F7D98C", "#7A4A00", "#C2356F", "#FFFFFF", "#FFE3EC", "#3F2633", "#7A5566", "#F6D5E1", "#C2356F", "#C2356F", "#FFFFFF", "#FFFFFF", "#EEC1D2", "#5C3B4C"],
+    p: ["#F3EAF8", "#5B3E73", "#FFF0CC", "#7A4A00", "#FFE3E6", "#9B1C23", "#D9F5E6", "#1B6B45", "#E4ECFF", "#2F3F8F"], sw: ["#FFE3EC", "#C2356F"] }),
+  classic: P({ n: ["Klasik", "Classic"], dark: 0, font: "'Source Sans 3',system-ui,sans-serif", hfont: "'Playfair Display',Georgia,serif", r: 4, rc: 3,
+    c: ["#F3EEE4", "#FFFDF7", "#D9CFBD", "#ECE5D8", "#2A241F", "#4A4037", "#5E5449", "#736759", "#F8F3EA", "#A8997F", "#FFFDF7", "#CDBFA8", "#1F3A5F", "#FFFDF7", "#E7EDF4", "#8E2424", "#D9A9A2", "#EAF1E6", "#BFD3B5", "#2E5527", "#F7EED8", "#E2CD9B", "#6A4A0C", "#E8C77A", "#1F3A5F", "#1F3A5F", "#FFFDF7", "#C9D3E0", "#1F3A5F", "#E8C77A", "#FFFDF7", "#1F3A5F", "transparent", "#4A6587", "#FFFDF7"],
+    p: ["#ECE5D8", "#4A4037", "#F2E5C4", "#6A4A0C", "#F4E0DA", "#7A1F1F", "#E0EADA", "#2E5527", "#E7EDF4", "#1F3A5F"], sw: ["#1F3A5F", "#E8C77A"] }),
+  malam: P({ n: ["Malam", "Night"], dark: 1, font: "Inter,system-ui,sans-serif", hfont: "Inter,system-ui,sans-serif", r: 12, rc: 8,
+    c: ["#0F1217", "#171B22", "#262C36", "#20252E", "#E6E8EC", "#C9CED6", "#A0A7B4", "#8C94A1", "#1F242D", "#4A5160", "#0F1217", "#353C48", "#6EA8FE", "#0B1220", "#16213A", "#F97066", "#7A2A24", "#0F2E20", "#1F5A3D", "#75E0A7", "#3A2A0A", "#6B4E12", "#FEC84B", "#F97066", "#0F1217", "#171B22", "#E6E8EC", "#A0A7B4", "#262C36", "#6EA8FE", "#E6E8EC", "#0F1217", "transparent", "#353C48", "#C9CED6"],
+    p: ["#262C36", "#D0D5DD", "#3A2A0A", "#FEC84B", "#3D1714", "#FDA29B", "#0F2E20", "#75E0A7", "#1B2840", "#BBD3FF"], sw: ["#0F1217", "#6EA8FE"] }),
+  devlight: P({ n: ["DevTools Terang", "DevTools Light"], dark: 0, font: "Inter,system-ui,sans-serif", hfont: "Figtree,Inter,sans-serif", track: "-0.02em", r: 10, rc: 8,
+    c: ["#FBFCFD", "#FFFFFF", "#E3E5E8", "#F2F3F6", "#181B1F", "#3A3F46", "#656970", "#656970", "#F2F3F6", "#B6BBC2", "#FFFFFF", "#D3D7DD", "#0A72DA", "#FFFFFF", "#E5F0FE", "#C4232B", "#F3B3B6", "#EAF7EF", "#B5E2C4", "#1C7A3D", "#FFF7E6", "#F7D79A", "#7A4B00", "#0A72DA", "#FFFFFF", "#FFFFFF", "#181B1F", "#656970", "#E3E5E8", "#0A72DA", "#181B1F", "#FFFFFF", "#FFFFFF", "#D3D7DD", "#3A3F46"],
+    p: ["#F2F3F6", "#3A3F46", "#FFF1D6", "#7A4B00", "#FDE4E5", "#A51D24", "#E3F5EA", "#1C7A3D", "#E5F0FE", "#004FA7"], sw: ["#FFFFFF", "#0A72DA"] }),
+  devdark: P({ n: ["DevTools Gelap", "DevTools Dark"], dark: 1, font: "Inter,system-ui,sans-serif", hfont: "Figtree,Inter,sans-serif", track: "-0.02em", r: 10, rc: 8,
+    c: ["#090C11", "#12161C", "#23282F", "#1A1E25", "#F3F5F8", "#D2D7DE", "#9CA5B1", "#8B94A0", "#1A1E25", "#3A414B", "#090C11", "#2E343C", "#438DE8", "#090C11", "#23344A", "#E9504D", "#5A2224", "#10291B", "#1E4D31", "#5FD18A", "#2E2209", "#5C4413", "#F5C451", "#438DE8", "#090C11", "#090C11", "#F3F5F8", "#9CA5B1", "#23282F", "#6AA7F0", "#F3F5F8", "#090C11", "transparent", "#2E343C", "#D2D7DE"],
+    p: ["#1A1E25", "#D2D7DE", "#2E2209", "#F5C451", "#3A1516", "#F4A4A2", "#10291B", "#5FD18A", "#23344A", "#BBD6FA"], sw: ["#090C11", "#438DE8"] }),
+};
+const TKEYS = ["professional", "cute", "classic", "malam", "devlight", "devdark"];
+const VARS = ["bg", "surface", "border", "line", "text", "text2", "muted", "subtle", "soft", "strongborder", "inputbg", "inputborder", "accent", "onaccent", "accentsoft", "danger", "dangerline", "successbg", "successline", "successtext", "warnbg", "warnline", "warntext", "badgebg", "badgetext", "hbg", "htext", "hmuted", "hborder", "haccent", "uselbg", "useltext", "ubg", "uborder", "utext"];
+const PV = ["pt-bg", "pt-fg", "pd-bg", "pd-fg", "pr-bg", "pr-fg", "pc-bg", "pc-fg", "pi-bg", "pi-fg"];
+function applyTheme(k) {
+  const t = THEMES[k] || THEMES.professional, s = document.documentElement.style;
+  VARS.forEach((v, i) => s.setProperty(`--${v}`, t.c[i]));
+  PV.forEach((v, i) => s.setProperty(`--${v}`, t.p[i]));
+  s.setProperty("--r", t.r + "px"); s.setProperty("--rc", t.rc + "px");
+  s.setProperty("--font", t.font); s.setProperty("--hfont", t.hfont); s.setProperty("--htrack", t.track || "0");
+  s.setProperty("color-scheme", t.dark ? "dark" : "light");
+}
+
+// ---------- text ----------
+const T = {
+  id: { app: "Tracker Tim Akunting", tToday: "Hari ini", tTasks: "Semua tugas", tMeet: "Rapat", tKpi: "KPI", tSet: "Pengaturan", theme: "Tema",
+    mOver: "Terlambat", mToday: "Jatuh tempo hari ini", mCheck: "Menunggu cek saya", mMeet: "Rapat menunggu saya",
+    gOver: "Terlambat", gToday: "Hari ini", gCheck: "Menunggu cek saya", gNext: "Mendatang", none: "Tidak ada.",
+    st: { todo: "To Do", done: "Selesai, menunggu cek", returned: "Perlu revisi", checked: "Sudah dicek" }, changed: "Diubah",
+    deadline: "Deadline", revDue: "Deadline revisi", checkedAt: "Dicek", late: "terlambat", onTime: "tepat waktu", checker: "Cek",
+    detail: "Detail tugas", close: "Tutup detail", pic: "PIC", allMode: "semua wajib selesai", section: "Seksi", recurring: "Berulang", yes: "Ya", no: "Tidak",
+    checks: "Pemeriksaan", noCheck: "Tanpa cek", times: "Waktu", kpiDue: "Deadline untuk KPI", firstDone: "Selesai pertama", revDone: "Selesai revisi", part: "Bagian",
+    note: "Catatan", notePh: "Opsional. Wajib diisi saat minta revisi.", opt: "Opsional", retTime: "Jam deadline revisi", retHint: "Default 17.30. Jika jam itu sudah lewat, deadline jatuh pada hari kerja berikutnya.",
+    markDone: "Tandai selesai", checkPass: "Setujui, teruskan", checkClose: "Setujui, tutup", giveBack: "Minta revisi", direct: "Setujui langsung",
+    waitFor: "Menunggu cek", closedTxt: "Tugas sudah ditutup.", viewOnly: "Hanya lihat. Tidak ada tindakan untuk Anda.", leave: "Jika pemeriksa cuti, cek naik satu level.",
+    history: "Riwayat", system: "Sistem", editTitle: "Ubah tugas", newDl: "Deadline baru", newTime: "Jam (kosong = 17.30)", newPic: "Ganti PIC", keep: "Tidak diganti", save: "Simpan perubahan",
+    calTitle: "Kalender", srcSO: "SO Meeting Training", srcTeam: "Rapat tim", srcEv: "Event tim", srcRule: "Pengingat",
+    propose: "Ajukan rapat", flow: "Alur: pengusul, lalu Acct Spv, lalu Acct Mgr. Acct Mgr bisa langsung menyetujui. Yang menyetujui bisa mengusulkan waktu lain.",
+    topic: "Topik", date: "Tanggal", time: "Jam", submit: "Kirim usulan", newDate: "Tanggal baru", newHour: "Jam baru",
+    ms: { spv: "Menunggu Acct Spv", mgr: "Menunggu Acct Mgr", proposer: "Menunggu pengusul", scheduled: "Terjadwal", declined: "Ditolak" },
+    ops: { approve: "Setujui", counter: "Usulkan waktu lain", decline: "Tolak", accept: "Terima" }, by: "Diusulkan oleh", noMeet: "Belum ada rapat.",
+    kScopeOwn: "tugas saya", kScopeTeam: "tim yang saya lihat", kNote: "Dihitung dari tugas 35 hari terakhir. Angka harian disimpan otomatis pukul 23.50.",
+    k1: "Tepat waktu, pengerjaan pertama", k2: "Revisi tepat waktu", k3: "Lolos cek pertama", k4: "Terlambat, belum selesai",
+    f1: "Selesai pertama ≤ deadline ÷ tugas jatuh tempo", f2: "Revisi selesai ≤ deadline revisi ÷ revisi jatuh tempo", f3: "Dicek tanpa dikembalikan ÷ semua yang sudah dicek", f4: "Tugas terbuka melewati deadline",
+    of: "dari", noData: "Belum ada data", people: "Per orang", hName: "Nama", hPos: "Posisi", hDue: "Jatuh tempo", hOn: "Tepat", hLate: "Terlambat", hOd: "Lewat, terbuka", hPct: "% tepat",
+    tgOff: "Telegram belum terhubung", logout: "Keluar", loading: "Memuat…", retry: "Coba lagi", errLoad: "Data tidak bisa dimuat. Periksa koneksi lalu coba lagi.",
+    loginTitle: "Masuk ke Tracker", loginTg: "Di HP: buka bot lalu tekan tombol Buka aplikasi.", loginPc: "Di komputer: kirim /login ke bot, lalu klik tautan yang dikirim. Tautan berlaku 15 menit.",
+    openBot: "Buka bot Telegram", notLinked: "Akun Telegram ini belum terhubung. Buka tautan undangan dari Acct Mgr terlebih dahulu.", linkExpired: "Tautan masuk sudah tidak berlaku. Kirim /login lagi ke bot.",
+    saved: "Tersimpan.", errGeneric: "Gagal menyimpan. Coba lagi.", needNote: "Tulis apa yang harus diperbaiki di catatan sebelum minta revisi.",
+    // settings
+    sPeople: "Orang dan posisi", posHint: "Mengganti posisi otomatis mengubah pemeriksa dan akses lihat orang tersebut.", hTg: "Telegram", tgYes: "Terhubung", invite: "Tautan undangan", copy: "Salin", copied: "Tersalin", newInvite: "Buat ulang", deactivate: "Nonaktifkan",
+    addPerson: "Tambah orang", fName: "Nama", fPos: "Posisi", sPos: "Daftar posisi", hHolder: "Diisi oleh", vacant: "Kosong", addPos: "Tambah posisi", fLevel: "Level", lvName: { 1: "Staff", 2: "Jr. Spv", 3: "Spv", 4: "Manager" },
+    sTask: "Tasklist", taskNote: "Tugas rutin dibuat otomatis 7 hari ke depan, hanya pada hari kerja. Tugas sekali langsung dibuat.", hTitle: "Tugas", hTo: "Untuk", hSched: "Jadwal", hDl: "Jam", hCk: "Level cek", hMode: "Mode",
+    freq: { once: "Sekali", d: "Harian", w: "Mingguan", m: "Bulanan" }, mode: { any: "Salah satu", all: "Semua" }, dom: "tanggal", addTask: "Tambah tugas", fTi: "Judul tugas", fTo: "Untuk", optPos: "Posisi", optPer: "Orang",
+    fMode: "Mode jika lebih dari 1 orang", fFreq: "Frekuensi", fLv: "Level cek", lvOpt: ["Tanpa cek", "1 level", "2 level", "3 level"], del: "Hapus", fDateHint: "Sekali: tanggal deadline. Mingguan: hari dari tanggal ini. Bulanan: angka tanggalnya.",
+    sXl: "Upload tasklist dari Excel", xlNote: "Unduh template, isi sheet Tasklist, lalu unggah. Pratinjau dan kesalahan per baris tampil sebelum disimpan.", dlTpl: "Unduh template Excel", upLabel: "Unggah file .xlsx",
+    hRow: "Baris", hStatus: "Status", stOk: "Siap", stSkip: "Dilewati, baris contoh", impBtn: "Simpan baris yang siap", cancel: "Batal", impBad: "File tidak bisa dibaca. Pastikan memakai template .xlsx.", impSaved: "tugas disimpan.",
+    sEv: "Event", hWhen: "Waktu", hEv: "Event", hAud: "Untuk", aud: { all: "Semua orang", AR: "Tim AR dan atasannya", INV: "Tim Inventory dan atasannya", GL: "Acct Spv dan Acct Mgr", AUDIT: "Tim Audit dan atasannya" }, addEv: "Tambah event",
+    sRule: "Pengingat otomatis (Telegram)", ruleNote: "Dikirim pribadi ke Telegram tiap penerima. Tidak dikirim pada Sabtu, Minggu, libur nasional dan cuti bersama.", when: { work: "Setiap hari kerja", pre: "1 hari kerja sebelum Sabtu-Minggu, libur nasional atau cuti bersama" }, builtin: "Bawaan", hMsg: "Pesan", hWho: "Penerima", addRule: "Tambah pengingat", fWhen: "Kapan",
+    sHol: "Hari libur dan cuti bersama", holNote: "Sumber: SKB 3 Menteri 2026 dan 2027. Tugas dan pengingat tidak dibuat pada tanggal ini.", holType: { nat: "Libur nasional", cb: "Cuti bersama" }, hType: "Jenis", addHol: "Tambah tanggal",
+    sApp: "Alamat aplikasi", appNote: "Alamat Cloudflare aplikasi ini. Dipakai untuk tombol di bot dan tautan masuk.", lang: "Bahasa" },
+};
+T.en = { ...T.id, app: "Accounting Team Tracker", tToday: "Today", tTasks: "All tasks", tMeet: "Meetings", tKpi: "KPI", tSet: "Settings", theme: "Theme",
+  mOver: "Overdue", mToday: "Due today", mCheck: "Waiting for my check", mMeet: "Meetings waiting for me", gOver: "Overdue", gToday: "Today", gCheck: "Waiting for my check", gNext: "Upcoming", none: "None.",
+  st: { todo: "To Do", done: "Done, waiting for check", returned: "Revision requested", checked: "Checked" }, changed: "Changed", revDue: "Revision deadline", checkedAt: "Checked", late: "late", onTime: "on time", checker: "Check",
+  detail: "Task detail", close: "Close detail", pic: "Assignee", allMode: "everyone must finish", section: "Section", recurring: "Recurring", yes: "Yes", no: "No", checks: "Checks", noCheck: "No check", times: "Times",
+  kpiDue: "Deadline for KPI", firstDone: "First done", revDone: "Revision done", part: "Part", note: "Note", notePh: "Optional. Required when requesting a revision.", opt: "Optional", retTime: "Revision deadline time",
+  retHint: "Default 17:30. If that time has passed, the deadline is the next working day.", markDone: "Mark done", checkPass: "Approve, pass on", checkClose: "Approve, close", giveBack: "Request revision", direct: "Approve directly",
+  waitFor: "Waiting for check by", closedTxt: "This task is closed.", viewOnly: "View only. No action for you.", leave: "If a checker is on leave, the check moves up one level.", history: "History", system: "System",
+  editTitle: "Change task", newDl: "New deadline", newTime: "Time (empty = 17:30)", newPic: "Change assignee", keep: "No change", save: "Save changes", calTitle: "Calendar", srcTeam: "Team meeting", srcEv: "Team event", srcRule: "Reminder",
+  propose: "Propose a meeting", flow: "Flow: proposer, then Acct Spv, then Acct Mgr. The Acct Mgr can approve directly. Approvers can suggest another time.", topic: "Topic", date: "Date", time: "Time", submit: "Send proposal", newDate: "New date", newHour: "New time",
+  ms: { spv: "Waiting for Acct Spv", mgr: "Waiting for Acct Mgr", proposer: "Waiting for proposer", scheduled: "Scheduled", declined: "Declined" }, ops: { approve: "Approve", counter: "Suggest another time", decline: "Decline", accept: "Accept" },
+  by: "Proposed by", noMeet: "No meetings yet.", kScopeOwn: "my tasks", kScopeTeam: "teams I can see", kNote: "Calculated from the last 35 days of tasks. Daily figures are saved automatically at 23:50.",
+  k1: "On time, first attempt", k2: "Revisions on time", k3: "Passed first check", k4: "Overdue, still open", f1: "First done ≤ deadline ÷ tasks due", f2: "Revision done ≤ revision deadline ÷ revisions due", f3: "Checked without return ÷ all checked", f4: "Open tasks past deadline",
+  of: "of", noData: "No data yet", people: "By person", hName: "Name", hPos: "Position", hDue: "Due", hOn: "On time", hLate: "Late", hOd: "Open overdue", hPct: "% on time", tgOff: "Telegram not connected", logout: "Sign out",
+  loading: "Loading…", retry: "Try again", errLoad: "Data could not be loaded. Check the connection and try again.", loginTitle: "Sign in to Tracker", loginTg: "On your phone: open the bot and tap Open the app.",
+  loginPc: "On a computer: send /login to the bot, then click the link it sends. The link is valid for 15 minutes.", openBot: "Open the Telegram bot", notLinked: "This Telegram account is not linked yet. Open the invite link from the Acct Mgr first.",
+  linkExpired: "This sign-in link has expired. Send /login to the bot again.", saved: "Saved.", errGeneric: "Could not save. Try again.", needNote: "Write what needs fixing in the note before requesting a revision.",
+  sPeople: "People and positions", posHint: "Changing a position also changes who checks that person and what they can see.", tgYes: "Connected", invite: "Invite link", copy: "Copy", copied: "Copied", newInvite: "Regenerate", deactivate: "Deactivate",
+  addPerson: "Add person", fName: "Name", fPos: "Position", sPos: "Positions", hHolder: "Held by", vacant: "Vacant", addPos: "Add position", sTask: "Task list", taskNote: "Recurring tasks are created 7 days ahead, on working days only. One-off tasks are created at once.",
+  hTitle: "Task", hTo: "For", hSched: "Schedule", hDl: "Time", hCk: "Check level", freq: { once: "One-off", d: "Daily", w: "Weekly", m: "Monthly" }, mode: { any: "Anyone", all: "Everyone" }, dom: "day", addTask: "Add task", fTi: "Task title", fTo: "For",
+  optPos: "Position", optPer: "Person", fMode: "Mode if more than one person", fFreq: "Frequency", fLv: "Check level", lvOpt: ["No check", "1 level", "2 levels", "3 levels"], del: "Delete",
+  fDateHint: "One-off: deadline date. Weekly: weekday of this date. Monthly: day number of this date.", sXl: "Upload a task list from Excel", xlNote: "Download the template, fill the Tasklist sheet, then upload it. You see a preview and errors per row before saving.",
+  dlTpl: "Download Excel template", upLabel: "Upload .xlsx file", hRow: "Row", stOk: "Ready", stSkip: "Skipped, example row", impBtn: "Save ready rows", cancel: "Cancel", impBad: "The file could not be read. Use the .xlsx template.", impSaved: "tasks saved.",
+  sEv: "Events", hWhen: "When", hEv: "Event", hAud: "For", aud: { all: "Everyone", AR: "AR team and supervisors", INV: "Inventory team and supervisors", GL: "Acct Spv and Acct Mgr", AUDIT: "Audit team and supervisors" }, addEv: "Add event",
+  sRule: "Automatic reminders (Telegram)", ruleNote: "Sent privately on Telegram. Never sent on weekends, national holidays or cuti bersama.", when: { work: "Every working day", pre: "1 working day before a weekend, national holiday or cuti bersama" }, builtin: "Built-in",
+  hMsg: "Message", hWho: "Recipients", addRule: "Add reminder", fWhen: "When", sHol: "Holidays and cuti bersama", holNote: "Source: SKB 3 Menteri 2026 and 2027. No tasks or reminders on these dates.", holType: { nat: "National holiday", cb: "Cuti bersama" }, hType: "Type",
+  addHol: "Add date", sApp: "App address", appNote: "This app's Cloudflare address. Used for bot buttons and sign-in links.", lang: "Language" };
+const SEC = { AR: "AR", INV: "Inventory", GL: "GL", AUDIT: "Audit", ALL: "All" };
+
+// ---------- API ----------
+async function call(action, body = {}) {
+  const r = await fetch(CFG.api, {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-tt-session": store.get("tt_session") || "" },
+    body: JSON.stringify({ action, ...body }),
+  });
+  const j = await r.json().catch(() => ({ error: "server" }));
+  if (!r.ok) { const e = new Error(j.error || "error"); e.status = r.status; throw e; }
+  return j;
+}
+
+// ---------- small components ----------
+const Field = ({ label, children, hint }) => html`<label class="f">${label}${children}${hint ? html`<span class="subtle" style="font-weight:400">${hint}</span>` : null}</label>`;
+const Sel = ({ value, onChange, opts, label }) => html`<select class="inp" aria-label=${label} value=${value} onChange=${(e) => onChange(e.target.value)}>${opts.map((o) => html`<option value=${o.v}>${o.l}</option>`)}</select>`;
+const Pill = ({ k, children }) => html`<span class=${"pill p-" + k}>${children}</span>`;
+
+function Login({ L, error }) {
+  const t = T[L];
+  return html`<div class="login card">
+    <h1 style="font-size:22px">${t.loginTitle}</h1>
+    ${error ? html`<p class="err" role="alert">${error}</p>` : null}
+    <p>${t.loginTg}</p><p>${t.loginPc}</p>
+    <a class="btn p" style="display:inline-flex;align-items:center;text-decoration:none;align-self:flex-start" href=${"https://t.me/" + CFG.bot} rel="noopener">${t.openBot}</a>
+  </div>`;
+}
+
+// ---------- app ----------
+function App() {
+  const [L, setL] = useState(store.get("tt_lang") || "en");
+  const [theme, setTheme] = useState(store.get("tt_theme") || "professional");
+  const [phase, setPhase] = useState("boot");
+  const [loginErr, setLoginErr] = useState("");
+  const [d, setD] = useState(null);
+  const [tab, setTab] = useState("today");
+  const [sel, setSel] = useState(null);
+  const [msg, setMsg] = useState(null);
+  const t = T[L];
+  useEffect(() => applyTheme(theme), [theme]);
+  useEffect(() => { document.documentElement.lang = L; }, [L]);
+
+  const load = async () => {
+    try { const j = await call("data.load"); setD(j); setPhase("ok");
+      if (j.me) { if (!store.get("tt_lang")) setL(j.me.lang); if (!store.get("tt_theme") && THEMES[j.me.theme]) setTheme(j.me.theme); }
+    } catch (e) { if (e.status === 401) { store.set("tt_session", null); setPhase("login"); } else setPhase("error"); }
+  };
+  useEffect(() => { (async () => {
+    const m = location.hash.match(/login=([a-f0-9]{32,128})/);
+    if (m) {
+      history.replaceState(null, "", location.pathname);
+      try { const j = await call("auth.link", { token: m[1] }); store.set("tt_session", j.session); }
+      catch { setLoginErr(T[L].linkExpired); setPhase("login"); return; }
+    } else if (tgInitData() && !store.get("tt_session")) {
+      try { tga()?.ready(); tga()?.expand(); } catch {}
+      try { const j = await call("auth.webapp", { initData: tgInitData() }); store.set("tt_session", j.session); }
+      catch (e) { setLoginErr(e.message === "not_linked" ? T[L].notLinked : T[L].errLoad); setPhase("login"); return; }
+    }
+    if (!store.get("tt_session")) { setPhase("login"); return; }
+    await load();
+  })(); }, []);
+
+  const act = async (action, body, okMsg) => {
+    try { const j = await call(action, body); if (j.data) setD(j.data); setMsg({ ok: true, text: okMsg || t.saved }); return j; }
+    catch (e) { setMsg({ ok: false, text: e.status === 400 ? `${t.errGeneric} (${e.message})` : t.errGeneric }); if (e.status === 401) setPhase("login"); return null; }
+  };
+  const setPrefs = (nl, nt) => { store.set("tt_lang", nl); store.set("tt_theme", nt); setL(nl); setTheme(nt); call("me.prefs", { lang: nl, theme: nt }).catch(() => {}); };
+
+  if (phase === "boot") return html`<p class="wrap">${t.loading}</p>`;
+  if (phase === "login") return html`<${Login} L=${L} error=${loginErr} />`;
+  if (phase === "error" || !d) return html`<div class="login card"><p class="err" role="alert">${t.errLoad}</p><button class="btn p" onClick=${() => { setPhase("boot"); load(); }}>${t.retry}</button></div>`;
+
+  const me = d.me;
+  const ppl = Object.fromEntries(d.people.map((p) => [p.id, p]));
+  const posName = (id) => d.positions.find((p) => p.id === id)?.name || id;
+  const name = (id) => ppl[id]?.name || "?";
+  const now = new Date();
+  const today = wibDate(now);
+  const open = (x) => x.status === "todo" || x.status === "returned";
+  const over = (x) => open(x) && new Date(x.activeDue) < now;
+  const mineOpen = (x) => x.assignees.some((a) => a.person_id === me.id && !(x.mode === "all" && a.done_at));
+  const scope = me.level <= 1 ? d.tasks.filter((x) => x.assignees.some((a) => a.person_id === me.id)) : d.tasks;
+  const gOver = scope.filter((x) => over(x) && (me.level > 1 || mineOpen(x)));
+  const gToday = scope.filter((x) => open(x) && !over(x) && wibDate(x.activeDue) === today);
+  const gCheck = d.tasks.filter((x) => x.can.check);
+  const gNext = scope.filter((x) => open(x) && wibDate(x.activeDue) > today);
+  const mWait = d.meetings.filter((m) => m.ops.length).length;
+  const tabs = [["today", t.tToday, gOver.length], ["tasks", t.tTasks, 0], ["meet", t.tMeet, mWait], ["kpi", t.tKpi, 0]].concat(me.admin ? [["set", t.tSet, 0]] : []);
+  const task = d.tasks.find((x) => x.id === sel);
+  const tgOff = !ppl[me.id]?.telegram;
+
+  return html`
+  <header class="hdr"><div class="wrap">
+    <div class="hrow">
+      <div><h1 style="font-size:20px;color:var(--htext)">${t.app}</h1><div class="hmuted">${me.name} · ${posName(ppl[me.id]?.position)}</div></div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+        <label class="tsel"><span class="hmuted">${t.theme}</span>
+          <select class="inp tselect" aria-label=${t.theme} value=${theme} onChange=${(e) => setPrefs(L, e.target.value)}>
+            ${TKEYS.map((k) => html`<option value=${k}>${THEMES[k].n[L === "id" ? 0 : 1]}</option>`)}
+          </select></label>
+        <button class=${"chip" + (L === "en" ? " on" : "")} aria-label="English" onClick=${() => setPrefs("en", theme)}>EN</button>
+        <button class=${"chip" + (L === "id" ? " on" : "")} aria-label="Bahasa Indonesia" onClick=${() => setPrefs("id", theme)}>ID</button>
+        <button class="chip" onClick=${async () => { await call("auth.logout").catch(() => {}); store.set("tt_session", null); setPhase("login"); }}>${t.logout}</button>
+      </div>
+    </div>
+    <nav class="tabs">${tabs.map(([k, label, n]) => html`<button class=${"tab" + (tab === k ? " on" : "")} onClick=${() => setTab(k)}>${label}${n ? html`<span class="badge">${n}</span>` : null}</button>`)}</nav>
+  </div></header>
+  <div class="layout">
+    <main class="main">
+      ${msg ? html`<div class="toast"><p class=${msg.ok ? "ok" : "err"} role="status" style=${msg.ok ? "" : "background:var(--surface);border:1px solid var(--dangerline);border-radius:var(--rc);padding:8px 10px"}>${msg.text} <button class="btn sm" style="margin-left:8px" onClick=${() => setMsg(null)} aria-label="OK">OK</button></p></div>` : null}
+      ${tab === "today" ? html`
+        <div class="metrics">
+          ${[[t.mOver, gOver.length, gOver.length ? "var(--danger)" : ""], [t.mToday, gToday.length], [t.mCheck, gCheck.length], [t.mMeet, mWait]].map(([l, v, c]) => html`<div class="metric"><span class="small muted">${l}</span><b style=${c ? "color:" + c : ""}>${v}</b></div>`)}
+        </div>
+        ${tgOff ? html`<div class="warn"><b>${t.tgOff}</b><a class="btn p" style="display:inline-flex;align-items:center;text-decoration:none" href=${"https://t.me/" + CFG.bot}>${t.openBot}</a></div>` : null}
+        ${[[t.gOver, gOver, "var(--danger)"], [t.gToday, gToday], [t.gCheck, gCheck], [t.gNext, gNext]].map(([title, list, color]) => html`<${Group} title=${title} color=${color} list=${list} />`)}
+      ` : null}
+      ${tab === "tasks" ? ["todo", "returned", "done", "checked"].map((k) => html`<${Group} title=${t.st[k]} list=${d.tasks.filter((x) => x.status === k)} />`) : null}
+      ${tab === "meet" ? html`<${Meetings} d=${d} t=${t} L=${L} name=${name} act=${act} />` : null}
+      ${tab === "kpi" ? html`<${Kpi} d=${d} t=${t} name=${name} posName=${posName} ppl=${ppl} />` : null}
+      ${tab === "set" && me.admin ? html`<${Settings} d=${d} t=${t} L=${L} act=${act} posName=${posName} name=${name} />` : null}
+    </main>
+    <aside class="side">
+      ${task ? html`<${Detail} x=${task} t=${t} L=${L} name=${name} act=${act} close=${() => setSel(null)} me=${me} />` : null}
+      <${Calendar} d=${d} t=${t} L=${L} />
+    </aside>
+  </div>`;
+
+  function Group({ title, list, color }) {
+    const sorted = list.slice().sort((a, b) => new Date(a.activeDue) - new Date(b.activeDue));
+    return html`<section class="card flush">
+      <div class="ghead"><h2 style=${"font-size:15px;" + (color ? "color:" + color : "")}>${title}</h2><span class="small muted">${list.length}</span></div>
+      ${!list.length ? html`<div class="row subtle" style="cursor:default">${t.none}</div>` : null}
+      ${sorted.map((x) => {
+        const prog = x.mode === "all" && open(x) ? ` · ${x.assignees.filter((a) => a.done_at).length}/${x.assignees.length}` : "";
+        const due = x.status === "checked" ? `${t.checkedAt} ${fmt(x.checkedAt, L)}` : `${x.status === "returned" ? t.revDue : t.deadline} ${fmt(x.activeDue, L)}${over(x) ? " · " + t.late : ""}`;
+        const meta = [x.assignees.map((a) => name(a.person_id)).join(", "), SEC[x.section] || x.section].concat(x.checker ? [`${t.checker}: ${name(x.checker)}`] : []).join(" · ");
+        return html`<button class=${"row" + (sel === x.id ? " sel" : "")} onClick=${() => { setSel(x.id); if (innerWidth < 900) setTimeout(() => document.getElementById("detail")?.scrollIntoView({ behavior: "smooth" }), 50); }}>
+          <span class="grow"><b>${x.title}</b><span class="small muted">${meta}</span><span class=${"small " + (over(x) ? "late" : "muted")}>${due}</span></span>
+          <span class="pills">${x.changed ? html`<span class="pill p-changed">${t.changed}</span>` : null}<${Pill} k=${x.status}>${t.st[x.status]}${prog}<//></span>
+        </button>`;
+      })}
+    </section>`;
+  }
+}
+
+function Detail({ x, t, L, name, act, close, me }) {
+  const [note, setNote] = useState(""), [rt, setRt] = useState("17:30"), [nd, setNd] = useState(""), [ntm, setNtm] = useState(""), [np, setNp] = useState(""), [err, setErr] = useState("");
+  useEffect(() => { setNote(""); setErr(""); setNd(""); setNtm(""); setNp(""); }, [x.id]);
+  const badge = (v, lim) => v ? html` <${Pill} k=${new Date(v) <= new Date(lim) ? "checked" : "returned"}>${new Date(v) <= new Date(lim) ? t.onTime : t.late}<//>` : null;
+  const acts = [];
+  if (x.can.done) acts.push(["p", t.markDone, () => act("task.done", { id: x.id, note })]);
+  if (x.can.check) acts.push(["p", x.step + 1 >= x.levels ? t.checkClose : t.checkPass, () => act("task.check", { id: x.id, note })]);
+  if (x.can.ret) acts.push(["d", t.giveBack, () => { if (!note.trim()) { setErr(t.needNote); return; } act("task.return", { id: x.id, note, time: rt }); }]);
+  if (x.can.direct) acts.push(["", t.direct, () => act("task.direct", { id: x.id, note })]);
+  const noAct = !acts.length && !x.can.edit;
+  return html`<section class="card" id="detail" style="scroll-margin-top:12px">
+    <div class="kv" style="align-items:center"><span>${t.detail}</span><button class="btn sm" aria-label=${t.close} onClick=${close}>✕</button></div>
+    <h2 style="font-size:18px">${x.title}</h2>
+    <div class="btns"><${Pill} k=${x.status}>${t.st[x.status]}<//>${x.changed ? html`<span class="pill p-changed">${t.changed}</span>` : null}</div>
+    <div class="kv"><span>${t.pic}</span><span>${x.assignees.map((a) => name(a.person_id)).join(", ")}${x.mode === "all" && x.assignees.length > 1 ? ` (${t.allMode})` : ""}</span></div>
+    <div class="kv"><span>${t.section}</span><span>${SEC[x.section] || x.section}</span></div>
+    <div class="kv"><span>${t.recurring}</span><span>${x.recurring ? t.yes : t.no}</span></div>
+    <div class="kv"><span>${t.checks}</span><span>${x.levels ? x.chain.map((p, i) => name(p) + (x.status === "checked" || i < x.step ? " ✓" : "")).join(" → ") : t.noCheck}</span></div>
+    <div class="sep"><b class="small">${t.times}</b>
+      <div class="kv"><span>${t.deadline}</span><span>${fmt(x.due, L)}</span></div>
+      ${x.kpiDue !== x.due ? html`<div class="kv"><span>${t.kpiDue}</span><span>${fmt(x.kpiDue, L)}</span></div>` : null}
+      ${x.mode === "all" && x.assignees.length > 1 ? x.assignees.map((a) => html`<div class="kv"><span>${t.part} ${name(a.person_id)}</span><span>${fmt(a.done_at, L)}${badge(a.done_at, x.kpiDue)}</span></div>`) : null}
+      <div class="kv"><span>${t.firstDone}</span><span>${fmt(x.firstDone, L)}${badge(x.firstDone, x.kpiDue)}</span></div>
+      ${x.returnDue ? html`<div class="kv"><span>${t.revDue}</span><span>${fmt(x.returnDue, L)}</span></div><div class="kv"><span>${t.revDone}</span><span>${fmt(x.revisionDone, L)}${badge(x.revisionDone, x.returnDue)}</span></div>` : null}
+      ${x.checkedAt ? html`<div class="kv"><span>${t.checkedAt}</span><span>${fmt(x.checkedAt, L)}</span></div>` : null}
+    </div>
+    ${acts.length || x.can.edit ? html`<${Field} label=${t.note}><textarea class="inp" rows="3" placeholder=${t.notePh} value=${note} onInput=${(e) => { setNote(e.target.value); setErr(""); }}></textarea><//>` : null}
+    ${x.can.ret ? html`<${Field} label=${t.retTime} hint=${t.retHint}><input class="inp" type="time" style="max-width:160px" value=${rt} onInput=${(e) => setRt(e.target.value)} /><//>` : null}
+    ${err ? html`<p class="err" role="alert">${err}</p>` : null}
+    ${acts.length ? html`<div class="btns">${acts.map(([k, l, f]) => html`<button class=${"btn " + k} onClick=${f}>${l}</button>`)}</div>` : null}
+    ${x.can.edit ? html`<div class="sep"><b class="small">${t.editTitle}</b>
+      <div class="fgrid"><${Field} label=${t.newDl}><input class="inp" type="date" value=${nd} onInput=${(e) => setNd(e.target.value)} /><//><${Field} label=${t.newTime}><input class="inp" type="time" value=${ntm} onInput=${(e) => setNtm(e.target.value)} /><//></div>
+      ${x.swap.length ? html`<${Field} label=${t.newPic}><${Sel} label=${t.newPic} value=${np} onChange=${setNp} opts=${[{ v: "", l: t.keep }].concat(x.swap.map((p) => ({ v: p, l: name(p) })))} /><//>` : null}
+      <div><button class="btn" onClick=${() => act("task.edit", { id: x.id, date: nd || undefined, time: ntm || undefined, person: np || undefined, note })}>${t.save}</button></div></div>` : null}
+    ${noAct ? html`<p class="small muted" style="margin:0;background:var(--soft);border-radius:var(--rc);padding:8px 10px">${x.status === "checked" ? t.closedTxt : x.status === "done" && x.checker ? `${t.waitFor} ${name(x.checker)}.` : t.viewOnly}</p>` : null}
+    <p class="subtle" style="margin:0">${t.leave}</p>
+    <div class="sep"><b class="small">${t.history}</b>
+      ${x.log.slice().reverse().map((h) => html`<div class="small"><div class="subtle">${fmt(h.at, L)} · ${h.by_person ? name(h.by_person) : t.system}</div><div>${L === "id" ? h.text_id : h.text_en}</div>${h.note ? html`<div class="note">${h.note}</div>` : null}</div>`)}
+    </div>
+  </section>`;
+}
+
+function Calendar({ d, t, L }) {
+  const items = [
+    ...d.events.map((e) => ({ at: e.at, title: e.title, src: e.source === "so" ? t.srcSO : t.srcEv })),
+    ...d.meetings.filter((m) => m.stage === "scheduled").map((m) => ({ at: m.when_at, title: m.topic, src: t.srcTeam })),
+    ...d.ruleDates.map((r) => ({ at: r.at, title: r.title, src: t.srcRule })),
+  ].filter((e) => new Date(e.at) > new Date(Date.now() - 3600e3)).sort((a, b) => new Date(a.at) - new Date(b.at)).slice(0, 8);
+  const nextHol = d.holidays.find((h) => h.d >= wibDate());
+  return html`<section class="card"><h2 style="font-size:15px">${t.calTitle}</h2>
+    ${!items.length ? html`<p class="subtle" style="margin:0">${t.none}</p>` : null}
+    ${items.map((e) => { const x = sh(e.at); return html`<div class="cal"><div class="calday"><span class="small muted">${DAY[L][x.getUTCDay()]}</span><b>${x.getUTCDate()} ${MON[L][x.getUTCMonth()]}</b></div><div><b>${e.title}</b><div class="small muted">${hm(e.at, L)} · ${e.src}</div></div></div>`; })}
+    ${nextHol ? html`<div class="small muted" style="border-top:1px solid var(--line);padding-top:10px">${fmtD(nextHol.d, L)}: ${nextHol.name}</div>` : null}
+  </section>`;
+}
+
+function Meetings({ d, t, L, name, act }) {
+  const [f, setF] = useState({ topic: "", date: "", time: "", note: "" }), [err, setErr] = useState("");
+  const [c, setC] = useState({ date: "", time: "", note: "" });
+  return html`
+    <section class="card"><h2 style="font-size:15px">${t.propose}</h2><p class="small muted" style="margin:0">${t.flow}</p>
+      <div class="fgrid">
+        <${Field} label=${t.topic}><input class="inp" value=${f.topic} onInput=${(e) => setF({ ...f, topic: e.target.value })} /><//>
+        <${Field} label=${t.date}><input class="inp" type="date" value=${f.date} onInput=${(e) => setF({ ...f, date: e.target.value })} /><//>
+        <${Field} label=${t.time}><input class="inp" type="time" value=${f.time} onInput=${(e) => setF({ ...f, time: e.target.value })} /><//>
+      </div>
+      <${Field} label=${t.note}><textarea class="inp" rows="2" placeholder=${t.opt} value=${f.note} onInput=${(e) => setF({ ...f, note: e.target.value })}></textarea><//>
+      ${err ? html`<p class="err">${err}</p>` : null}
+      <div><button class="btn p" onClick=${async () => { if (!f.topic.trim() || !f.date || !f.time) { setErr(`${t.topic}, ${t.date}, ${t.time}`); return; } setErr(""); if (await act("meet.propose", f)) setF({ topic: "", date: "", time: "", note: "" }); }}>${t.submit}</button></div>
+    </section>
+    ${!d.meetings.length ? html`<div class="card subtle">${t.noMeet}</div>` : null}
+    ${d.meetings.map((m) => html`<section class="card">
+      <div class="kv" style="align-items:flex-start"><span><b style="color:var(--text)">${m.topic}</b><br />${t.by} ${name(m.proposer)}</span><span><${Pill} k=${m.stage === "scheduled" ? "checked" : m.stage === "declined" ? "todo" : m.stage === "proposer" ? "info" : "done"}>${t.ms[m.stage]}<//></span></div>
+      <b>${fmt(m.when_at, L)}</b>
+      <div style="border-left:2px solid var(--border);padding-left:12px;display:flex;flex-direction:column;gap:6px">
+        ${m.log.map((h) => html`<div class="small"><span class="subtle">${fmt(h.at, L)} · ${h.by ? name(h.by) : t.system}</span><div>${L === "id" ? h.id : h.en}</div>${h.note ? html`<div class="note">${h.note}</div>` : null}</div>`)}
+      </div>
+      ${m.ops.length ? html`<div class="fgrid" style="background:var(--soft);border-radius:var(--rc);padding:10px">
+          ${m.ops.includes("counter") ? html`<${Field} label=${t.newDate}><input class="inp" type="date" value=${c.date} onInput=${(e) => setC({ ...c, date: e.target.value })} /><//><${Field} label=${t.newHour}><input class="inp" type="time" value=${c.time} onInput=${(e) => setC({ ...c, time: e.target.value })} /><//>` : null}
+          <${Field} label=${t.note}><input class="inp" value=${c.note} placeholder=${t.opt} onInput=${(e) => setC({ ...c, note: e.target.value })} /><//>
+        </div>
+        <div class="btns">${m.ops.map((op) => html`<button class=${"btn " + (op === "approve" || op === "accept" ? "p" : op === "decline" ? "d" : "")} onClick=${async () => { if (await act("meet.act", { id: m.id, op, ...c })) setC({ date: "", time: "", note: "" }); }}>${t.ops[op]}</button>`)}</div>` : null}
+    </section>`)}`;
+}
+
+function Kpi({ d, t, name, posName, ppl }) {
+  const k = d.kpi, pct = (a, b) => (b ? Math.round((a / b) * 100) + "%" : "-"), of = (a, b) => (b ? `${a} ${t.of} ${b}` : t.noData);
+  const cards = [[t.k1, pct(k.on_time, k.due), of(k.on_time, k.due), t.f1], [t.k2, pct(k.rev_on_time, k.rev_due), of(k.rev_on_time, k.rev_due), t.f2], [t.k3, pct(k.first_pass, k.checked), of(k.first_pass, k.checked), t.f3], [t.k4, k.overdue_open, "", t.f4]];
+  return html`<section class="card"><h2 style="font-size:15px">KPI · ${d.me.level <= 1 ? t.kScopeOwn : t.kScopeTeam}</h2><p class="small muted" style="margin:0">${t.kNote}</p></section>
+    <div class="metrics">${cards.map(([l, v, s, f]) => html`<div class="metric"><span class="small muted">${l}</span><b>${v}</b><span class="small muted">${s}</span><div class="subtle" style="margin-top:6px">${f}</div></div>`)}</div>
+    ${d.perPerson.length ? html`<section class="card"><h3 style="font-size:14px">${t.people}</h3><div class="tblw"><table style="min-width:560px">
+      <thead><tr><th>${t.hName}</th><th>${t.hPos}</th><th style="text-align:right">${t.hDue}</th><th style="text-align:right">${t.hOn}</th><th style="text-align:right">${t.hLate}</th><th style="text-align:right">${t.hOd}</th><th style="text-align:right">${t.hPct}</th></tr></thead>
+      <tbody>${d.perPerson.map((r) => html`<tr><td><b>${name(r.id)}</b></td><td class="muted">${posName(ppl[r.id]?.position)}</td><td style="text-align:right">${r.due}</td><td style="text-align:right">${r.on_time}</td><td style="text-align:right">${r.late}</td><td style="text-align:right" class=${r.overdue_open ? "late" : ""}>${r.overdue_open}</td><td style="text-align:right"><b>${pct(r.on_time, r.due)}</b></td></tr>`)}</tbody>
+    </table></div></section>` : null}`;
+}
+
+// ---------- settings (Acct Mgr only; the server checks this too) ----------
+function Settings({ d, t, L, act, posName, name }) {
+  const a = d.admin;
+  const [pf, setPf] = useState({ name: "", position: "invacct" });
+  const [qf, setQf] = useState({ name: "", section: "AUDIT", level: "1" });
+  const [tf, setTf] = useState({ title: "", to: "pos:arbank", mode: "any", freq: "d", date: "", time: "", levels: "1", note: "" });
+  const [ef, setEf] = useState({ title: "", date: "", time: "", audience: "all", note: "" });
+  const [rf, setRf] = useState({ message: "", time: "16:00", schedule: "pre", audience: "AR" });
+  const [hf, setHf] = useState({ date: "", name: "", kind: "nat" });
+  const [appUrl, setAppUrl] = useState(d.appUrl || "");
+  const [imp, setImp] = useState(null);
+  const [copied, setCopied] = useState("");
+  const holders = (pid) => d.people.filter((p) => p.position === pid).map((p) => p.name);
+  const posOpts = d.positions.map((p) => ({ v: p.id, l: `${p.name} · ${t.lvName[p.level]}${p.section !== "ALL" ? " · " + (SEC[p.section] || p.section) : ""}` }));
+  const toOpts = d.positions.map((p) => ({ v: "pos:" + p.id, l: `${t.optPos}: ${p.name} (${holders(p.id).join(", ") || t.vacant})` })).concat(d.people.map((p) => ({ v: "per:" + p.id, l: `${t.optPer}: ${p.name} · ${posName(p.position)}` })));
+  const audOpts = ["all", "AR", "INV", "GL", "AUDIT"].map((k) => ({ v: k, l: t.aud[k] }));
+  const inviteLink = (code) => `https://t.me/${d.bot}?start=${code}`;
+  const sched = (p) => p.freq === "d" ? t.freq.d : p.freq === "w" ? `${t.freq.w}, ${DAY[L][new Date(p.anchor_date + "T00:00:00Z").getUTCDay()]}` : `${t.freq.m}, ${t.dom} ${Number(p.anchor_date.slice(8, 10))}`;
+  const toLabel = (p) => p.target_position_id ? `${posName(p.target_position_id)} (${holders(p.target_position_id).join(", ") || t.vacant})` : p.target_people.map(name).join(", ");
+  const specFromForm = () => ({ title: tf.title.trim(), position: tf.to.startsWith("pos:") ? tf.to.slice(4) : undefined, people: tf.to.startsWith("per:") ? [tf.to.slice(4)] : undefined, mode: tf.mode, freq: tf.freq, date: tf.date, time: tf.time || undefined, levels: tf.levels, note: tf.note });
+
+  // Excel import: parse in the browser, validate on the server, save only ready rows.
+  const onFile = async (e) => {
+    const file = e.target.files && e.target.files[0]; e.target.value = "";
+    if (!file) return;
+    try {
+      const lib = window.readXlsxFile; const fn = typeof lib === "function" ? lib : lib && (lib.default || lib.readSheet);
+      let res = await fn(file);
+      let rows = res;
+      if (Array.isArray(res) && res[0] && !Array.isArray(res[0]) && res[0].data) rows = (res.find((x) => x.sheet === "Tasklist") || res[0]).data;
+      const out = parseRows(rows || []);
+      const specs = out.filter((r) => r.spec).map((r) => r.spec);
+      const v = specs.length ? await call("admin.task.validate", { rows: specs, lang: L }) : { results: [] };
+      let i = 0;
+      out.forEach((r) => { if (r.spec) { r.err = r.err || v.results[i]; i++; } });
+      setImp({ name: file.name, rows: out });
+    } catch { setImp({ name: file.name, rows: [], err: t.impBad }); }
+  };
+  const parseRows = (rows) => {
+    const s = (v) => (v == null ? "" : v instanceof Date ? v : String(v).trim());
+    const iso = (v) => { if (v instanceof Date) return `${v.getUTCFullYear()}-${pad(v.getUTCMonth() + 1)}-${pad(v.getUTCDate())}`; if (typeof v === "number") { const x = new Date(Math.round((v - 25569) * 864e5)); return iso(x); } const m = String(v).match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if (m) return `${m[1]}-${pad(+m[2])}-${pad(+m[3])}`; const n = String(v).match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/); return n ? `${n[3]}-${pad(+n[2])}-${pad(+n[1])}` : ""; };
+    const hhmm = (v) => { if (v === "" || v == null) return ""; if (v instanceof Date) return `${pad(v.getUTCHours())}:${pad(v.getUTCMinutes())}`; if (typeof v === "number") { const m = Math.round((v % 1) * 1440); return `${pad(Math.floor(m / 60))}:${pad(m % 60)}`; } const m = String(v).match(/^(\d{1,2})[:.](\d{2})$/); return m ? `${pad(+m[1])}:${m[2]}` : "bad"; };
+    const SECMAP = { ar: "AR", inventory: "INV", inv: "INV", gl: "GL", audit: "AUDIT" };
+    const FREQ = { sekali: "once", once: "once", harian: "d", daily: "d", mingguan: "w", weekly: "w", bulanan: "m", monthly: "m" };
+    let h = rows.findIndex((r) => r && String(r[0] || "").toLowerCase().startsWith("judul")); if (h < 0) h = 0;
+    const out = [];
+    for (let i = h + 1; i < rows.length; i++) {
+      const r = (rows[i] || []).map(s);
+      if (!r.some((v) => v !== "" && v != null)) continue;
+      const title = String(r[0] || "");
+      if (title.toLowerCase().startsWith("contoh")) { out.push({ no: i + 1, title, skip: true }); continue; }
+      const posRaw = String(r[2] || ""), nmRaw = String(r[3] || "");
+      const pos = posRaw ? d.positions.find((p) => p.name.toLowerCase() === posRaw.toLowerCase()) : null;
+      const names = nmRaw ? nmRaw.split(/[,/]/).map((x) => x.trim()).filter(Boolean) : [];
+      const ids = names.map((n) => d.people.find((p) => p.name.toLowerCase() === n.toLowerCase())?.id);
+      let err = "";
+      if (posRaw && !pos) err = `${t.fPos}: ${posRaw}?`;
+      if (ids.some((x) => !x)) err = `${t.fName}: ${names.filter((_, k) => !ids[k]).join(", ")}?`;
+      const time = hhmm(r[7]);
+      const spec = { title, section: SECMAP[String(r[1] || "").toLowerCase()] || (r[1] ? "x" : undefined), position: pos?.id, people: ids.filter(Boolean),
+        mode: /^(semua|every)/i.test(String(r[4] || "")) ? "all" : "any", freq: FREQ[String(r[5] || "").toLowerCase()] || "", date: iso(r[6]), time: time === "bad" ? "99:99" : time || undefined, levels: r[8] === "" ? "" : String(Number(r[8])), note: String(r[9] || "") };
+      out.push({ no: i + 1, title, spec, err });
+    }
+    return out;
+  };
+  const ready = imp ? imp.rows.filter((r) => r.spec && !r.err) : [];
+
+  return html`
+  <section class="card"><h2 style="font-size:18px">${t.tSet}</h2>
+    <nav class="btns">${[["#s-people", t.sPeople], ["#s-tasks", t.sTask], ["#s-xl", t.sXl], ["#s-ev", t.sEv], ["#s-rule", t.sRule], ["#s-hol", t.sHol], ["#s-app", t.sApp]].map(([h, l]) => html`<a class="chip" style="display:inline-flex;align-items:center;text-decoration:none" href=${h}>${l}</a>`)}</nav>
+  </section>
+
+  <section class="card" id="s-people"><h2 style="font-size:16px">${t.sPeople}</h2><p class="small muted" style="margin:0">${t.posHint}</p>
+    <div class="tblw"><table style="min-width:720px"><thead><tr><th>${t.fName}</th><th>${t.fPos}</th><th>${t.hTg}</th><th>${t.invite}</th><th></th></tr></thead><tbody>
+      ${d.people.map((p) => { const inv = a.invites[p.id] || {}; const self = p.id === d.me.id; return html`<tr>
+        <td><b>${p.name}</b></td>
+        <td>${self ? posName(p.position) : html`<${Sel} label=${t.fPos + " " + p.name} value=${p.position} opts=${posOpts} onChange=${(v) => act("admin.person.position", { id: p.id, position: v })} />`}</td>
+        <td class=${inv.linked ? "" : "muted"}>${inv.linked ? t.tgYes : "-"}</td>
+        <td>${inv.code ? html`<button class="btn sm" onClick=${() => { try { navigator.clipboard.writeText(inviteLink(inv.code)); setCopied(p.id); } catch {} }}>${copied === p.id ? t.copied : t.copy}</button>` : null}</td>
+        <td style="text-align:right;white-space:nowrap">${self ? null : html`<button class="btn sm" onClick=${() => act("admin.person.invite", { id: p.id })}>${t.newInvite}</button> <button class="btn sm d" onClick=${() => confirm(`${t.deactivate}: ${p.name}?`) && act("admin.person.deactivate", { id: p.id })}>${t.deactivate}</button>`}</td>
+      </tr>`; })}
+    </tbody></table></div>
+    <div class="sep"><b>${t.addPerson}</b><div class="fgrid">
+      <${Field} label=${t.fName}><input class="inp" value=${pf.name} onInput=${(e) => setPf({ ...pf, name: e.target.value })} /><//>
+      <${Field} label=${t.fPos}><${Sel} label=${t.fPos} value=${pf.position} opts=${posOpts} onChange=${(v) => setPf({ ...pf, position: v })} /><//>
+    </div><div><button class="btn p" onClick=${async () => { if (await act("admin.person.add", pf)) setPf({ ...pf, name: "" }); }}>${t.addPerson}</button></div></div>
+    <div class="sep"><b>${t.sPos}</b><div class="tblw"><table style="min-width:480px"><thead><tr><th>${t.fPos}</th><th>${t.section}</th><th>${t.fLevel}</th><th>${t.hHolder}</th></tr></thead><tbody>
+      ${d.positions.map((p) => { const h = holders(p.id); return html`<tr><td><b>${p.name}</b></td><td>${p.section === "ALL" ? t.aud.all : SEC[p.section]}</td><td>${t.lvName[p.level]}</td><td class=${h.length ? "" : "late"}>${h.join(", ") || t.vacant}</td></tr>`; })}
+    </tbody></table></div>
+    <div class="fgrid">
+      <${Field} label=${t.fPos}><input class="inp" value=${qf.name} onInput=${(e) => setQf({ ...qf, name: e.target.value })} /><//>
+      <${Field} label=${t.section}><${Sel} label=${t.section} value=${qf.section} opts=${["AR", "INV", "GL", "AUDIT"].map((k) => ({ v: k, l: SEC[k] }))} onChange=${(v) => setQf({ ...qf, section: v })} /><//>
+      <${Field} label=${t.fLevel}><${Sel} label=${t.fLevel} value=${qf.level} opts=${[1, 2, 3].map((n) => ({ v: String(n), l: t.lvName[n] }))} onChange=${(v) => setQf({ ...qf, level: v })} /><//>
+    </div><div><button class="btn" onClick=${async () => { if (await act("admin.position.add", qf)) setQf({ ...qf, name: "" }); }}>${t.addPos}</button></div></div>
+  </section>
+
+  <section class="card" id="s-tasks"><h2 style="font-size:16px">${t.sTask}</h2><p class="small muted" style="margin:0">${t.taskNote}</p>
+    <div class="tblw"><table style="min-width:720px"><thead><tr><th>${t.hTitle}</th><th>${t.hTo}</th><th>${t.hSched}</th><th>${t.hDl}</th><th>${t.hCk}</th><th>${t.hMode}</th><th></th></tr></thead><tbody>
+      ${a.templates.map((p) => html`<tr><td><b>${p.title}</b></td><td>${toLabel(p)}</td><td>${sched(p)}</td><td>${L === "id" ? p.due_time.replace(":", ".") : p.due_time}</td><td>${p.check_levels}</td><td>${t.mode[p.mode]}</td><td style="text-align:right"><button class="btn sm d" onClick=${() => act("admin.template.delete", { id: p.id })}>${t.del}</button></td></tr>`)}
+      ${!a.templates.length ? html`<tr><td colspan="7" class="subtle">${t.none}</td></tr>` : null}
+    </tbody></table></div>
+    <div class="sep"><b>${t.addTask}</b>
+      <${Field} label=${t.fTi}><input class="inp" value=${tf.title} onInput=${(e) => setTf({ ...tf, title: e.target.value })} /><//>
+      <div class="fgrid">
+        <${Field} label=${t.fTo}><${Sel} label=${t.fTo} value=${tf.to} opts=${toOpts} onChange=${(v) => setTf({ ...tf, to: v })} /><//>
+        <${Field} label=${t.fMode}><${Sel} label=${t.fMode} value=${tf.mode} opts=${["any", "all"].map((k) => ({ v: k, l: t.mode[k] }))} onChange=${(v) => setTf({ ...tf, mode: v })} /><//>
+        <${Field} label=${t.fFreq}><${Sel} label=${t.fFreq} value=${tf.freq} opts=${["once", "d", "w", "m"].map((k) => ({ v: k, l: t.freq[k] }))} onChange=${(v) => setTf({ ...tf, freq: v })} /><//>
+        <${Field} label=${t.date}><input class="inp" type="date" value=${tf.date} onInput=${(e) => setTf({ ...tf, date: e.target.value })} /><//>
+        <${Field} label=${t.newTime}><input class="inp" type="time" value=${tf.time} onInput=${(e) => setTf({ ...tf, time: e.target.value })} /><//>
+        <${Field} label=${t.fLv}><${Sel} label=${t.fLv} value=${tf.levels} opts=${[0, 1, 2, 3].map((n) => ({ v: String(n), l: t.lvOpt[n] }))} onChange=${(v) => setTf({ ...tf, levels: v })} /><//>
+      </div>
+      <p class="subtle" style="margin:0">${t.fDateHint}</p>
+      <${Field} label=${t.note}><textarea class="inp" rows="2" placeholder=${t.opt} value=${tf.note} onInput=${(e) => setTf({ ...tf, note: e.target.value })}></textarea><//>
+      <div><button class="btn p" onClick=${async () => { if (await act("admin.task.add", { spec: specFromForm() })) setTf({ ...tf, title: "", date: "", time: "", note: "" }); }}>${t.addTask}</button></div>
+    </div>
+  </section>
+
+  <section class="card" id="s-xl"><h2 style="font-size:16px">${t.sXl}</h2><p class="small muted" style="margin:0">${t.xlNote}</p>
+    <div class="btns">
+      <a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="./Template_Tasklist_Tim_Akunting.xlsx" download>${t.dlTpl}</a>
+      <label class="btn p" style="display:inline-flex;align-items:center;cursor:pointer">${t.upLabel}<input class="sr" type="file" accept=".xlsx" onChange=${onFile} /></label>
+    </div>
+    ${imp ? html`<div style="border:1px solid var(--border);border-radius:var(--rc);padding:12px;background:var(--soft);display:flex;flex-direction:column;gap:10px">
+      <b>${imp.name}</b>
+      ${imp.err ? html`<p class="err" role="alert">${imp.err}</p>` : null}
+      ${imp.rows.length ? html`<div class="tblw"><table style="min-width:600px;background:var(--surface)"><thead><tr><th>${t.hRow}</th><th>${t.hTitle}</th><th>${t.hStatus}</th></tr></thead><tbody>
+        ${imp.rows.map((r) => html`<tr><td>${r.no}</td><td><b>${r.title}</b></td><td class=${r.skip ? "muted" : r.err ? "late" : ""} style=${!r.skip && !r.err ? "color:var(--successtext);font-weight:600" : ""}>${r.skip ? t.stSkip : r.err || t.stOk}</td></tr>`)}
+      </tbody></table></div>` : null}
+      <div class="btns">
+        ${ready.length ? html`<button class="btn p" onClick=${async () => { const j = await act("admin.task.import", { rows: ready.map((r) => r.spec) }, `${ready.length} ${t.impSaved}`); if (j) setImp(null); }}>${t.impBtn} (${ready.length})</button>` : null}
+        <button class="btn" onClick=${() => setImp(null)}>${t.cancel}</button>
+      </div>
+    </div>` : null}
+  </section>
+
+  <section class="card" id="s-ev"><h2 style="font-size:16px">${t.sEv}</h2>
+    <div class="tblw"><table style="min-width:560px"><thead><tr><th>${t.hWhen}</th><th>${t.hEv}</th><th>${t.hAud}</th><th></th></tr></thead><tbody>
+      ${a.allEvents.map((e) => html`<tr><td style="white-space:nowrap">${fmt(e.at, L)}</td><td><b>${e.title}</b></td><td>${t.aud[e.audience]}</td><td style="text-align:right">${e.source === "team" ? html`<button class="btn sm d" onClick=${() => act("admin.event.delete", { id: e.id })}>${t.del}</button>` : null}</td></tr>`)}
+      ${!a.allEvents.length ? html`<tr><td colspan="4" class="subtle">${t.none}</td></tr>` : null}
+    </tbody></table></div>
+    <div class="fgrid">
+      <${Field} label=${t.hEv}><input class="inp" value=${ef.title} onInput=${(e) => setEf({ ...ef, title: e.target.value })} /><//>
+      <${Field} label=${t.date}><input class="inp" type="date" value=${ef.date} onInput=${(e) => setEf({ ...ef, date: e.target.value })} /><//>
+      <${Field} label=${t.time}><input class="inp" type="time" value=${ef.time} onInput=${(e) => setEf({ ...ef, time: e.target.value })} /><//>
+      <${Field} label=${t.hAud}><${Sel} label=${t.hAud} value=${ef.audience} opts=${audOpts} onChange=${(v) => setEf({ ...ef, audience: v })} /><//>
+    </div>
+    <div><button class="btn p" onClick=${async () => { if (await act("admin.event.add", ef)) setEf({ ...ef, title: "", date: "", time: "" }); }}>${t.addEv}</button></div>
+  </section>
+
+  <section class="card" id="s-rule"><h2 style="font-size:16px">${t.sRule}</h2><p class="small muted" style="margin:0">${t.ruleNote}</p>
+    ${a.rules.map((r) => html`<div style="border:1px solid var(--border);border-radius:var(--rc);padding:12px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between">
+      <div style="flex:1 1 300px"><b>${r.message}</b>${r.is_system ? html` <span class="pill p-changed">${t.builtin}</span>` : null}
+        <div class="small">${L === "id" ? r.at_time.replace(":", ".") : r.at_time} · ${t.when[r.schedule]}</div>
+        <div class="subtle">${t.hWho}: ${t.aud[r.audience]}</div></div>
+      ${r.is_system ? null : html`<button class="btn sm d" onClick=${() => act("admin.rule.delete", { id: r.id })}>${t.del}</button>`}
+    </div>`)}
+    <div class="sep"><b>${t.addRule}</b>
+      <${Field} label=${t.hMsg}><input class="inp" value=${rf.message} onInput=${(e) => setRf({ ...rf, message: e.target.value })} /><//>
+      <div class="fgrid">
+        <${Field} label=${t.time}><input class="inp" type="time" value=${rf.time} onInput=${(e) => setRf({ ...rf, time: e.target.value })} /><//>
+        <${Field} label=${t.fWhen}><${Sel} label=${t.fWhen} value=${rf.schedule} opts=${["pre", "work"].map((k) => ({ v: k, l: t.when[k] }))} onChange=${(v) => setRf({ ...rf, schedule: v })} /><//>
+        <${Field} label=${t.hWho}><${Sel} label=${t.hWho} value=${rf.audience} opts=${audOpts} onChange=${(v) => setRf({ ...rf, audience: v })} /><//>
+      </div>
+      <div><button class="btn p" onClick=${async () => { if (await act("admin.rule.add", rf)) setRf({ ...rf, message: "" }); }}>${t.addRule}</button></div>
+    </div>
+  </section>
+
+  <section class="card" id="s-hol"><h2 style="font-size:16px">${t.sHol}</h2><p class="small muted" style="margin:0">${t.holNote}</p>
+    <div class="tblw"><table style="min-width:480px"><thead><tr><th>${t.date}</th><th>${t.hName}</th><th>${t.hType}</th><th></th></tr></thead><tbody>
+      ${d.holidays.filter((h) => h.d >= wibDate()).map((h) => html`<tr><td style="white-space:nowrap">${fmtD(h.d, L)}</td><td><b>${h.name}</b></td><td>${t.holType[h.kind]}</td><td style="text-align:right"><button class="btn sm d" onClick=${() => confirm(`${t.del}: ${h.name}?`) && act("admin.holiday.delete", { date: h.d })}>${t.del}</button></td></tr>`)}
+    </tbody></table></div>
+    <div class="fgrid">
+      <${Field} label=${t.date}><input class="inp" type="date" value=${hf.date} onInput=${(e) => setHf({ ...hf, date: e.target.value })} /><//>
+      <${Field} label=${t.hName}><input class="inp" value=${hf.name} onInput=${(e) => setHf({ ...hf, name: e.target.value })} /><//>
+      <${Field} label=${t.hType}><${Sel} label=${t.hType} value=${hf.kind} opts=${["nat", "cb"].map((k) => ({ v: k, l: t.holType[k] }))} onChange=${(v) => setHf({ ...hf, kind: v })} /><//>
+    </div>
+    <div><button class="btn" onClick=${async () => { if (await act("admin.holiday.add", hf)) setHf({ date: "", name: "", kind: hf.kind }); }}>${t.addHol}</button></div>
+  </section>
+
+  <section class="card" id="s-app"><h2 style="font-size:16px">${t.sApp}</h2><p class="small muted" style="margin:0">${t.appNote}</p>
+    <div class="fgrid"><${Field} label="URL"><input class="inp" placeholder="https://task-tracker-rmb.example.workers.dev" value=${appUrl} onInput=${(e) => setAppUrl(e.target.value)} /><//></div>
+    <div><button class="btn" onClick=${() => act("admin.settings.appurl", { url: appUrl })}>${t.save}</button></div>
+  </section>`;
+}
+
+// Never leave a blank screen: show what went wrong and a reload button.
+function showFatal(msg) {
+  const el = document.getElementById("app");
+  if (!el) return;
+  el.innerHTML = "";
+  const box = document.createElement("div");
+  box.style.cssText = "font-family:system-ui,sans-serif;padding:24px;max-width:480px;margin:10vh auto;line-height:1.5";
+  const h = document.createElement("h1"); h.textContent = "Something went wrong"; h.style.fontSize = "20px";
+  const p = document.createElement("p"); p.textContent = "Close this window and open the app again. If it keeps happening, send a screenshot of this screen to the Acct Mgr.";
+  const pre = document.createElement("pre"); pre.textContent = `v${CFG.version} · ${String(msg).slice(0, 300)}`; pre.style.cssText = "white-space:pre-wrap;font-size:12px;background:#f1f4f8;padding:8px;border-radius:6px";
+  const btn = document.createElement("button"); btn.textContent = "Reload"; btn.style.cssText = "min-height:44px;padding:0 16px;font-weight:600";
+  btn.onclick = () => location.reload();
+  box.append(h, p, pre, btn); el.append(box);
+}
+window.addEventListener("error", (e) => showFatal(e.message || "error"));
+window.addEventListener("unhandledrejection", (e) => showFatal((e.reason && e.reason.message) || "error"));
+
+function Root() {
+  const [err] = useErrorBoundary();
+  if (err) { setTimeout(() => showFatal(err.message || err), 0); return null; }
+  return html`<${App} />`;
+}
+try { render(html`<${Root} />`, document.getElementById("app")); } catch (e) { showFatal(e.message); }
