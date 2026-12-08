@@ -4,7 +4,7 @@ import { html, render, useState, useEffect, useMemo, useErrorBoundary } from "./
 try { const f = document.getElementById("gfonts"); if (f) f.media = "all"; } catch {}
 
 // Public settings only (no secrets).
-const CFG = { api: "https://hxnfvmhtrwrfdevcrqus.supabase.co/functions/v1/tracker/api", bot: "SyapBos_bot", version: "10" };
+const CFG = { api: "https://hxnfvmhtrwrfdevcrqus.supabase.co/functions/v1/tracker/api", bot: "SyapBos_bot", version: "11" };
 const TG_HASH = (() => { try { return new URLSearchParams(location.hash.slice(1)).get("tgWebAppData") || ""; } catch { return ""; } })();
 const tga = () => (window.Telegram && window.Telegram.WebApp) || null;
 const tgInitData = () => (tga() && tga().initData) || TG_HASH;
@@ -32,16 +32,16 @@ const fmtD = (d, L) => { const x = new Date(`${d}T00:00:00Z`); return `${DAY[L][
 // ---------- themes ----------
 const P = (o) => o;
 const THEMES = {
-  purple: P({ n: ["Ungu", "Purple"], dark: 0, font: "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif", hfont: "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif", hw: 800, r: 16, rc: 10,
-    c: ["#FFFFFF", "#FFFFFF", "#E7E3EE", "#EFEBF5", "#1F1B24", "#3A3442", "#6B6575", "#6B6575", "#F6F3FB", "#CFC8DB", "#FFFFFF", "#D9D3E4", "#4B2E83", "#FFFFFF", "#F1ECF9", "#B42318", "#F4B4AE", "#E6F4F1", "#B5DDD2", "#00695C", "#FFF4EA", "#F3CDA8", "#8A3A07", "#4B2E83", "#FFFFFF", "#FFFFFF", "#1F1B24", "#6B6575", "#FFFFFF", "#4B2E83", "#4B2E83", "#FFFFFF", "#F6F3FB", "#E7E3EE", "#3A3442"],
-    p: ["#F1EEF6", "#3A3442", "#FFF1E3", "#8A3A07", "#FDE7E5", "#9B1C1C", "#E3F4EF", "#00695C", "#F1ECF9", "#4B2E83"], sw: ["#FFFFFF", "#4B2E83"] }),
-  lime: P({ n: ["Default - Lime", "Default - Lime"], dark: 0, font: "'Bricolage Grotesque',system-ui,sans-serif", hfont: "'Bricolage Grotesque',system-ui,sans-serif", hw: 800, track: "-0.02em", r: 18, rc: 12,
-    c: ["#F7F5EF", "#FFFFFF", "#0A0F0D", "#E4E2D9", "#111111", "#2B2F2C", "#4E544F", "#545A55", "#F3F6E4", "#0A0F0D", "#FFFFFF", "#0A0F0D", "#2F6B1E", "#FFFFFF", "#EEF7C9", "#B3261E", "#B3261E", "#E7F6DF", "#0A0F0D", "#1E5B12", "#FFF6CF", "#0A0F0D", "#6B4A00", "#122922", "#D6EE30", "#122922", "#F7F7F2", "#B9C9C1", "#0A0F0D", "#D6EE30", "#D6EE30", "#122922", "transparent", "#3E5A50", "#E8EFE9"],
-    p: ["#F3F1EA", "#2B2F2C", "#FFF1B8", "#5C3F00", "#FCD9D4", "#8C1D16", "#D6EE30", "#122922", "#DCEFFA", "#143E5C"], sw: ["#122922", "#D6EE30"],
-    x: { "--ink": "#0A0F0D", "--btnbg": "#D6EE30", "--btnfg": "#122922" } }),
-  professional: P({ n: ["Profesional", "Professional"], dark: 0, font: "'IBM Plex Sans',Inter,system-ui,sans-serif", hfont: "'IBM Plex Sans',Inter,sans-serif", r: 8, rc: 6,
+  professional: P({ n: ["Default - Profesional", "Default - Professional"], dark: 0, font: "'IBM Plex Sans',Inter,system-ui,sans-serif", hfont: "'IBM Plex Sans',Inter,sans-serif", r: 8, rc: 6,
     c: ["#F1F4F8", "#FFFFFF", "#DDE3EA", "#EEF1F5", "#0F172A", "#334155", "#475569", "#5B6B80", "#F7F9FB", "#94A3B8", "#FFFFFF", "#CBD5E1", "#1D4ED8", "#FFFFFF", "#EEF3FF", "#B42318", "#FDA29B", "#ECFDF3", "#ABEFC6", "#085D3A", "#FFFAEB", "#FEDF89", "#7A2E0E", "#F97066", "#0B1B33", "#0B1B33", "#FFFFFF", "#A9B8CF", "#0B1B33", "#7CA2FF", "#FFFFFF", "#0B1B33", "transparent", "#2D4466", "#E2E8F0"],
     p: ["#E9EEF4", "#334155", "#FEF0C7", "#7A2E0E", "#FEE4E2", "#912018", "#DCFAE6", "#085D3A", "#E0EAFF", "#1E3A8A"], sw: ["#0B1B33", "#7CA2FF"] }),
+  clean: P({ n: ["Bersih", "Clean"], dark: 0, font: "Inter,system-ui,sans-serif", hfont: "Inter,system-ui,sans-serif", hw: 800, track: "-0.02em", r: 14, rc: 10,
+    c: ["#FAFAFA", "#FFFFFF", "#E4E4E7", "#F0F0F2", "#18181B", "#3F3F46", "#52525B", "#5F5F68", "#F4F4F5", "#A1A1AA", "#FFFFFF", "#D4D4D8", "#18181B", "#FFFFFF", "#F0F0F2", "#B42318", "#F4B4AE", "#ECFDF3", "#ABEFC6", "#085D3A", "#FFFAEB", "#FEDF89", "#7A2E0E", "#18181B", "#FFFFFF", "#FFFFFF", "#18181B", "#52525B", "#E4E4E7", "#18181B", "#18181B", "#FFFFFF", "#F4F4F5", "#E4E4E7", "#3F3F46"],
+    p: ["#F4F4F5", "#3F3F46", "#FEF0C7", "#7A2E0E", "#FEE4E2", "#912018", "#DCFAE6", "#085D3A", "#EEF2FF", "#3730A3"], sw: ["#FFFFFF", "#18181B"] }),
+  dark: P({ n: ["Gelap", "Dark"], dark: 1, font: "Inter,system-ui,sans-serif", hfont: "Inter,system-ui,sans-serif", hw: 800, track: "-0.01em", r: 14, rc: 10,
+    c: ["#0E1014", "#171A20", "#2A2F38", "#22262E", "#ECEEF2", "#C9CED6", "#A3AAB6", "#949BA7", "#1E2229", "#4A5160", "#0E1014", "#3A404B", "#8AB4FF", "#0B1220", "#1A2436", "#FF8A80", "#7A2A24", "#0F2E20", "#1F5A3D", "#75E0A7", "#3A2A0A", "#6B4E12", "#FEC84B", "#FF8A80", "#0E1014", "#0E1014", "#ECEEF2", "#A3AAB6", "#2A2F38", "#8AB4FF", "#8AB4FF", "#0B1220", "#171A20", "#2A2F38", "#C9CED6"],
+    p: ["#262B34", "#D0D5DD", "#3A2A0A", "#FEC84B", "#3D1714", "#FDA29B", "#0F2E20", "#75E0A7", "#1B2840", "#BBD3FF"], sw: ["#0E1014", "#8AB4FF"],
+    x: { "--ink": "#4A5262" } }),
   cute: P({ n: ["Imut", "Cute"], dark: 0, font: "'Nunito',system-ui,sans-serif", hfont: "'Fredoka','Nunito',sans-serif", r: 22, rc: 14,
     c: ["#FFF4F7", "#FFFFFF", "#F6D5E1", "#FBE7EE", "#3F2633", "#5C3B4C", "#7A5566", "#8E6677", "#FFF8FA", "#D99AB4", "#FFFFFF", "#EEC1D2", "#C2356F", "#FFFFFF", "#FDE8F0", "#C0262D", "#F4A6AB", "#E6F8EF", "#A9E4C6", "#1B6B45", "#FFF6DB", "#F7D98C", "#7A4A00", "#C2356F", "#FFFFFF", "#FFE3EC", "#3F2633", "#7A5566", "#F6D5E1", "#A3285A", "#C2356F", "#FFFFFF", "#FFFFFF", "#EEC1D2", "#5C3B4C"],
     p: ["#F3EAF8", "#5B3E73", "#FFF0CC", "#7A4A00", "#FFE3E6", "#9B1C23", "#D9F5E6", "#1B6B45", "#E4ECFF", "#2F3F8F"], sw: ["#FFE3EC", "#C2356F"] }),
@@ -49,11 +49,11 @@ const THEMES = {
     c: ["#F3EEE4", "#FFFDF7", "#D9CFBD", "#ECE5D8", "#2A241F", "#4A4037", "#5E5449", "#736759", "#F8F3EA", "#A8997F", "#FFFDF7", "#CDBFA8", "#1F3A5F", "#FFFDF7", "#E7EDF4", "#8E2424", "#D9A9A2", "#EAF1E6", "#BFD3B5", "#2E5527", "#F7EED8", "#E2CD9B", "#6A4A0C", "#E8C77A", "#1F3A5F", "#1F3A5F", "#FFFDF7", "#C9D3E0", "#1F3A5F", "#E8C77A", "#FFFDF7", "#1F3A5F", "transparent", "#4A6587", "#FFFDF7"],
     p: ["#ECE5D8", "#4A4037", "#F2E5C4", "#6A4A0C", "#F4E0DA", "#7A1F1F", "#E0EADA", "#2E5527", "#E7EDF4", "#1F3A5F"], sw: ["#1F3A5F", "#E8C77A"] }),
 };
-const TKEYS = ["lime", "purple", "professional", "cute", "classic"];
+const TKEYS = ["professional", "clean", "dark", "cute", "classic"];
 const VARS = ["bg", "surface", "border", "line", "text", "text2", "muted", "subtle", "soft", "strongborder", "inputbg", "inputborder", "accent", "onaccent", "accentsoft", "danger", "dangerline", "successbg", "successline", "successtext", "warnbg", "warnline", "warntext", "badgebg", "badgetext", "hbg", "htext", "hmuted", "hborder", "haccent", "uselbg", "useltext", "ubg", "uborder", "utext"];
 const PV = ["pt-bg", "pt-fg", "pd-bg", "pd-fg", "pr-bg", "pr-fg", "pc-bg", "pc-fg", "pi-bg", "pi-fg"];
 function applyTheme(k) {
-  const t = THEMES[k] || THEMES.lime, s = document.documentElement.style;
+  const t = THEMES[k] || THEMES.professional, s = document.documentElement.style;
   VARS.forEach((v, i) => s.setProperty(`--${v}`, t.c[i]));
   PV.forEach((v, i) => s.setProperty(`--${v}`, t.p[i]));
   s.setProperty("--r", t.r + "px"); s.setProperty("--rc", t.rc + "px");
@@ -108,7 +108,7 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.addEventLi
 
 // ---------- text ----------
 const T = {
-  id: { app: "Tracker Tim Akunting", eyebrow: "TIM AKUNTING", newTask: "Tugas", menu: "Menu", tlDone: "Dikerjakan", tlReturned: "Diminta revisi", tlClosed: "Ditutup", tlWait: "menunggu", tlNow: "sekarang", tToday: "Hari ini", tTasks: "Semua tugas", tMeet: "Rapat", tKpi: "KPI", tSet: "Pengaturan", theme: "Tema",
+  id: { app: "Tracker Tim Akunting", pwMenu: "Username & password", pwTitle: "Username dan password", pwIntro: "Opsional. Untuk masuk dari browser mana pun tanpa Telegram. Masuk lewat Telegram tetap bisa.", fUser: "Username", fCur: "Password saat ini", fNew: "Password baru", fNew2: "Ulangi password baru", pwHint: "Minimal 10 karakter, tidak boleh mengandung username.", pwSave: "Simpan", pwSaved: "Tersimpan. Perangkat lain sudah dikeluarkan.", pwMismatch: "Dua password baru tidak sama.", pwErr: { username: "Username: 3–32 karakter, huruf kecil, angka, titik, strip atau garis bawah.", password_length: "Password harus 10–128 karakter.", password_has_username: "Password tidak boleh mengandung username.", current_password: "Password saat ini salah.", username_taken: "Username itu sudah dipakai." }, loginPw: "Atau masuk dengan username dan password", signIn: "Masuk", pwInvalid: "Username atau password salah.", pwLocked: "Terlalu banyak percobaan salah. Coba lagi 15 menit lagi.", hLogin: "Login password", pwReset: "Reset password", pwNone: "Belum diatur", pwResetQ: "Reset password", back: "Kembali", eyebrow: "TIM AKUNTING", newTask: "Tugas", menu: "Menu", tlDone: "Dikerjakan", tlReturned: "Diminta revisi", tlClosed: "Ditutup", tlWait: "menunggu", tlNow: "sekarang", tToday: "Hari ini", tTasks: "Semua tugas", tMeet: "Rapat", tKpi: "KPI", tSet: "Pengaturan", theme: "Tema",
     mOver: "Terlambat", mToday: "Jatuh tempo hari ini", mCheck: "Menunggu cek saya", mMeet: "Rapat menunggu saya",
     gOver: "Terlambat", gToday: "Hari ini", gCheck: "Menunggu cek saya", gNext: "Mendatang", none: "Tidak ada.",
     st: { todo: "To Do", done: "Selesai, menunggu cek", returned: "Perlu revisi", checked: "Sudah dicek" }, changed: "Diubah",
@@ -145,7 +145,7 @@ const T = {
     sHol: "Hari libur dan cuti bersama", holNote: "Sumber: SKB 3 Menteri 2026 dan 2027. Tugas dan pengingat tidak dibuat pada tanggal ini.", holType: { nat: "Libur nasional", cb: "Cuti bersama" }, hType: "Jenis", addHol: "Tambah tanggal",
     sApp: "Alamat aplikasi", appNote: "Alamat Cloudflare aplikasi ini. Dipakai untuk tombol di bot dan tautan masuk.", lang: "Bahasa" },
 };
-T.en = { ...T.id, app: "Accounting Team Tracker", eyebrow: "ACCOUNTING TEAM", newTask: "Task", menu: "Menu", tlDone: "Worked on", tlReturned: "Revision requested", tlClosed: "Closed", tlWait: "waiting", tlNow: "now", tToday: "Today", tTasks: "All tasks", tMeet: "Meetings", tKpi: "KPI", tSet: "Settings", theme: "Theme",
+T.en = { ...T.id, app: "Accounting Team Tracker", pwMenu: "Username & password", pwTitle: "Username and password", pwIntro: "Optional. Lets you sign in from any browser without Telegram. Telegram sign-in keeps working.", fUser: "Username", fCur: "Current password", fNew: "New password", fNew2: "Repeat new password", pwHint: "At least 10 characters, must not contain your username.", pwSave: "Save", pwSaved: "Saved. Your other devices were signed out.", pwMismatch: "The two new passwords are different.", pwErr: { username: "Username: 3–32 characters, lowercase letters, numbers, dot, dash or underscore.", password_length: "Password must be 10–128 characters.", password_has_username: "Password must not contain the username.", current_password: "Current password is wrong.", username_taken: "That username is already taken." }, loginPw: "Or sign in with username and password", signIn: "Sign in", pwInvalid: "Wrong username or password.", pwLocked: "Too many wrong attempts. Try again in 15 minutes.", hLogin: "Password login", pwReset: "Reset password", pwNone: "Not set", pwResetQ: "Reset password", back: "Back", eyebrow: "ACCOUNTING TEAM", newTask: "Task", menu: "Menu", tlDone: "Worked on", tlReturned: "Revision requested", tlClosed: "Closed", tlWait: "waiting", tlNow: "now", tToday: "Today", tTasks: "All tasks", tMeet: "Meetings", tKpi: "KPI", tSet: "Settings", theme: "Theme",
   mOver: "Overdue", mToday: "Due today", mCheck: "Waiting for my check", mMeet: "Meetings waiting for me", gOver: "Overdue", gToday: "Today", gCheck: "Waiting for my check", gNext: "Upcoming", none: "None.",
   st: { todo: "To Do", done: "Done, waiting for check", returned: "Revision requested", checked: "Checked" }, changed: "Changed", revDue: "Revision deadline", checkedAt: "Checked", late: "late", onTime: "on time", checker: "Check",
   detail: "Task detail", close: "Close detail", pic: "Assignee", allMode: "everyone must finish", section: "Section", recurring: "Recurring", yes: "Yes", no: "No", checks: "Checks", noCheck: "No check", times: "Times",
@@ -190,20 +190,60 @@ const Field = ({ label, children, hint }) => html`<label class="f">${label}${chi
 const Sel = ({ value, onChange, opts, label }) => html`<select class="inp" aria-label=${label} value=${value} onChange=${(e) => onChange(e.target.value)}>${opts.map((o) => html`<option value=${o.v}>${o.l}</option>`)}</select>`;
 const Pill = ({ k, children }) => html`<span class=${"pill p-" + k}>${children}</span>`;
 
-function Login({ L, error }) {
+function Login({ L, error, onSession }) {
   const t = T[L];
+  const [u, setU] = useState(""), [pw, setPw] = useState(""), [err, setErr] = useState(""), [busy, setBusy] = useState(false);
+  const submit = async (e) => {
+    e.preventDefault(); if (!u.trim() || !pw) return; setBusy(true); setErr("");
+    try { const j = await call("auth.password", { username: u.trim().toLowerCase(), password: pw }); store.set("tt_session", j.session); onSession(); }
+    catch (x) { setErr(x.status === 429 ? t.pwLocked : x.status === 401 ? t.pwInvalid : t.errLoad); setPw(""); }
+    setBusy(false);
+  };
   return html`<div class="login card">
     <h1 style="font-size:22px">${t.loginTitle}</h1>
     ${error ? html`<p class="err" role="alert">${error}</p>` : null}
-    <p>${t.loginTg}</p><p>${t.loginPc}</p>
+    <p style="margin:0">${t.loginTg}</p><p style="margin:0">${t.loginPc}</p>
     <a class="btn p" style="display:inline-flex;align-items:center;text-decoration:none;align-self:flex-start" href=${"https://t.me/" + CFG.bot} rel="noopener">${t.openBot}</a>
+    <form class="sep" onSubmit=${submit}>
+      <b class="small">${t.loginPw}</b>
+      <${Field} label=${t.fUser}><input class="inp" autocomplete="username" autocapitalize="none" spellcheck="false" value=${u} onInput=${(e) => setU(e.target.value)} /><//>
+      <${Field} label="Password"><input class="inp" type="password" autocomplete="current-password" value=${pw} onInput=${(e) => setPw(e.target.value)} /><//>
+      ${err ? html`<p class="err" role="alert">${err}</p>` : null}
+      <div><button class="btn p" type="submit" disabled=${busy}>${t.signIn}</button></div>
+    </form>
   </div>`;
+}
+
+// Each person sets their own username and password; the server never returns either.
+function PwForm({ d, t, back, reload }) {
+  const me = d.me;
+  const [f, setF] = useState({ username: me.username || "", current: "", password: "", password2: "" }), [err, setErr] = useState(""), [ok, setOk] = useState(false), [busy, setBusy] = useState(false);
+  const save = async (e) => {
+    e.preventDefault(); setErr(""); setOk(false);
+    if (f.password !== f.password2) { setErr(t.pwMismatch); return; }
+    setBusy(true);
+    try { await call("me.password", { username: f.username.trim().toLowerCase(), current: f.current, password: f.password }); setOk(true); setF({ ...f, current: "", password: "", password2: "" }); reload(); }
+    catch (x) { setErr(t.pwErr[x.message] || t.errGeneric); }
+    setBusy(false);
+  };
+  return html`<section class="card"><div class="kv" style="align-items:center"><h2 style="font-size:18px">${t.pwTitle}</h2><button class="btn sm" onClick=${back}>${t.back}</button></div>
+    <p class="small muted" style="margin:0">${t.pwIntro}</p>
+    <form style="display:flex;flex-direction:column;gap:10px;max-width:420px" onSubmit=${save}>
+      <${Field} label=${t.fUser}><input class="inp" autocomplete="username" autocapitalize="none" spellcheck="false" value=${f.username} onInput=${(e) => setF({ ...f, username: e.target.value })} /><//>
+      ${me.hasPassword ? html`<${Field} label=${t.fCur}><input class="inp" type="password" autocomplete="current-password" value=${f.current} onInput=${(e) => setF({ ...f, current: e.target.value })} /><//>` : null}
+      <${Field} label=${t.fNew} hint=${t.pwHint}><input class="inp" type="password" autocomplete="new-password" minlength="10" value=${f.password} onInput=${(e) => setF({ ...f, password: e.target.value })} /><//>
+      <${Field} label=${t.fNew2}><input class="inp" type="password" autocomplete="new-password" value=${f.password2} onInput=${(e) => setF({ ...f, password2: e.target.value })} /><//>
+      ${err ? html`<p class="err" role="alert">${err}</p>` : null}
+      ${ok ? html`<p class="ok" role="status">${t.pwSaved}</p>` : null}
+      <div><button class="btn p" type="submit" disabled=${busy}>${t.pwSave}</button></div>
+    </form>
+  </section>`;
 }
 
 // ---------- app ----------
 function App() {
   const [L, setL] = useState(store.get("tt_lang") || "en");
-  const [theme, setTheme] = useState(store.get("tt_theme") || "lime");
+  const [theme, setTheme] = useState(store.get("tt_theme") || "professional");
   const [phase, setPhase] = useState("boot");
   const [loginErr, setLoginErr] = useState("");
   const [d, setD] = useState(null);
@@ -242,7 +282,7 @@ function App() {
   const setPrefs = (nl, nt) => { store.set("tt_lang", nl); store.set("tt_theme", nt); setL(nl); setTheme(nt); call("me.prefs", { lang: nl, theme: nt }).catch(() => {}); };
 
   if (phase === "boot") return html`<p class="wrap">${t.loading}</p>`;
-  if (phase === "login") return html`<${Login} L=${L} error=${loginErr} />`;
+  if (phase === "login") return html`<${Login} L=${L} error=${loginErr} onSession=${() => { setLoginErr(""); setPhase("boot"); load(); }} />`;
   if (phase === "error" || !d) return html`<div class="login card"><p class="err" role="alert">${t.errLoad}</p><button class="btn p" onClick=${() => { setPhase("boot"); load(); }}>${t.retry}</button></div>`;
 
   const me = d.me;
@@ -282,6 +322,7 @@ function App() {
               <button class=${"chip" + (L === "en" ? " on" : "")} aria-label="English" onClick=${() => setPrefs("en", theme)}>EN</button>
               <button class=${"chip" + (L === "id" ? " on" : "")} aria-label="Bahasa Indonesia" onClick=${() => setPrefs("id", theme)}>ID</button>
             </div>
+            <button class="btn" onClick=${(e) => { e.currentTarget.closest("details").open = false; setTab("pw"); }}>${t.pwMenu}</button>
             <button class="btn" onClick=${async () => { await call("auth.logout").catch(() => {}); store.set("tt_session", null); setPhase("login"); }}>${t.logout}</button>
           </div></details>
       </div>
@@ -301,6 +342,7 @@ function App() {
         ${[[t.gOver, gOver, "var(--danger)"], [t.gToday, gToday], [t.gCheck, gCheck], [t.gNext, gNext]].map(([title, list, color]) => html`<${Group} title=${title} color=${color} list=${list} />`)}
       ` : null}
       ${tab === "tasks" ? ["todo", "returned", "done", "checked"].map((k) => html`<${Group} title=${t.st[k]} list=${d.tasks.filter((x) => x.status === k)} />`) : null}
+      ${tab === "pw" ? html`<${PwForm} d=${d} t=${t} back=${() => setTab("today")} reload=${load} />` : null}
       ${tab === "meet" ? html`<${Meetings} d=${d} t=${t} L=${L} name=${name} act=${act} />` : null}
       ${tab === "kpi" ? html`<${Kpi} d=${d} t=${t} name=${name} posName=${posName} ppl=${ppl} />` : null}
       ${tab === "set" && me.admin ? html`<${Settings} d=${d} t=${t} L=${L} act=${act} posName=${posName} name=${name} />` : null}
@@ -523,12 +565,13 @@ function Settings({ d, t, L, act, posName, name }) {
   </section>
 
   <section class="card" id="s-people"><h2 style="font-size:16px">${t.sPeople}</h2><p class="small muted" style="margin:0">${t.posHint}</p>
-    <div class="tblw"><table style="min-width:720px"><thead><tr><th>${t.fName}</th><th>${t.fPos}</th><th>${t.hTg}</th><th>${t.invite}</th><th></th></tr></thead><tbody>
+    <div class="tblw"><table style="min-width:860px"><thead><tr><th>${t.fName}</th><th>${t.fPos}</th><th>${t.hTg}</th><th>${t.invite}</th><th>${t.hLogin}</th><th></th></tr></thead><tbody>
       ${d.people.map((p) => { const inv = a.invites[p.id] || {}; const self = p.id === d.me.id; return html`<tr>
         <td><b>${p.name}</b></td>
         <td>${self ? posName(p.position) : html`<${Sel} label=${t.fPos + " " + p.name} value=${p.position} opts=${posOpts} onChange=${(v) => act("admin.person.position", { id: p.id, position: v })} />`}</td>
         <td class=${inv.linked ? "" : "muted"}>${inv.linked ? t.tgYes : "-"}</td>
         <td>${inv.code ? html`<button class="btn sm" onClick=${() => { try { navigator.clipboard.writeText(inviteLink(inv.code)); setCopied(p.id); } catch {} }}>${copied === p.id ? t.copied : t.copy}</button>` : null}</td>
+        <td>${inv.pw ? html`<span class="small"><b>${inv.username}</b></span>${self ? null : html` <button class="btn sm d" onClick=${() => confirm(`${t.pwResetQ}: ${p.name}?`) && act("admin.person.pwreset", { id: p.id })}>${t.pwReset}</button>`}` : html`<span class="small muted">${t.pwNone}</span>`}</td>
         <td style="text-align:right;white-space:nowrap">${self ? null : html`<button class="btn sm" onClick=${() => act("admin.person.invite", { id: p.id })}>${t.newInvite}</button> <button class="btn sm d" onClick=${() => confirm(`${t.deactivate}: ${p.name}?`) && act("admin.person.deactivate", { id: p.id })}>${t.deactivate}</button>`}</td>
       </tr>`; })}
     </tbody></table></div>
