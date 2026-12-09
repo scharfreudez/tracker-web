@@ -4,7 +4,7 @@ import { html, render, useState, useEffect, useMemo, useErrorBoundary } from "./
 try { const f = document.getElementById("gfonts"); if (f) f.media = "all"; } catch {}
 
 // Public settings only (no secrets).
-const CFG = { api: "https://hxnfvmhtrwrfdevcrqus.supabase.co/functions/v1/tracker/api", bot: "SyapBos_bot", version: "11" };
+const CFG = { api: "https://hxnfvmhtrwrfdevcrqus.supabase.co/functions/v1/tracker/api", bot: "SyapBos_bot", version: "12" };
 const TG_HASH = (() => { try { return new URLSearchParams(location.hash.slice(1)).get("tgWebAppData") || ""; } catch { return ""; } })();
 const tga = () => (window.Telegram && window.Telegram.WebApp) || null;
 const tgInitData = () => (tga() && tga().initData) || TG_HASH;
@@ -108,7 +108,7 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.addEventLi
 
 // ---------- text ----------
 const T = {
-  id: { app: "Tracker Tim Akunting", pwMenu: "Username & password", pwTitle: "Username dan password", pwIntro: "Opsional. Untuk masuk dari browser mana pun tanpa Telegram. Masuk lewat Telegram tetap bisa.", fUser: "Username", fCur: "Password saat ini", fNew: "Password baru", fNew2: "Ulangi password baru", pwHint: "Minimal 10 karakter, tidak boleh mengandung username.", pwSave: "Simpan", pwSaved: "Tersimpan. Perangkat lain sudah dikeluarkan.", pwMismatch: "Dua password baru tidak sama.", pwErr: { username: "Username: 3–32 karakter, huruf kecil, angka, titik, strip atau garis bawah.", password_length: "Password harus 10–128 karakter.", password_has_username: "Password tidak boleh mengandung username.", current_password: "Password saat ini salah.", username_taken: "Username itu sudah dipakai." }, loginPw: "Atau masuk dengan username dan password", signIn: "Masuk", pwInvalid: "Username atau password salah.", pwLocked: "Terlalu banyak percobaan salah. Coba lagi 15 menit lagi.", hLogin: "Login password", pwReset: "Reset password", pwNone: "Belum diatur", pwResetQ: "Reset password", back: "Kembali", eyebrow: "TIM AKUNTING", newTask: "Tugas", menu: "Menu", tlDone: "Dikerjakan", tlReturned: "Diminta revisi", tlClosed: "Ditutup", tlWait: "menunggu", tlNow: "sekarang", tToday: "Hari ini", tTasks: "Semua tugas", tMeet: "Rapat", tKpi: "KPI", tSet: "Pengaturan", theme: "Tema",
+  id: { app: "Tracker Tim Akunting", sHealth: "Kesehatan sistem", hQuota: "Kuota", hNote: "Pemakaian kuota gratis Supabase untuk aplikasi ini, diukur oleh aplikasi sendiri, dengan perkiraan akhir bulan. Peringatan Telegram otomatis kalau perkiraan lewat 70%.", hQ: { egress: "Egress (data keluar)", calls: "Panggilan fungsi", db: "Ukuran database" }, hUsed: "Terpakai bulan ini", hFc: "Perkiraan akhir bulan", hLimit: "Anggaran", hStat: { ok: "Aman", watch: "Pantau", act: "Tindak" }, hDbNote: "Per proyek, bukan per organisasi.", hGrowth: "Tumbuh per bulan", hRunway: "Bulan sampai 80% penuh", hNoGrowth: "Belum cukup data (butuh 7 hari)", hEg: "Data keluar per hari (30 hari)", hCalls: "Panggilan per hari (30 hari)", hActive: "Orang aktif per hari", hErr: "Error (14 hari terakhir)", hNoErr: "Tidak ada error.", hRough: "Data kurang dari 7 hari, perkiraan masih kasar.", hShare: "Porsi kuota organisasi untuk aplikasi ini", hShareNote: "Egress dan panggilan fungsi dibagi dengan proyek rmb-ops-portal. 0.5 = setengah.", hSince: "Diukur sejak", hHow: "Perkiraan = pemakaian bulan ini + rata-rata 14 hari terakhir × sisa hari di bulan ini.", loadingLog: "Memuat riwayat…", pwMenu: "Username & password", pwTitle: "Username dan password", pwIntro: "Opsional. Untuk masuk dari browser mana pun tanpa Telegram. Masuk lewat Telegram tetap bisa.", fUser: "Username", fCur: "Password saat ini", fNew: "Password baru", fNew2: "Ulangi password baru", pwHint: "Minimal 10 karakter, tidak boleh mengandung username.", pwSave: "Simpan", pwSaved: "Tersimpan. Perangkat lain sudah dikeluarkan.", pwMismatch: "Dua password baru tidak sama.", pwErr: { username: "Username: 3–32 karakter, huruf kecil, angka, titik, strip atau garis bawah.", password_length: "Password harus 10–128 karakter.", password_has_username: "Password tidak boleh mengandung username.", current_password: "Password saat ini salah.", username_taken: "Username itu sudah dipakai." }, loginPw: "Atau masuk dengan username dan password", signIn: "Masuk", pwInvalid: "Username atau password salah.", pwLocked: "Terlalu banyak percobaan salah. Coba lagi 15 menit lagi.", hLogin: "Login password", pwReset: "Reset password", pwNone: "Belum diatur", pwResetQ: "Reset password", back: "Kembali", eyebrow: "TIM AKUNTING", newTask: "Tugas", menu: "Menu", tlDone: "Dikerjakan", tlReturned: "Diminta revisi", tlClosed: "Ditutup", tlWait: "menunggu", tlNow: "sekarang", tToday: "Hari ini", tTasks: "Semua tugas", tMeet: "Rapat", tKpi: "KPI", tSet: "Pengaturan", theme: "Tema",
     mOver: "Terlambat", mToday: "Jatuh tempo hari ini", mCheck: "Menunggu cek saya", mMeet: "Rapat menunggu saya",
     gOver: "Terlambat", gToday: "Hari ini", gCheck: "Menunggu cek saya", gNext: "Mendatang", none: "Tidak ada.",
     st: { todo: "To Do", done: "Selesai, menunggu cek", returned: "Perlu revisi", checked: "Sudah dicek" }, changed: "Diubah",
@@ -145,7 +145,7 @@ const T = {
     sHol: "Hari libur dan cuti bersama", holNote: "Sumber: SKB 3 Menteri 2026 dan 2027. Tugas dan pengingat tidak dibuat pada tanggal ini.", holType: { nat: "Libur nasional", cb: "Cuti bersama" }, hType: "Jenis", addHol: "Tambah tanggal",
     sApp: "Alamat aplikasi", appNote: "Alamat Cloudflare aplikasi ini. Dipakai untuk tombol di bot dan tautan masuk.", lang: "Bahasa" },
 };
-T.en = { ...T.id, app: "Accounting Team Tracker", pwMenu: "Username & password", pwTitle: "Username and password", pwIntro: "Optional. Lets you sign in from any browser without Telegram. Telegram sign-in keeps working.", fUser: "Username", fCur: "Current password", fNew: "New password", fNew2: "Repeat new password", pwHint: "At least 10 characters, must not contain your username.", pwSave: "Save", pwSaved: "Saved. Your other devices were signed out.", pwMismatch: "The two new passwords are different.", pwErr: { username: "Username: 3–32 characters, lowercase letters, numbers, dot, dash or underscore.", password_length: "Password must be 10–128 characters.", password_has_username: "Password must not contain the username.", current_password: "Current password is wrong.", username_taken: "That username is already taken." }, loginPw: "Or sign in with username and password", signIn: "Sign in", pwInvalid: "Wrong username or password.", pwLocked: "Too many wrong attempts. Try again in 15 minutes.", hLogin: "Password login", pwReset: "Reset password", pwNone: "Not set", pwResetQ: "Reset password", back: "Back", eyebrow: "ACCOUNTING TEAM", newTask: "Task", menu: "Menu", tlDone: "Worked on", tlReturned: "Revision requested", tlClosed: "Closed", tlWait: "waiting", tlNow: "now", tToday: "Today", tTasks: "All tasks", tMeet: "Meetings", tKpi: "KPI", tSet: "Settings", theme: "Theme",
+T.en = { ...T.id, app: "Accounting Team Tracker", sHealth: "System health", hQuota: "Quota", hNote: "Use of the Supabase free quotas by this app, measured by the app itself, with a month-end forecast. A Telegram alert is sent automatically when a forecast passes 70%.", hQ: { egress: "Egress (data out)", calls: "Function calls", db: "Database size" }, hUsed: "Used this month", hFc: "Month-end forecast", hLimit: "Budget", hStat: { ok: "OK", watch: "Watch", act: "Act" }, hDbNote: "Per project, not per organisation.", hGrowth: "Growth per month", hRunway: "Months until 80% full", hNoGrowth: "Not enough data yet (needs 7 days)", hEg: "Data out per day (30 days)", hCalls: "Calls per day (30 days)", hActive: "People active per day", hErr: "Errors (last 14 days)", hNoErr: "No errors.", hRough: "Less than 7 days of data, the forecast is rough.", hShare: "Share of the organisation quota for this app", hShareNote: "Egress and function calls are shared with the rmb-ops-portal project. 0.5 = half.", hSince: "Measured since", hHow: "Forecast = used this month + average of the last 14 days × days left in the month.", loadingLog: "Loading history…", pwMenu: "Username & password", pwTitle: "Username and password", pwIntro: "Optional. Lets you sign in from any browser without Telegram. Telegram sign-in keeps working.", fUser: "Username", fCur: "Current password", fNew: "New password", fNew2: "Repeat new password", pwHint: "At least 10 characters, must not contain your username.", pwSave: "Save", pwSaved: "Saved. Your other devices were signed out.", pwMismatch: "The two new passwords are different.", pwErr: { username: "Username: 3–32 characters, lowercase letters, numbers, dot, dash or underscore.", password_length: "Password must be 10–128 characters.", password_has_username: "Password must not contain the username.", current_password: "Current password is wrong.", username_taken: "That username is already taken." }, loginPw: "Or sign in with username and password", signIn: "Sign in", pwInvalid: "Wrong username or password.", pwLocked: "Too many wrong attempts. Try again in 15 minutes.", hLogin: "Password login", pwReset: "Reset password", pwNone: "Not set", pwResetQ: "Reset password", back: "Back", eyebrow: "ACCOUNTING TEAM", newTask: "Task", menu: "Menu", tlDone: "Worked on", tlReturned: "Revision requested", tlClosed: "Closed", tlWait: "waiting", tlNow: "now", tToday: "Today", tTasks: "All tasks", tMeet: "Meetings", tKpi: "KPI", tSet: "Settings", theme: "Theme",
   mOver: "Overdue", mToday: "Due today", mCheck: "Waiting for my check", mMeet: "Meetings waiting for me", gOver: "Overdue", gToday: "Today", gCheck: "Waiting for my check", gNext: "Upcoming", none: "None.",
   st: { todo: "To Do", done: "Done, waiting for check", returned: "Revision requested", checked: "Checked" }, changed: "Changed", revDue: "Revision deadline", checkedAt: "Checked", late: "late", onTime: "on time", checker: "Check",
   detail: "Task detail", close: "Close detail", pic: "Assignee", allMode: "everyone must finish", section: "Section", recurring: "Recurring", yes: "Yes", no: "No", checks: "Checks", noCheck: "No check", times: "Times",
@@ -237,6 +237,52 @@ function PwForm({ d, t, back, reload }) {
       ${ok ? html`<p class="ok" role="status">${t.pwSaved}</p>` : null}
       <div><button class="btn p" type="submit" disabled=${busy}>${t.pwSave}</button></div>
     </form>
+  </section>`;
+}
+
+
+// ---------- system health ----------
+const fmtB = (n) => (n >= 1073741824 ? (n / 1073741824).toFixed(2) + " GB" : n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.round(n / 1024) + " KB");
+const fmtN = (n) => Math.round(n).toLocaleString("en-US");
+const ST_PILL = { ok: "checked", watch: "done", act: "returned" };
+
+function Bars({ data, val, label, fmt }) {
+  const max = Math.max(1, ...data.map(val)), W = 300, H = 72, n = Math.max(data.length, 1), bw = W / n;
+  return html`<figure style="margin:0"><figcaption class="small" style="display:flex;justify-content:space-between;gap:8px;margin-bottom:4px"><b>${label}</b><span class="muted">max ${fmt(max)}</span></figcaption>
+    <svg viewBox=${`0 0 ${W} ${H + 14}`} width="100%" role="img" aria-label=${label} style="display:block">
+      <line x1="0" y1=${H} x2=${W} y2=${H} stroke="var(--line)" />
+      ${data.map((r, i) => { const h = Math.max(1, (val(r) / max) * (H - 4)); return html`<rect x=${i * bw + 1} y=${H - h} width=${Math.max(1, bw - 2)} height=${h} rx="1.5" fill="var(--accent)"><title>${r.d}: ${fmt(val(r))}</title></rect>`; })}
+      <text x="0" y=${H + 12} font-size="9" fill="var(--muted)">${data[0]?.d.slice(5) ?? ""}</text>
+      <text x=${W} y=${H + 12} font-size="9" fill="var(--muted)" text-anchor="end">${data[data.length - 1]?.d.slice(5) ?? ""}</text>
+    </svg></figure>`;
+}
+
+function Health({ h, t, L, act }) {
+  const [share, setShare] = useState(String(h.share));
+  const q = Object.fromEntries(h.quotas.map((x) => [x.key, x]));
+  const v = (x, n) => (x.key === "calls" ? fmtN(n) : fmtB(n));
+  return html`<section class="card" id="s-health"><h2 style="font-size:16px">${t.sHealth}</h2>
+    <p class="small muted" style="margin:0">${t.hNote}</p>
+    ${h.rough ? html`<p class="small" style="margin:0;background:var(--warnbg);color:var(--warntext);border:1px solid var(--warnline);border-radius:var(--rc);padding:6px 10px">${t.hRough}</p>` : null}
+    <div class="metrics">${h.quotas.map((x) => html`<div class="metric"><span>${t.hQ[x.key]}</span><b>${Math.round(x.pct * 100)}%</b>
+      <div class="small muted">${x.key === "db" ? `${fmtB(x.used)} / ${fmtB(x.limit)}` : `${t.hFc}: ${v(x, x.forecast)} / ${v(x, x.limit)}`}</div>
+      <div style="margin-top:4px"><${Pill} k=${ST_PILL[x.status]}>${t.hStat[x.status]}<//></div></div>`)}</div>
+    <div class="tblw"><table><thead><tr><th>${t.hQuota}</th><th>${t.hUsed}</th><th>${t.hFc}</th><th>${t.hLimit}</th><th></th></tr></thead><tbody>
+      ${["egress", "calls"].map((k) => html`<tr><td><b>${t.hQ[k]}</b></td><td>${v(q[k], q[k].used)}</td><td>${v(q[k], q[k].forecast)}</td><td>${v(q[k], q[k].limit)}</td><td><${Pill} k=${ST_PILL[q[k].status]}>${t.hStat[q[k].status]}<//></td></tr>`)}
+      <tr><td><b>${t.hQ.db}</b><div class="small muted">${t.hDbNote}</div></td><td>${fmtB(q.db.used)}</td>
+        <td>${h.growthPerMonth === null ? html`<span class="small muted">${t.hNoGrowth}</span>` : html`${t.hGrowth}: ${fmtB(h.growthPerMonth)}<div class="small muted">${t.hRunway}: ${h.monthsTo80 === null ? "∞" : h.monthsTo80 > 120 ? "> 120" : Math.round(h.monthsTo80)}</div>`}</td>
+        <td>${fmtB(q.db.limit)}</td><td><${Pill} k=${ST_PILL[q.db.status]}>${t.hStat[q.db.status]}<//></td></tr>
+    </tbody></table></div>
+    <p class="small muted" style="margin:0">${t.hHow} ${t.hSince} ${h.since}.</p>
+    <div class="fgrid">
+      <${Bars} data=${h.series} val=${(r) => r.bytes} label=${t.hEg} fmt=${fmtB} />
+      <${Bars} data=${h.series} val=${(r) => r.calls} label=${t.hCalls} fmt=${fmtN} />
+      <${Bars} data=${h.active} val=${(r) => r.n} label=${t.hActive} fmt=${fmtN} />
+    </div>
+    <div class="sep"><b class="small">${t.hErr}</b>
+      ${h.errors.length ? h.errors.map((e) => html`<div class="small"><span class="subtle">${fmt(e.at, L)} · ${e.job}</span><div>${e.message}</div></div>`) : html`<div class="small muted">${t.hNoErr}</div>`}
+    </div>
+    <div class="sep"><${Field} label=${t.hShare} hint=${t.hShareNote}><div style="display:flex;gap:8px"><input class="inp" type="number" min="0.05" max="1" step="0.05" style="max-width:120px" value=${share} onInput=${(e) => setShare(e.target.value)} /><button class="btn" onClick=${() => act("admin.settings.share", { share: Number(share) })}>${t.save}</button></div><//></div>
   </section>`;
 }
 
@@ -399,6 +445,9 @@ function Timeline({ x, t, L, name }) {
 function Detail({ x, t, L, name, act, close, me }) {
   const [note, setNote] = useState(""), [rt, setRt] = useState("17:30"), [nd, setNd] = useState(""), [ntm, setNtm] = useState(""), [np, setNp] = useState(""), [err, setErr] = useState("");
   useEffect(() => { setNote(""); setErr(""); setNd(""); setNtm(""); setNp(""); }, [x.id]);
+  // History is fetched when a task is opened, and again after its status changes.
+  const [log, setLog] = useState(null);
+  useEffect(() => { let live = true; setLog(null); call("task.log", { id: x.id }).then((j) => live && setLog(j.log)).catch(() => live && setLog([])); return () => { live = false; }; }, [x.id, x.status, x.step, x.returns]);
   const badge = (v, lim) => v ? html` <${Pill} k=${new Date(v) <= new Date(lim) ? "checked" : "returned"}>${new Date(v) <= new Date(lim) ? t.onTime : t.late}<//>` : null;
   const acts = [];
   if (x.can.done) acts.push(["p", t.markDone, () => act("task.done", { id: x.id, note }), "confetti"]);
@@ -433,7 +482,8 @@ function Detail({ x, t, L, name, act, close, me }) {
     ${noAct ? html`<p class="small muted" style="margin:0;background:var(--soft);border-radius:var(--rc);padding:8px 10px">${x.status === "checked" ? t.closedTxt : x.status === "done" && x.checker ? `${t.waitFor} ${name(x.checker)}.` : t.viewOnly}</p>` : null}
     <p class="subtle" style="margin:0">${t.leave}</p>
     <div class="sep"><b class="small">${t.history}</b>
-      ${x.log.slice().reverse().map((h) => html`<div class="small"><div class="subtle">${fmt(h.at, L)} · ${h.by_person ? name(h.by_person) : t.system}</div><div>${L === "id" ? h.text_id : h.text_en}</div>${h.note ? html`<div class="note">${h.note}</div>` : null}</div>`)}
+      ${log === null ? html`<div class="small muted">${t.loadingLog}</div>` : null}
+      ${(log || []).slice().reverse().map((h) => html`<div class="small"><div class="subtle">${fmt(h.at, L)} · ${h.by_person ? name(h.by_person) : t.system}</div><div>${L === "id" ? h.text_id : h.text_en}</div>${h.note ? html`<div class="note">${h.note}</div>` : null}</div>`)}
     </div>
   </section>`;
 }
@@ -561,9 +611,10 @@ function Settings({ d, t, L, act, posName, name }) {
 
   return html`
   <section class="card"><h2 style="font-size:18px">${t.tSet}</h2>
-    <nav class="btns">${[["#s-people", t.sPeople], ["#s-tasks", t.sTask], ["#s-xl", t.sXl], ["#s-ev", t.sEv], ["#s-rule", t.sRule], ["#s-hol", t.sHol], ["#s-app", t.sApp]].map(([h, l]) => html`<a class="chip" style="display:inline-flex;align-items:center;text-decoration:none" href=${h}>${l}</a>`)}</nav>
+    <nav class="btns">${[...(d.admin.health ? [["#s-health", t.sHealth]] : []), ["#s-people", t.sPeople], ["#s-tasks", t.sTask], ["#s-xl", t.sXl], ["#s-ev", t.sEv], ["#s-rule", t.sRule], ["#s-hol", t.sHol], ["#s-app", t.sApp]].map(([h, l]) => html`<a class="chip" style="display:inline-flex;align-items:center;text-decoration:none" href=${h}>${l}</a>`)}</nav>
   </section>
 
+  ${d.admin.health ? html`<${Health} h=${d.admin.health} t=${t} L=${L} act=${act} />` : null}
   <section class="card" id="s-people"><h2 style="font-size:16px">${t.sPeople}</h2><p class="small muted" style="margin:0">${t.posHint}</p>
     <div class="tblw"><table style="min-width:860px"><thead><tr><th>${t.fName}</th><th>${t.fPos}</th><th>${t.hTg}</th><th>${t.invite}</th><th>${t.hLogin}</th><th></th></tr></thead><tbody>
       ${d.people.map((p) => { const inv = a.invites[p.id] || {}; const self = p.id === d.me.id; return html`<tr>
