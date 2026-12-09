@@ -4,7 +4,7 @@ import { html, render, useState, useEffect, useMemo, useErrorBoundary } from "./
 try { const f = document.getElementById("gfonts"); if (f) f.media = "all"; } catch {}
 
 // Public settings only (no secrets).
-const CFG = { api: "https://hxnfvmhtrwrfdevcrqus.supabase.co/functions/v1/tracker/api", bot: "SyapBos_bot", version: "12" };
+const CFG = { api: "https://hxnfvmhtrwrfdevcrqus.supabase.co/functions/v1/tracker/api", bot: "SyapBos_bot", version: "13" };
 const TG_HASH = (() => { try { return new URLSearchParams(location.hash.slice(1)).get("tgWebAppData") || ""; } catch { return ""; } })();
 const tga = () => (window.Telegram && window.Telegram.WebApp) || null;
 const tgInitData = () => (tga() && tga().initData) || TG_HASH;
@@ -117,7 +117,10 @@ const T = {
     checks: "Pemeriksaan", noCheck: "Tanpa cek", times: "Waktu", kpiDue: "Deadline untuk KPI", firstDone: "Selesai pertama", revDone: "Selesai revisi", part: "Bagian",
     note: "Catatan", notePh: "Opsional. Wajib diisi saat minta revisi.", opt: "Opsional", retTime: "Jam deadline revisi", retHint: "Default 17.30. Jika jam itu sudah lewat, deadline jatuh pada hari kerja berikutnya.",
     markDone: "Tandai selesai", checkPass: "Setujui, teruskan", checkClose: "Setujui, tutup", giveBack: "Minta revisi", direct: "Setujui langsung",
-    waitFor: "Menunggu cek", closedTxt: "Tugas sudah ditutup.", viewOnly: "Hanya lihat. Tidak ada tindakan untuk Anda.", leave: "Jika pemeriksa cuti, cek naik satu level.",
+    waitFor: "Menunggu cek", closedTxt: "Tugas sudah ditutup.", viewOnly: "Hanya lihat. Tidak ada tindakan untuk Anda.", leave: "Pemeriksa yang belum aktif (belum Telegram atau password) dilewati; cek naik ke level berikutnya.", inactive: "nonaktif", swapFrom: "→",
+    errs: { already_done: "Tugas ini sudah diproses (mungkin terketuk dua kali atau orang lain lebih dulu). Data sudah diperbarui.", not_workday: "Tanggal itu Sabtu, Minggu, atau hari libur. Pilih hari kerja.", past: "Waktu itu sudah lewat. Pilih waktu yang akan datang.", person: "Pengganti tidak valid untuk tugas ini.", open_work: "Orang ini masih memegang tugas terbuka atau template rutin. Pilih pengganti dulu.", forbidden: "Anda tidak punya akses untuk tindakan ini.", busy: "Tunggu, permintaan sebelumnya masih diproses." },
+    moveTo: "Pindahkan tugas ke", noMove: "— tanpa pengganti —", doDeact: "Nonaktifkan sekarang", cancel: "Batal", movedTxt: (n, m) => `Selesai. ${n} tugas dan ${m} template dipindahkan.`,
+    notReady: "Pemeriksa belum aktif (belum Telegram atau password):", notReadyHint: "Sampai mereka aktif, cek mereka otomatis naik ke level berikutnya. Kirim tautan undangan dari tabel di bawah.", adminBadge: "admin",
     history: "Riwayat", system: "Sistem", editTitle: "Ubah tugas", newDl: "Deadline baru", newTime: "Jam (kosong = 17.30)", newPic: "Ganti PIC", keep: "Tidak diganti", save: "Simpan perubahan",
     calTitle: "Kalender", srcSO: "SO Meeting Training", srcTeam: "Rapat tim", srcEv: "Event tim", srcRule: "Pengingat",
     propose: "Ajukan rapat", flow: "Alur: pengusul, lalu Acct Spv, lalu Acct Mgr. Acct Mgr bisa langsung menyetujui. Yang menyetujui bisa mengusulkan waktu lain.",
@@ -151,7 +154,10 @@ T.en = { ...T.id, app: "Accounting Team Tracker", sHealth: "System health", hQuo
   detail: "Task detail", close: "Close detail", pic: "Assignee", allMode: "everyone must finish", section: "Section", recurring: "Recurring", yes: "Yes", no: "No", checks: "Checks", noCheck: "No check", times: "Times",
   kpiDue: "Deadline for KPI", firstDone: "First done", revDone: "Revision done", part: "Part", note: "Note", notePh: "Optional. Required when requesting a revision.", opt: "Optional", retTime: "Revision deadline time",
   retHint: "Default 17:30. If that time has passed, the deadline is the next working day.", markDone: "Mark done", checkPass: "Approve, pass on", checkClose: "Approve, close", giveBack: "Request revision", direct: "Approve directly",
-  waitFor: "Waiting for check by", closedTxt: "This task is closed.", viewOnly: "View only. No action for you.", leave: "If a checker is on leave, the check moves up one level.", history: "History", system: "System",
+  waitFor: "Waiting for check by", closedTxt: "This task is closed.", viewOnly: "View only. No action for you.", leave: "Checkers who are not active yet (no Telegram or password) are skipped; the check moves up a level.", inactive: "inactive", swapFrom: "→",
+  errs: { already_done: "This task was already handled (maybe a double tap, or someone else was first). Data refreshed.", not_workday: "That date is a weekend or holiday. Pick a working day.", past: "That time has passed. Pick a future time.", person: "Not a valid replacement for this task.", open_work: "This person still has open tasks or routine templates. Choose a replacement first.", forbidden: "You do not have access to this action.", busy: "Please wait, the previous request is still running." },
+  moveTo: "Move tasks to", noMove: "— no replacement —", doDeact: "Deactivate now", cancel: "Cancel", movedTxt: (n, m) => `Done. ${n} tasks and ${m} templates moved.`,
+  notReady: "Checkers not active yet (no Telegram or password):", notReadyHint: "Until they are active, their checks move up a level automatically. Send the invite link from the table below.", adminBadge: "admin", history: "History", system: "System",
   editTitle: "Change task", newDl: "New deadline", newTime: "Time (empty = 17:30)", newPic: "Change assignee", keep: "No change", save: "Save changes", calTitle: "Calendar", srcTeam: "Team meeting", srcEv: "Team event", srcRule: "Reminder",
   propose: "Propose a meeting", flow: "Flow: proposer, then Acct Spv, then Acct Mgr. The Acct Mgr can approve directly. Approvers can suggest another time.", topic: "Topic", date: "Date", time: "Time", submit: "Send proposal", newDate: "New date", newHour: "New time",
   ms: { spv: "Waiting for Acct Spv", mgr: "Waiting for Acct Mgr", proposer: "Waiting for proposer", scheduled: "Scheduled", declined: "Declined" }, ops: { approve: "Approve", counter: "Suggest another time", decline: "Decline", accept: "Accept" },
@@ -321,9 +327,17 @@ function App() {
     await load();
   })(); }, []);
 
+  // One action at a time: a second tap while a request is running is ignored (no double Done).
   const act = async (action, body, okMsg) => {
-    try { const j = await call(action, body); if (j.data) setD(j.data); setMsg({ ok: true, text: okMsg || t.saved }); return j; }
-    catch (e) { setMsg({ ok: false, text: e.status === 400 ? `${t.errGeneric} (${e.message})` : t.errGeneric }); if (e.status === 401) setPhase("login"); return null; }
+    if (act.busy) return null;
+    act.busy = true; document.body.classList.add("busy");
+    try { const j = await call(action, body); if (j.data) setD(j.data); setMsg({ ok: true, text: typeof okMsg === "function" ? okMsg(j) : okMsg || t.saved }); return j; }
+    catch (e) {
+      setMsg({ ok: false, text: e.status === 400 || e.status === 403 ? (t.errs[e.message] || `${t.errGeneric} (${e.message})`) : t.errGeneric });
+      if (e.status === 401) setPhase("login");
+      if (e.message === "already_done") load();
+      return null;
+    } finally { act.busy = false; document.body.classList.remove("busy"); }
   };
   const setPrefs = (nl, nt) => { store.set("tt_lang", nl); store.set("tt_theme", nt); setL(nl); setTheme(nt); call("me.prefs", { lang: nl, theme: nt }).catch(() => {}); };
 
@@ -334,7 +348,8 @@ function App() {
   const me = d.me;
   const ppl = Object.fromEntries(d.people.map((p) => [p.id, p]));
   const posName = (id) => d.positions.find((p) => p.id === id)?.name || id;
-  const name = (id) => ppl[id]?.name || "?";
+  const former = Object.fromEntries((d.former || []).map((p) => [p.id, p.name]));
+  const name = (id) => ppl[id]?.name || (former[id] ? `${former[id]} (${t.inactive})` : "?");
   const now = new Date();
   const today = wibDate(now);
   const open = (x) => x.status === "todo" || x.status === "returned";
@@ -477,8 +492,8 @@ function Detail({ x, t, L, name, act, close, me }) {
     ${acts.length ? html`<div class="btns">${acts.map(([k, l, f, fx]) => html`<button class=${"btn " + k} data-fx=${fx} onClick=${f}>${l}</button>`)}</div>` : null}
     ${x.can.edit ? html`<div class="sep"><b class="small">${t.editTitle}</b>
       <div class="fgrid"><${Field} label=${t.newDl}><input class="inp" type="date" value=${nd} onInput=${(e) => setNd(e.target.value)} /><//><${Field} label=${t.newTime}><input class="inp" type="time" value=${ntm} onInput=${(e) => setNtm(e.target.value)} /><//></div>
-      ${x.swap.length ? html`<${Field} label=${t.newPic}><${Sel} label=${t.newPic} value=${np} onChange=${setNp} opts=${[{ v: "", l: t.keep }].concat(x.swap.map((p) => ({ v: p, l: name(p) })))} /><//>` : null}
-      <div><button class="btn" onClick=${() => act("task.edit", { id: x.id, date: nd || undefined, time: ntm || undefined, person: np || undefined, note })}>${t.save}</button></div></div>` : null}
+      ${x.swap.length ? html`<${Field} label=${t.newPic}><${Sel} label=${t.newPic} value=${np} onChange=${setNp} opts=${[{ v: "", l: t.keep }].concat(x.swap.map((p) => ({ v: p.from + ">" + p.to, l: `${name(p.from)} ${t.swapFrom} ${name(p.to)}` })))} /><//>` : null}
+      <div><button class="btn" onClick=${() => { const [from, to] = np ? np.split(">") : []; act("task.edit", { id: x.id, date: nd || undefined, time: ntm || undefined, person: to || undefined, from, note }); }}>${t.save}</button></div></div>` : null}
     ${noAct ? html`<p class="small muted" style="margin:0;background:var(--soft);border-radius:var(--rc);padding:8px 10px">${x.status === "checked" ? t.closedTxt : x.status === "done" && x.checker ? `${t.waitFor} ${name(x.checker)}.` : t.viewOnly}</p>` : null}
     <p class="subtle" style="margin:0">${t.leave}</p>
     <div class="sep"><b class="small">${t.history}</b>
@@ -554,6 +569,8 @@ function Settings({ d, t, L, act, posName, name }) {
   const [appUrl, setAppUrl] = useState(d.appUrl || "");
   const [imp, setImp] = useState(null);
   const [copied, setCopied] = useState("");
+  const [deact, setDeact] = useState(""), [deTo, setDeTo] = useState("");
+  const notReady = d.people.filter((p) => p.level >= 2 && !p.ready);
   const holders = (pid) => d.people.filter((p) => p.position === pid).map((p) => p.name);
   const posOpts = d.positions.map((p) => ({ v: p.id, l: `${p.name} · ${t.lvName[p.level]}${p.section !== "ALL" ? " · " + (SEC[p.section] || p.section) : ""}` }));
   const toOpts = d.positions.map((p) => ({ v: "pos:" + p.id, l: `${t.optPos}: ${p.name} (${holders(p.id).join(", ") || t.vacant})` })).concat(d.people.map((p) => ({ v: "per:" + p.id, l: `${t.optPer}: ${p.name} · ${posName(p.position)}` })));
@@ -616,14 +633,19 @@ function Settings({ d, t, L, act, posName, name }) {
 
   ${d.admin.health ? html`<${Health} h=${d.admin.health} t=${t} L=${L} act=${act} />` : null}
   <section class="card" id="s-people"><h2 style="font-size:16px">${t.sPeople}</h2><p class="small muted" style="margin:0">${t.posHint}</p>
+    ${notReady.length ? html`<div class="warn" role="status"><b>${t.notReady} ${notReady.map((p) => p.name).join(", ")}</b><span class="small">${t.notReadyHint}</span></div>` : null}
     <div class="tblw"><table style="min-width:860px"><thead><tr><th>${t.fName}</th><th>${t.fPos}</th><th>${t.hTg}</th><th>${t.invite}</th><th>${t.hLogin}</th><th></th></tr></thead><tbody>
       ${d.people.map((p) => { const inv = a.invites[p.id] || {}; const self = p.id === d.me.id; return html`<tr>
-        <td><b>${p.name}</b></td>
+        <td><b>${p.name}</b>${p.admin && p.level < 4 ? html` <span class="pill p-changed">${t.adminBadge}</span>` : null}</td>
         <td>${self ? posName(p.position) : html`<${Sel} label=${t.fPos + " " + p.name} value=${p.position} opts=${posOpts} onChange=${(v) => act("admin.person.position", { id: p.id, position: v })} />`}</td>
         <td class=${inv.linked ? "" : "muted"}>${inv.linked ? t.tgYes : "-"}</td>
         <td>${inv.code ? html`<button class="btn sm" onClick=${() => { try { navigator.clipboard.writeText(inviteLink(inv.code)); setCopied(p.id); } catch {} }}>${copied === p.id ? t.copied : t.copy}</button>` : null}</td>
         <td>${inv.pw ? html`<span class="small"><b>${inv.username}</b></span>${self ? null : html` <button class="btn sm d" onClick=${() => confirm(`${t.pwResetQ}: ${p.name}?`) && act("admin.person.pwreset", { id: p.id })}>${t.pwReset}</button>`}` : html`<span class="small muted">${t.pwNone}</span>`}</td>
-        <td style="text-align:right;white-space:nowrap">${self ? null : html`<button class="btn sm" onClick=${() => act("admin.person.invite", { id: p.id })}>${t.newInvite}</button> <button class="btn sm d" onClick=${() => confirm(`${t.deactivate}: ${p.name}?`) && act("admin.person.deactivate", { id: p.id })}>${t.deactivate}</button>`}</td>
+        <td style="text-align:right;white-space:nowrap">${self ? null : html`<button class="btn sm" onClick=${() => act("admin.person.invite", { id: p.id })}>${t.newInvite}</button> ${deact === p.id ? null : html`<button class="btn sm d" onClick=${() => { setDeact(p.id); setDeTo(""); }}>${t.deactivate}</button>`}`}
+          ${deact === p.id ? html`<div class="btns" style="justify-content:flex-end;margin-top:6px">
+            <${Sel} label=${t.moveTo} value=${deTo} onChange=${setDeTo} opts=${[{ v: "", l: `${t.moveTo}: ${t.noMove}` }].concat(d.people.filter((q) => q.id !== p.id).sort((a2, b2) => (b2.position === p.position) - (a2.position === p.position)).map((q) => ({ v: q.id, l: `${t.moveTo}: ${q.name}` })))} />
+            <button class="btn sm d" onClick=${async () => { if (!confirm(`${t.deactivate}: ${p.name}?`)) return; const j = await act("admin.person.deactivate", { id: p.id, to: deTo || undefined }, (r) => t.movedTxt(r.result?.moved?.tasks || 0, r.result?.moved?.templates || 0)); if (j) setDeact(""); }}>${t.doDeact}</button>
+            <button class="btn sm" onClick=${() => setDeact("")}>${t.cancel}</button></div>` : null}</td>
       </tr>`; })}
     </tbody></table></div>
     <div class="sep"><b>${t.addPerson}</b><div class="fgrid">
