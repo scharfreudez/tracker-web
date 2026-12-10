@@ -4,9 +4,21 @@ import { html, render, useState, useEffect, useMemo, useErrorBoundary } from "./
 try { const f = document.getElementById("gfonts"); if (f) f.media = "all"; } catch {}
 
 // Public settings only (no secrets).
-const CFG = { api: "https://hxnfvmhtrwrfdevcrqus.supabase.co/functions/v1/tracker/api", bot: "SyapBos_bot", version: "19" };
+const CFG = { api: "https://hxnfvmhtrwrfdevcrqus.supabase.co/functions/v1/tracker/api", bot: "SyapBos_bot", version: "20" };
 const TG_HASH = (() => { try { return new URLSearchParams(location.hash.slice(1)).get("tgWebAppData") || ""; } catch { return ""; } })();
 const tga = () => (window.Telegram && window.Telegram.WebApp) || null;
+// Inside Telegram the in-app browser ignores <a download>. Use Telegram's own download (Bot API 8.0+),
+// or open the file in the phone's browser on older Telegram versions.
+function dlFile(e, path, name) {
+  const w = tga();
+  if (!w || !w.initData) return;
+  const url = new URL(path, location.href).href;
+  e.preventDefault();
+  try {
+    if (w.downloadFile && w.isVersionAtLeast && w.isVersionAtLeast("8.0")) { w.downloadFile({ url, file_name: name }); return; }
+  } catch (_) { /* fall back below */ }
+  if (w.openLink) w.openLink(url); else location.href = url;
+}
 const tgInitData = () => (tga() && tga().initData) || TG_HASH;
 
 // ---------- storage (fails safely in private mode) ----------
@@ -823,7 +835,7 @@ function Settings({ d, t, L, act, posName, name, grp, setGrp }) {
 
   <section class="card" id="s-xl" style=${grp === "tasks" ? "" : "display:none"}><h2 style="font-size:16px">${t.sXl}</h2><p class="small muted" style="margin:0">${t.xlNote}</p>
     <div class="btns">
-      <a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="./Template_Tasklist_Tim_Akunting.xlsx" download>${t.dlTpl}</a>
+      <a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="./Template_Tasklist_Tim_Akunting.xlsx" download onClick=${(e) => dlFile(e, "./Template_Tasklist_Tim_Akunting.xlsx", "Template_Tasklist_Tim_Akunting.xlsx")}>${t.dlTpl}</a>
       <label class="btn p" style="display:inline-flex;align-items:center;cursor:pointer">${t.upLabel}<input class="sr" type="file" accept=".xlsx" onChange=${onFile} /></label>
     </div>
     ${imp ? html`<div style="border:1px solid var(--border);border-radius:var(--rc);padding:12px;background:var(--soft);display:flex;flex-direction:column;gap:10px">
