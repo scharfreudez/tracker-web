@@ -4,7 +4,7 @@ import { html, render, useState, useEffect, useMemo, useErrorBoundary } from "./
 try { const f = document.getElementById("gfonts"); if (f) f.media = "all"; } catch {}
 
 // Public settings only (no secrets).
-const CFG = { api: "https://hxnfvmhtrwrfdevcrqus.supabase.co/functions/v1/tracker/api", bot: "SyapBos_bot", version: "17" };
+const CFG = { api: "https://hxnfvmhtrwrfdevcrqus.supabase.co/functions/v1/tracker/api", bot: "SyapBos_bot", version: "18" };
 const TG_HASH = (() => { try { return new URLSearchParams(location.hash.slice(1)).get("tgWebAppData") || ""; } catch { return ""; } })();
 const tga = () => (window.Telegram && window.Telegram.WebApp) || null;
 const tgInitData = () => (tga() && tga().initData) || TG_HASH;
@@ -448,7 +448,7 @@ function App() {
               <button class=${"chip" + (L === "id" ? " on" : "")} aria-label="Bahasa Indonesia" onClick=${() => setPrefs("id", theme)}>ID</button>
             </div>
             <button class="btn" onClick=${(e) => { e.currentTarget.closest("details").open = false; setTab("pw"); }}>${t.pwMenu}</button>
-            <button class="btn" onClick=${(e) => { e.currentTarget.closest("details").open = false; setTab("privacy"); }}>${t.cMenu}</button>
+            ${d.consentMode !== "off" ? html`<button class="btn" onClick=${(e) => { e.currentTarget.closest("details").open = false; setTab("privacy"); }}>${t.cMenu}</button>` : null}
             <button class="btn" onClick=${async () => { await call("auth.logout").catch(() => {}); store.set("tt_session", null); setPhase("login"); }}>${t.logout}</button>
           </div></details>
       </div>
@@ -470,7 +470,7 @@ function App() {
       ` : null}
       ${tab === "tasks" ? ["todo", "returned", "done", "checked"].map((k) => html`<${Group} title=${t.st[k]} list=${d.tasks.filter((x) => x.status === k)} />`) : null}
       ${tab === "pw" ? html`<${PwForm} d=${d} t=${t} back=${() => setTab("today")} reload=${load} />` : null}
-      ${tab === "privacy" ? html`<${Privacy} d=${d} t=${t} L=${L} act=${act} back=${() => setTab("today")} />` : null}
+      ${tab === "privacy" && d.consentMode !== "off" ? html`<${Privacy} d=${d} t=${t} L=${L} act=${act} back=${() => setTab("today")} />` : null}
       ${tab === "meet" ? html`<${Meetings} d=${d} t=${t} L=${L} name=${name} act=${act} />` : null}
       ${tab === "kpi" ? html`<${Kpi} d=${d} t=${t} name=${name} posName=${posName} ppl=${ppl} />` : null}
       ${tab === "set" && me.admin ? html`<${Settings} d=${d} t=${t} L=${L} act=${act} posName=${posName} name=${name} />` : null}
@@ -660,8 +660,8 @@ function Kpi({ d, t, name, posName, ppl }) {
   return html`<section class="card"><h2 style="font-size:15px">KPI · ${d.me.level <= 1 ? t.kScopeOwn : t.kScopeTeam}</h2><p class="small muted" style="margin:0">${t.kNote}</p>${d.accuracyPilotUntil && d.today <= d.accuracyPilotUntil ? html`<p class="small" style="margin:8px 0 0"><b>${t.pilot.replace("{d}", d.accuracyPilotUntil)}</b></p>` : null}</section>
     <div class="metrics">${cards.map(([l, v, s, f]) => html`<div class="metric"><span class="small muted">${l}</span><b>${v}</b><span class="small muted">${s}</span><div class="subtle" style="margin-top:6px">${f}</div></div>`)}</div>
     ${d.perPerson.length ? html`<section class="card"><h3 style="font-size:14px">${t.people}</h3><div class="tblw"><table style="min-width:820px">
-      <thead><tr><th>${t.hName}</th><th>${t.hPos}</th><th style="text-align:right">${t.hDue}</th><th style="text-align:right">${t.hOn}</th><th style="text-align:right">${t.hLate}</th><th style="text-align:right">${t.hOd}</th><th style="text-align:right">${t.hPct}</th><th style="text-align:right">${t.hFix}</th><th style="text-align:right">${t.hFd}</th><th style="text-align:right">${t.hAb}</th><th>${t.hAcc}</th></tr></thead>
-      <tbody>${d.perPerson.map((r) => html`<tr><td><b>${name(r.id)}</b></td><td class="muted">${posName(ppl[r.id]?.position)}</td><td style="text-align:right">${r.due}</td><td style="text-align:right">${r.on_time}</td><td style="text-align:right">${r.late}</td><td style="text-align:right" class=${r.overdue_open ? "late" : ""}>${r.overdue_open}</td><td style="text-align:right"><b>${pct(r.on_time, r.due)}</b></td><td style="text-align:right">${r.fix || 0}</td><td style="text-align:right" class=${r.fd ? "late" : ""}>${r.fd || 0}</td><td style="text-align:right" class=${r.ab ? "late" : ""}>${r.ab || 0}</td><td class=${r.acc === false ? "late" : r.acc == null ? "muted" : ""}>${r.acc === true ? t.cYes : r.acc === false ? t.cNo : t.cNone}</td></tr>`)}</tbody>
+      <thead><tr><th>${t.hName}</th><th>${t.hPos}</th><th style="text-align:right">${t.hDue}</th><th style="text-align:right">${t.hOn}</th><th style="text-align:right">${t.hLate}</th><th style="text-align:right">${t.hOd}</th><th style="text-align:right">${t.hPct}</th><th style="text-align:right">${t.hFix}</th><th style="text-align:right">${t.hFd}</th><th style="text-align:right">${t.hAb}</th>${d.consentMode !== "off" ? html`<th>${t.hAcc}</th>` : null}</tr></thead>
+      <tbody>${d.perPerson.map((r) => html`<tr><td><b>${name(r.id)}</b></td><td class="muted">${posName(ppl[r.id]?.position)}</td><td style="text-align:right">${r.due}</td><td style="text-align:right">${r.on_time}</td><td style="text-align:right">${r.late}</td><td style="text-align:right" class=${r.overdue_open ? "late" : ""}>${r.overdue_open}</td><td style="text-align:right"><b>${pct(r.on_time, r.due)}</b></td><td style="text-align:right">${r.fix || 0}</td><td style="text-align:right" class=${r.fd ? "late" : ""}>${r.fd || 0}</td><td style="text-align:right" class=${r.ab ? "late" : ""}>${r.ab || 0}</td>${d.consentMode !== "off" ? html`<td class=${r.acc === false ? "late" : r.acc == null ? "muted" : ""}>${r.acc === true ? t.cYes : r.acc === false ? t.cNo : t.cNone}</td>` : null}</tr>`)}</tbody>
     </table></div></section>` : null}`;
 }
 
@@ -740,7 +740,7 @@ function Settings({ d, t, L, act, posName, name }) {
   </section>
 
   ${d.admin.health ? html`<${Health} h=${d.admin.health} t=${t} L=${L} act=${act} />` : null}
-  ${a.consents ? html`<section class="card" id="s-consent"><h2 style="font-size:16px">${t.sConsent}</h2><p class="small muted" style="margin:0">${t.cAdminNote}</p>
+  ${a.consents && d.consentMode !== "off" ? html`<section class="card" id="s-consent"><h2 style="font-size:16px">${t.sConsent}</h2><p class="small muted" style="margin:0">${t.cAdminNote}</p>
     <div class="tblw"><table style="min-width:520px"><thead><tr><th>${t.hName}</th><th>${t.cVer}</th><th>${t.cAt}</th><th>${t.hAcc}</th></tr></thead>
     <tbody>${a.consents.slice().sort((x, y) => name(x.id).localeCompare(name(y.id))).map((r) => html`<tr><td><b>${name(r.id)}</b></td><td class=${r.current ? "" : "late"}>${r.version ? r.version + (r.current ? "" : ` (${t.cOld})`) : t.cNone}</td><td class="muted">${r.at ? fmt(r.at, L) : "-"}</td><td class=${r.accuracy === false ? "late" : r.accuracy == null ? "muted" : ""}>${r.accuracy === true ? t.cYes : r.accuracy === false ? t.cNo : t.cNone}</td></tr>`)}</tbody></table></div>
   </section>` : null}
