@@ -4,7 +4,7 @@ import { html, render, useState, useEffect, useMemo, useErrorBoundary } from "./
 try { const f = document.getElementById("gfonts"); if (f) f.media = "all"; } catch {}
 
 // Public settings only (no secrets).
-const CFG = { api: "https://hxnfvmhtrwrfdevcrqus.supabase.co/functions/v1/tracker/api", bot: "SyapBos_bot", version: "18" };
+const CFG = { api: "https://hxnfvmhtrwrfdevcrqus.supabase.co/functions/v1/tracker/api", bot: "SyapBos_bot", version: "19" };
 const TG_HASH = (() => { try { return new URLSearchParams(location.hash.slice(1)).get("tgWebAppData") || ""; } catch { return ""; } })();
 const tga = () => (window.Telegram && window.Telegram.WebApp) || null;
 const tgInitData = () => (tga() && tga().initData) || TG_HASH;
@@ -108,7 +108,7 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.addEventLi
 
 // ---------- text ----------
 const T = {
-  id: { app: "Tracker Tim Akunting", sHealth: "Kesehatan sistem", rTitle: "Pengingat", rMsg: "Pesan pengingat", rFor: "Untuk", rMe: "Saya sendiri", rRep: "Ulangi", rOnce: "Sekali", rDaily: "Tiap hari kerja", rWeekly: "Tiap minggu", rHint: "Pengingat dikirim lewat Telegram. Untuk orang lain perlu persetujuan atasannya, kecuali Anda atasannya.", rSave: "Simpan pengingat", rSaved: "Pengingat tersimpan.", rPend: "Tersimpan, menunggu persetujuan atasannya.", rApprove: "Menunggu persetujuan Anda", rMine: "Pengingat saya", rOthers: "Yang saya buat untuk orang lain", rNone: "Belum ada pengingat.", rCancel: "Batalkan", rCancelQ: "Batalkan pengingat ini?", rYes: "Setujui", rNo: "Tolak", rSt: { active: "Aktif", pending: "Menunggu persetujuan", done: "Terkirim", rejected: "Ditolak" }, rBy: "dari", rTo: "untuk", sBak: "Backup Google Drive", bakNote: "Snapshot lengkap semua data diambil tiap malam oleh Apps Script di akun Google Anda dan disimpan di Drive. Kunci hanya tampil sekali; simpan di Apps Script, jangan dikirim lewat chat.", bakLast: "Backup terakhir", bakNever: "Belum pernah", bakNew: "Buat kunci baru", bakRe: "Kunci lama langsung tidak berlaku. Lanjut?", bakKey: "Kunci backup (tampil sekali)", bakUrl: "Alamat ekspor", bakCopy: "Salin", bakOwner: "Hanya Acct Mgr yang bisa membuat kunci.", hQuota: "Kuota", hNote: "Pemakaian kuota gratis Supabase untuk aplikasi ini, diukur oleh aplikasi sendiri, dengan perkiraan akhir bulan. Peringatan Telegram otomatis kalau perkiraan lewat 70%.", hQ: { egress: "Egress (data keluar)", calls: "Panggilan fungsi", db: "Ukuran database" }, hUsed: "Terpakai bulan ini", hFc: "Perkiraan akhir bulan", hLimit: "Anggaran", hStat: { ok: "Aman", watch: "Pantau", act: "Tindak" }, hDbNote: "Per proyek, bukan per organisasi.", hGrowth: "Tumbuh per bulan", hRunway: "Bulan sampai 80% penuh", hNoGrowth: "Belum cukup data (butuh 7 hari)", hEg: "Data keluar per hari (30 hari)", hCalls: "Panggilan per hari (30 hari)", hActive: "Orang aktif per hari", hErr: "Error (14 hari terakhir)", hNoErr: "Tidak ada error.", hRough: "Data kurang dari 7 hari, perkiraan masih kasar.", hShare: "Porsi kuota organisasi untuk aplikasi ini", hShareNote: "Egress dan panggilan fungsi dibagi dengan proyek rmb-ops-portal. 0.5 = setengah.", hSince: "Diukur sejak", hHow: "Perkiraan = pemakaian bulan ini + rata-rata 14 hari terakhir × sisa hari di bulan ini.", loadingLog: "Memuat riwayat…", cMenu: "Data pribadi", cSubmit: "Simpan dan lanjutkan", cNeedAck: "Centang dulu bahwa Anda sudah membaca pemberitahuan.", cNeedChoice: "Pilih Setuju atau Tidak setuju untuk evaluasi akurasi.", cVer: "Versi", cChanged: "Pemberitahuan ini berubah sejak terakhir Anda baca. Baca lagi dan pilih ulang.", cStatus: "Status persetujuan Anda", cAt: "Dipilih", cAccOn: "Metrik akurasi boleh dipakai untuk evaluasi kinerja", cAccOff: "Metrik akurasi tidak dipakai untuk evaluasi kinerja", cSwitchOn: "Ubah jadi setuju", cSwitchOff: "Tarik persetujuan", cSwitchQ: "Ubah pilihan evaluasi akurasi? Berlaku sejak sekarang.", cExport: "Unduh data saya", cExportNote: "File JSON berisi semua data tentang Anda di aplikasi ini. Kalau tombol tidak jalan di Telegram, buka aplikasi di browser.", cRead: "Baca pemberitahuan lengkap", cHide: "Tutup pemberitahuan", sConsent: "Persetujuan data pribadi", cNone: "Belum memilih", cOld: "versi lama", cYes: "Setuju", cNo: "Tidak setuju", hAcc: "Setuju evaluasi", cAdminNote: "Untuk yang tidak setuju: metrik akurasinya tetap tercatat, tetapi jangan dipakai sebagai bahan evaluasi kinerjanya. Pilihan bisa berubah kapan saja; yang berlaku adalah pilihan terakhir.", cSaved: "Pilihan tersimpan.", pwMenu: "Username & password", pwTitle: "Username dan password", pwIntro: "Opsional. Untuk masuk dari browser mana pun tanpa Telegram. Masuk lewat Telegram tetap bisa.", fUser: "Username", fCur: "Password saat ini", fNew: "Password baru", fNew2: "Ulangi password baru", pwHint: "Minimal 10 karakter, tidak boleh mengandung username.", pwSave: "Simpan", pwSaved: "Tersimpan. Perangkat lain sudah dikeluarkan.", pwMismatch: "Dua password baru tidak sama.", pwErr: { username: "Username: 3–32 karakter, huruf kecil, angka, titik, strip atau garis bawah.", password_length: "Password harus 10–128 karakter.", password_has_username: "Password tidak boleh mengandung username.", current_password: "Password saat ini salah.", username_taken: "Username itu sudah dipakai." }, loginPw: "Atau masuk dengan username dan password", signIn: "Masuk", pwInvalid: "Username atau password salah.", pwLocked: "Terlalu banyak percobaan salah. Coba lagi 15 menit lagi.", hLogin: "Login password", pwReset: "Reset password", pwNone: "Belum diatur", pwResetQ: "Reset password", back: "Kembali", eyebrow: "TIM AKUNTING", newTask: "Tugas", menu: "Menu", tlDone: "Dikerjakan", tlReturned: "Perlu koreksi", tlUndone: "Belum dikerjakan", tlClosed: "Ditutup", tlWait: "menunggu", tlNow: "sekarang", tToday: "Hari ini", tTasks: "Semua tugas", tMeet: "Rapat", tKpi: "KPI", tSet: "Pengaturan", theme: "Tema",
+  id: { app: "Tracker Tim Akunting", sHealth: "Kesehatan sistem", rTitle: "Pengingat", rMsg: "Pesan pengingat", rFor: "Untuk", rMe: "Saya sendiri", rRep: "Ulangi", rOnce: "Sekali", rDaily: "Tiap hari kerja", rWeekly: "Tiap minggu", rHint: "Pengingat dikirim lewat Telegram. Untuk orang lain perlu persetujuan atasannya, kecuali Anda atasannya.", rSave: "Simpan pengingat", rSaved: "Pengingat tersimpan.", rPend: "Tersimpan, menunggu persetujuan atasannya.", rApprove: "Menunggu persetujuan Anda", rMine: "Pengingat saya", rOthers: "Yang saya buat untuk orang lain", rNone: "Belum ada pengingat.", rCancel: "Batalkan", rCancelQ: "Batalkan pengingat ini?", rYes: "Setujui", rNo: "Tolak", rSt: { active: "Aktif", pending: "Menunggu persetujuan", done: "Terkirim", rejected: "Ditolak" }, rBy: "dari", rTo: "untuk", sBak: "Backup Google Drive", bakNote: "Snapshot lengkap semua data diambil tiap malam oleh Apps Script di akun Google Anda dan disimpan di Drive. Kunci hanya tampil sekali; simpan di Apps Script, jangan dikirim lewat chat.", bakLast: "Backup terakhir", bakNever: "Belum pernah", bakNew: "Buat kunci baru", bakRe: "Kunci lama langsung tidak berlaku. Lanjut?", bakKey: "Kunci backup (tampil sekali)", bakUrl: "Alamat ekspor", bakCopy: "Salin", bakOwner: "Hanya Acct Mgr yang bisa membuat kunci.", hQuota: "Kuota", hNote: "Pemakaian kuota gratis Supabase untuk aplikasi ini, diukur oleh aplikasi sendiri, dengan perkiraan akhir bulan. Peringatan Telegram otomatis kalau perkiraan lewat 70%.", hQ: { egress: "Egress (data keluar)", calls: "Panggilan fungsi", db: "Ukuran database" }, hUsed: "Terpakai bulan ini", hFc: "Perkiraan akhir bulan", hLimit: "Anggaran", hStat: { ok: "Aman", watch: "Pantau", act: "Tindak" }, hDbNote: "Per proyek, bukan per organisasi.", hGrowth: "Tumbuh per bulan", hRunway: "Bulan sampai 80% penuh", hNoGrowth: "Belum cukup data (butuh 7 hari)", hEg: "Data keluar per hari (30 hari)", hCalls: "Panggilan per hari (30 hari)", hActive: "Orang aktif per hari", hErr: "Error (14 hari terakhir)", hNoErr: "Tidak ada error.", hRough: "Data kurang dari 7 hari, perkiraan masih kasar.", hShare: "Porsi kuota organisasi untuk aplikasi ini", hShareNote: "Egress dan panggilan fungsi dibagi dengan proyek rmb-ops-portal. 0.5 = setengah.", hSince: "Diukur sejak", hHow: "Perkiraan = pemakaian bulan ini + rata-rata 14 hari terakhir × sisa hari di bulan ini.", loadingLog: "Memuat riwayat…", optMany: "Pilih orang (bisa lebih dari 1)", pickPeople: "Pilih satu orang atau lebih", needPeople: "Pilih minimal satu orang.", addPic: "Tambah orang", removePic: "Hapus orang", modeNow: "Mode", none2: "Tidak ada", sMaint: "Maintenance & rilis", gTasks: "Tugas", gTeam: "Tim", gCal: "Kalender & pengingat", gSys: "Sistem", maintNote: "Selama maintenance hanya admin yang bisa masuk (untuk menguji). Pengingat tetap terkirim. Tim tidak diberi tahu sebelumnya; mereka hanya melihat pesan perbaikan kalau membuka app atau bot saat itu. Anda mendapat pengingat Telegram di hari itu. Jadwal mulai dan selesai sendiri.", maintOn: "Maintenance aktif sampai", maintOff: "Tidak ada maintenance aktif.", maintStart: "Mulai sekarang (30 menit)", maintStop: "Akhiri maintenance", maintPlanned: "Terjadwal", maintPlan: "Jadwalkan", maintFrom: "Mulai", maintTo: "Selesai", maintCancel: "Batalkan jadwal", maintTitle: "Aplikasi sedang perbaikan", maintBody: "Coba lagi setelah jam di atas. Pengingat Telegram tetap terkirim.", maintUntil: "Sampai", maintAdmin: "Mode maintenance aktif sampai {t}. Hanya admin yang bisa masuk.", cMenu: "Data pribadi", cSubmit: "Simpan dan lanjutkan", cNeedAck: "Centang dulu bahwa Anda sudah membaca pemberitahuan.", cNeedChoice: "Pilih Setuju atau Tidak setuju untuk evaluasi akurasi.", cVer: "Versi", cChanged: "Pemberitahuan ini berubah sejak terakhir Anda baca. Baca lagi dan pilih ulang.", cStatus: "Status persetujuan Anda", cAt: "Dipilih", cAccOn: "Metrik akurasi boleh dipakai untuk evaluasi kinerja", cAccOff: "Metrik akurasi tidak dipakai untuk evaluasi kinerja", cSwitchOn: "Ubah jadi setuju", cSwitchOff: "Tarik persetujuan", cSwitchQ: "Ubah pilihan evaluasi akurasi? Berlaku sejak sekarang.", cExport: "Unduh data saya", cExportNote: "File JSON berisi semua data tentang Anda di aplikasi ini. Kalau tombol tidak jalan di Telegram, buka aplikasi di browser.", cRead: "Baca pemberitahuan lengkap", cHide: "Tutup pemberitahuan", sConsent: "Persetujuan data pribadi", cNone: "Belum memilih", cOld: "versi lama", cYes: "Setuju", cNo: "Tidak setuju", hAcc: "Setuju evaluasi", cAdminNote: "Untuk yang tidak setuju: metrik akurasinya tetap tercatat, tetapi jangan dipakai sebagai bahan evaluasi kinerjanya. Pilihan bisa berubah kapan saja; yang berlaku adalah pilihan terakhir.", cSaved: "Pilihan tersimpan.", pwMenu: "Username & password", pwTitle: "Username dan password", pwIntro: "Opsional. Untuk masuk dari browser mana pun tanpa Telegram. Masuk lewat Telegram tetap bisa.", fUser: "Username", fCur: "Password saat ini", fNew: "Password baru", fNew2: "Ulangi password baru", pwHint: "Minimal 10 karakter, tidak boleh mengandung username.", pwSave: "Simpan", pwSaved: "Tersimpan. Perangkat lain sudah dikeluarkan.", pwMismatch: "Dua password baru tidak sama.", pwErr: { username: "Username: 3–32 karakter, huruf kecil, angka, titik, strip atau garis bawah.", password_length: "Password harus 10–128 karakter.", password_has_username: "Password tidak boleh mengandung username.", current_password: "Password saat ini salah.", username_taken: "Username itu sudah dipakai." }, loginPw: "Atau masuk dengan username dan password", signIn: "Masuk", pwInvalid: "Username atau password salah.", pwLocked: "Terlalu banyak percobaan salah. Coba lagi 15 menit lagi.", hLogin: "Login password", pwReset: "Reset password", pwNone: "Belum diatur", pwResetQ: "Reset password", back: "Kembali", eyebrow: "TIM AKUNTING", newTask: "Tugas", menu: "Menu", tlDone: "Dikerjakan", tlReturned: "Perlu koreksi", tlUndone: "Belum dikerjakan", tlClosed: "Ditutup", tlWait: "menunggu", tlNow: "sekarang", tToday: "Hari ini", tTasks: "Semua tugas", tMeet: "Rapat", tKpi: "KPI", tSet: "Pengaturan", theme: "Tema",
     mOver: "Terlambat", mToday: "Jatuh tempo hari ini", mCheck: "Menunggu cek saya", mMeet: "Rapat menunggu saya",
     gOver: "Terlambat", gToday: "Hari ini", gCheck: "Menunggu cek saya", gNext: "Mendatang", none: "Tidak ada.",
     st: { todo: "To Do", done: "Selesai, menunggu cek", returned: "Perlu revisi", checked: "Sudah dicek" }, changed: "Diubah",
@@ -148,7 +148,7 @@ const T = {
     sHol: "Hari libur dan cuti bersama", holNote: "Sumber: SKB 3 Menteri 2026 dan 2027. Tugas dan pengingat tidak dibuat pada tanggal ini.", holType: { nat: "Libur nasional", cb: "Cuti bersama" }, hType: "Jenis", addHol: "Tambah tanggal",
     sApp: "Alamat aplikasi", appNote: "Alamat Cloudflare aplikasi ini. Dipakai untuk tombol di bot dan tautan masuk.", lang: "Bahasa" },
 };
-T.en = { ...T.id, app: "Accounting Team Tracker", sHealth: "System health", rTitle: "Reminders", rMsg: "Reminder text", rFor: "For", rMe: "Myself", rRep: "Repeat", rOnce: "Once", rDaily: "Every working day", rWeekly: "Every week", rHint: "Reminders arrive in Telegram. For someone else, their superior approves it first, unless you are their superior.", rSave: "Save reminder", rSaved: "Reminder saved.", rPend: "Saved, waiting for their superior to approve.", rApprove: "Waiting for your approval", rMine: "My reminders", rOthers: "Set by me for others", rNone: "No reminders yet.", rCancel: "Cancel", rCancelQ: "Cancel this reminder?", rYes: "Approve", rNo: "Decline", rSt: { active: "Active", pending: "Waiting for approval", done: "Sent", rejected: "Declined" }, rBy: "from", rTo: "for", sBak: "Google Drive backup", bakNote: "A full snapshot of all data is pulled every night by an Apps Script in your Google account and saved to Drive. The key is shown once; keep it in Apps Script, never send it by chat.", bakLast: "Last backup", bakNever: "Never", bakNew: "Create a new key", bakRe: "The old key stops working right away. Continue?", bakKey: "Backup key (shown once)", bakUrl: "Export address", bakCopy: "Copy", bakOwner: "Only the Acct Mgr can create the key.", hQuota: "Quota", hNote: "Use of the Supabase free quotas by this app, measured by the app itself, with a month-end forecast. A Telegram alert is sent automatically when a forecast passes 70%.", hQ: { egress: "Egress (data out)", calls: "Function calls", db: "Database size" }, hUsed: "Used this month", hFc: "Month-end forecast", hLimit: "Budget", hStat: { ok: "OK", watch: "Watch", act: "Act" }, hDbNote: "Per project, not per organisation.", hGrowth: "Growth per month", hRunway: "Months until 80% full", hNoGrowth: "Not enough data yet (needs 7 days)", hEg: "Data out per day (30 days)", hCalls: "Calls per day (30 days)", hActive: "People active per day", hErr: "Errors (last 14 days)", hNoErr: "No errors.", hRough: "Less than 7 days of data, the forecast is rough.", hShare: "Share of the organisation quota for this app", hShareNote: "Egress and function calls are shared with the rmb-ops-portal project. 0.5 = half.", hSince: "Measured since", hHow: "Forecast = used this month + average of the last 14 days × days left in the month.", loadingLog: "Loading history…", cMenu: "Personal data", cSubmit: "Save and continue", cNeedAck: "Tick that you have read the notice first.", cNeedChoice: "Choose I agree or I do not agree for the accuracy evaluation.", cVer: "Version", cChanged: "This notice has changed since you last read it. Please read it and choose again.", cStatus: "Your consent status", cAt: "Chosen", cAccOn: "Accuracy metrics may be used for performance evaluation", cAccOff: "Accuracy metrics are not used for performance evaluation", cSwitchOn: "Change to agree", cSwitchOff: "Withdraw consent", cSwitchQ: "Change your accuracy-evaluation choice? It applies from now.", cExport: "Download my data", cExportNote: "A JSON file with all data about you in this app. If the button does not work inside Telegram, open the app in a browser.", cRead: "Read the full notice", cHide: "Hide the notice", sConsent: "Personal data consent", cNone: "Not chosen yet", cOld: "old version", cYes: "Agree", cNo: "Do not agree", hAcc: "Evaluation consent", cAdminNote: "For people who do not agree: their accuracy metrics are still recorded but must not be used to evaluate their performance. The choice can change at any time; the latest one applies.", cSaved: "Choice saved.", pwMenu: "Username & password", pwTitle: "Username and password", pwIntro: "Optional. Lets you sign in from any browser without Telegram. Telegram sign-in keeps working.", fUser: "Username", fCur: "Current password", fNew: "New password", fNew2: "Repeat new password", pwHint: "At least 10 characters, must not contain your username.", pwSave: "Save", pwSaved: "Saved. Your other devices were signed out.", pwMismatch: "The two new passwords are different.", pwErr: { username: "Username: 3–32 characters, lowercase letters, numbers, dot, dash or underscore.", password_length: "Password must be 10–128 characters.", password_has_username: "Password must not contain the username.", current_password: "Current password is wrong.", username_taken: "That username is already taken." }, loginPw: "Or sign in with username and password", signIn: "Sign in", pwInvalid: "Wrong username or password.", pwLocked: "Too many wrong attempts. Try again in 15 minutes.", hLogin: "Password login", pwReset: "Reset password", pwNone: "Not set", pwResetQ: "Reset password", back: "Back", eyebrow: "ACCOUNTING TEAM", newTask: "Task", menu: "Menu", tlDone: "Worked on", tlReturned: "Needs correction", tlUndone: "Not done", tlClosed: "Closed", tlWait: "waiting", tlNow: "now", tToday: "Today", tTasks: "All tasks", tMeet: "Meetings", tKpi: "KPI", tSet: "Settings", theme: "Theme",
+T.en = { ...T.id, app: "Accounting Team Tracker", sHealth: "System health", rTitle: "Reminders", rMsg: "Reminder text", rFor: "For", rMe: "Myself", rRep: "Repeat", rOnce: "Once", rDaily: "Every working day", rWeekly: "Every week", rHint: "Reminders arrive in Telegram. For someone else, their superior approves it first, unless you are their superior.", rSave: "Save reminder", rSaved: "Reminder saved.", rPend: "Saved, waiting for their superior to approve.", rApprove: "Waiting for your approval", rMine: "My reminders", rOthers: "Set by me for others", rNone: "No reminders yet.", rCancel: "Cancel", rCancelQ: "Cancel this reminder?", rYes: "Approve", rNo: "Decline", rSt: { active: "Active", pending: "Waiting for approval", done: "Sent", rejected: "Declined" }, rBy: "from", rTo: "for", sBak: "Google Drive backup", bakNote: "A full snapshot of all data is pulled every night by an Apps Script in your Google account and saved to Drive. The key is shown once; keep it in Apps Script, never send it by chat.", bakLast: "Last backup", bakNever: "Never", bakNew: "Create a new key", bakRe: "The old key stops working right away. Continue?", bakKey: "Backup key (shown once)", bakUrl: "Export address", bakCopy: "Copy", bakOwner: "Only the Acct Mgr can create the key.", hQuota: "Quota", hNote: "Use of the Supabase free quotas by this app, measured by the app itself, with a month-end forecast. A Telegram alert is sent automatically when a forecast passes 70%.", hQ: { egress: "Egress (data out)", calls: "Function calls", db: "Database size" }, hUsed: "Used this month", hFc: "Month-end forecast", hLimit: "Budget", hStat: { ok: "OK", watch: "Watch", act: "Act" }, hDbNote: "Per project, not per organisation.", hGrowth: "Growth per month", hRunway: "Months until 80% full", hNoGrowth: "Not enough data yet (needs 7 days)", hEg: "Data out per day (30 days)", hCalls: "Calls per day (30 days)", hActive: "People active per day", hErr: "Errors (last 14 days)", hNoErr: "No errors.", hRough: "Less than 7 days of data, the forecast is rough.", hShare: "Share of the organisation quota for this app", hShareNote: "Egress and function calls are shared with the rmb-ops-portal project. 0.5 = half.", hSince: "Measured since", hHow: "Forecast = used this month + average of the last 14 days × days left in the month.", loadingLog: "Loading history…", optMany: "Pick people (one or more)", pickPeople: "Pick one or more people", needPeople: "Pick at least one person.", addPic: "Add person", removePic: "Remove person", modeNow: "Mode", none2: "None", sMaint: "Maintenance & releases", gTasks: "Tasks", gTeam: "Team", gCal: "Calendar & reminders", gSys: "System", maintNote: "During maintenance only admins can sign in (to test). Reminders still go out. The team is not told in advance; they only see the notice if they open the app or bot during the window. You get a Telegram note that day. A planned window starts and ends by itself.", maintOn: "Maintenance on until", maintOff: "No maintenance running.", maintStart: "Start now (30 minutes)", maintStop: "End maintenance", maintPlanned: "Planned", maintPlan: "Schedule", maintFrom: "From", maintTo: "To", maintCancel: "Cancel plan", maintTitle: "The app is under maintenance", maintBody: "Please try again after the time above. Telegram reminders still go out.", maintUntil: "Until", maintAdmin: "Maintenance is on until {t}. Only admins can sign in.", cMenu: "Personal data", cSubmit: "Save and continue", cNeedAck: "Tick that you have read the notice first.", cNeedChoice: "Choose I agree or I do not agree for the accuracy evaluation.", cVer: "Version", cChanged: "This notice has changed since you last read it. Please read it and choose again.", cStatus: "Your consent status", cAt: "Chosen", cAccOn: "Accuracy metrics may be used for performance evaluation", cAccOff: "Accuracy metrics are not used for performance evaluation", cSwitchOn: "Change to agree", cSwitchOff: "Withdraw consent", cSwitchQ: "Change your accuracy-evaluation choice? It applies from now.", cExport: "Download my data", cExportNote: "A JSON file with all data about you in this app. If the button does not work inside Telegram, open the app in a browser.", cRead: "Read the full notice", cHide: "Hide the notice", sConsent: "Personal data consent", cNone: "Not chosen yet", cOld: "old version", cYes: "Agree", cNo: "Do not agree", hAcc: "Evaluation consent", cAdminNote: "For people who do not agree: their accuracy metrics are still recorded but must not be used to evaluate their performance. The choice can change at any time; the latest one applies.", cSaved: "Choice saved.", pwMenu: "Username & password", pwTitle: "Username and password", pwIntro: "Optional. Lets you sign in from any browser without Telegram. Telegram sign-in keeps working.", fUser: "Username", fCur: "Current password", fNew: "New password", fNew2: "Repeat new password", pwHint: "At least 10 characters, must not contain your username.", pwSave: "Save", pwSaved: "Saved. Your other devices were signed out.", pwMismatch: "The two new passwords are different.", pwErr: { username: "Username: 3–32 characters, lowercase letters, numbers, dot, dash or underscore.", password_length: "Password must be 10–128 characters.", password_has_username: "Password must not contain the username.", current_password: "Current password is wrong.", username_taken: "That username is already taken." }, loginPw: "Or sign in with username and password", signIn: "Sign in", pwInvalid: "Wrong username or password.", pwLocked: "Too many wrong attempts. Try again in 15 minutes.", hLogin: "Password login", pwReset: "Reset password", pwNone: "Not set", pwResetQ: "Reset password", back: "Back", eyebrow: "ACCOUNTING TEAM", newTask: "Task", menu: "Menu", tlDone: "Worked on", tlReturned: "Needs correction", tlUndone: "Not done", tlClosed: "Closed", tlWait: "waiting", tlNow: "now", tToday: "Today", tTasks: "All tasks", tMeet: "Meetings", tKpi: "KPI", tSet: "Settings", theme: "Theme",
   mOver: "Overdue", mToday: "Due today", mCheck: "Waiting for my check", mMeet: "Meetings waiting for me", gOver: "Overdue", gToday: "Today", gCheck: "Waiting for my check", gNext: "Upcoming", none: "None.",
   st: { todo: "To Do", done: "Done, waiting for check", returned: "Revision requested", checked: "Checked" }, changed: "Changed", revDue: "Revision deadline", checkedAt: "Checked", late: "late", onTime: "on time", checker: "Check",
   detail: "Task detail", close: "Close detail", pic: "Assignee", allMode: "everyone must finish", section: "Section", recurring: "Recurring", yes: "Yes", no: "No", checks: "Checks", noCheck: "No check", times: "Times",
@@ -187,7 +187,7 @@ async function call(action, body = {}) {
     body: JSON.stringify({ action, ...body }),
   });
   const j = await r.json().catch(() => ({ error: "server" }));
-  if (!r.ok) { const e = new Error(j.error || "error"); e.status = r.status; throw e; }
+  if (!r.ok) { const e = new Error(j.error || "error"); e.status = r.status; e.data = j; throw e; }
   return j;
 }
 
@@ -365,16 +365,29 @@ function App() {
   const [tab, setTab] = useState("today");
   const [sel, setSel] = useState(null);
   const [msg, setMsg] = useState(null);
+  const [maint, setMaint] = useState(null);
+  const [grp, setGrp] = useState("tasks");
   const t = T[L];
   useEffect(() => applyTheme(theme), [theme]);
   useEffect(() => { document.documentElement.lang = L; }, [L]);
   useEffect(() => { const f = (e) => document.querySelectorAll("details.menu[open]").forEach((m) => { if (!m.contains(e.target)) m.open = false; }); document.addEventListener("click", f); return () => document.removeEventListener("click", f); }, []);
 
   const load = async () => {
-    try { const j = await call("data.load"); setD(j); setPhase("ok");
+    try { const j = await call("data.load"); load.at = Date.now();
+      // A newer app version was released: reload once, past the browser cache of index.html.
+      if (j.uiVersion && Number(j.uiVersion) > Number(CFG.version) && sessionStorage.getItem("tt_reload") !== j.uiVersion) {
+        sessionStorage.setItem("tt_reload", j.uiVersion); location.replace(location.pathname + "?r=" + j.uiVersion + location.hash); return;
+      }
+      setD(j); setPhase("ok");
       if (j.me) { if (!store.get("tt_lang")) setL(j.me.lang); if (!store.get("tt_theme") && THEMES[j.me.theme]) setTheme(j.me.theme); }
-    } catch (e) { if (e.status === 401) { store.set("tt_session", null); setPhase("login"); } else setPhase("error"); }
+    } catch (e) {
+      if (e.status === 401) { store.set("tt_session", null); setPhase("login"); }
+      else if (e.status === 503 && e.message === "maintenance") { setMaint(e.data?.until || null); setPhase("maint"); }
+      else setPhase("error");
+    }
   };
+  // Coming back to the app after 5 minutes or more: fetch fresh data (also picks up a new version).
+  useEffect(() => { const f = () => { if (document.visibilityState === "visible" && load.at && Date.now() - load.at > 300e3) load(); }; document.addEventListener("visibilitychange", f); return () => document.removeEventListener("visibilitychange", f); }, []);
   useEffect(() => { (async () => {
     const m = location.hash.match(/login=([a-f0-9]{32,128})/);
     if (m) {
@@ -398,6 +411,7 @@ function App() {
     catch (e) {
       setMsg({ ok: false, text: e.status === 400 || e.status === 403 ? (t.errs[e.message] || `${t.errGeneric} (${e.message})`) : t.errGeneric });
       if (e.status === 401) setPhase("login");
+      if (e.status === 503 && e.message === "maintenance") { setMaint(e.data?.until || null); setPhase("maint"); }
       if (e.message === "already_done" || e.message === "consent_required") load();
       return null;
     } finally { act.busy = false; document.body.classList.remove("busy"); }
@@ -406,6 +420,7 @@ function App() {
 
   if (phase === "boot") return html`<p class="wrap">${t.loading}</p>`;
   if (phase === "login") return html`<${Login} L=${L} error=${loginErr} onSession=${() => { setLoginErr(""); setPhase("boot"); load(); }} />`;
+  if (phase === "maint") return html`<div class="login card"><h1 style="font-size:20px">🛠 ${t.maintTitle}</h1>${maint ? html`<p style="margin:0"><b>${t.maintUntil} ${hm(maint, L)} WIB</b></p>` : null}<p class="small muted" style="margin:0">${t.maintBody}</p><button class="btn p" onClick=${() => { setPhase("boot"); load(); }}>${t.retry}</button></div>`;
   if (phase === "error" || !d) return html`<div class="login card"><p class="err" role="alert">${t.errLoad}</p><button class="btn p" onClick=${() => { setPhase("boot"); load(); }}>${t.retry}</button></div>`;
 
   if (d.consentRequired) return html`<${Consent} d=${d} L=${L} setLang=${(nl) => setPrefs(nl, theme)} onDone=${() => { setPhase("boot"); load(); }} logout=${async () => { await call("auth.logout").catch(() => {}); store.set("tt_session", null); setPhase("login"); }} />`;
@@ -428,7 +443,7 @@ function App() {
   const tabs = [["today", t.tToday, gOver.length], ["tasks", t.tTasks, 0], ["meet", t.tMeet, mWait], ["kpi", t.tKpi, 0]].concat(me.admin ? [["set", t.tSet, 0]] : []);
   const task = d.tasks.find((x) => x.id === sel);
   const tgOff = !ppl[me.id]?.telegram;
-  function goNew() { setTab("set"); setTimeout(() => document.getElementById("s-tasks")?.scrollIntoView({ behavior: "smooth" }), 80); }
+  function goNew() { setTab("set"); setGrp("tasks"); setTimeout(() => document.getElementById("s-tasks")?.scrollIntoView({ behavior: "smooth" }), 80); }
 
   return html`
   <header class="hdr"><div class="wrap">
@@ -464,6 +479,7 @@ function App() {
         <div class="metrics">
           ${[[t.mOver, gOver.length, gOver.length ? "var(--danger)" : ""], [t.mToday, gToday.length], [t.mCheck, gCheck.length], [t.mMeet, mWait]].map(([l, v, c]) => html`<div class="metric"><span class="small muted">${l}</span><b style=${c ? "color:" + c : ""}>${v}</b></div>`)}
         </div>
+        ${me.admin && d.maintenance?.until ? html`<div class="warn"><b>${t.maintAdmin.replace("{t}", hm(d.maintenance.until, L))}</b></div>` : null}
         ${tgOff ? html`<div class="warn"><b>${t.tgOff}</b><a class="btn p" style="display:inline-flex;align-items:center;text-decoration:none" href=${"https://t.me/" + CFG.bot}>${t.openBot}</a></div>` : null}
         ${[[t.gOver, gOver, "var(--danger)"], [t.gToday, gToday], [t.gCheck, gCheck], [t.gNext, gNext]].map(([title, list, color]) => html`<${Group} title=${title} color=${color} list=${list} />`)}
         <${Reminders} d=${d} t=${t} L=${L} name=${name} act=${act} />
@@ -473,7 +489,7 @@ function App() {
       ${tab === "privacy" && d.consentMode !== "off" ? html`<${Privacy} d=${d} t=${t} L=${L} act=${act} back=${() => setTab("today")} />` : null}
       ${tab === "meet" ? html`<${Meetings} d=${d} t=${t} L=${L} name=${name} act=${act} />` : null}
       ${tab === "kpi" ? html`<${Kpi} d=${d} t=${t} name=${name} posName=${posName} ppl=${ppl} />` : null}
-      ${tab === "set" && me.admin ? html`<${Settings} d=${d} t=${t} L=${L} act=${act} posName=${posName} name=${name} />` : null}
+      ${tab === "set" && me.admin ? html`<${Settings} d=${d} t=${t} L=${L} act=${act} posName=${posName} name=${name} grp=${grp} setGrp=${setGrp} />` : null}
     </main>
     <aside class="side">
       ${task ? html`<${Detail} x=${task} t=${t} L=${L} name=${name} act=${act} close=${() => setSel(null)} me=${me} fds=${d.admin ? d.admin.falseDones : null} />` : null}
@@ -527,7 +543,8 @@ function Timeline({ x, t, L, name }) {
 function Detail({ x, t, L, name, act, close, me, fds }) {
   const fdList = (fds || []).filter((f) => f.task_id === x.id);
   const [conf, setConf] = useState(false), [who, setWho] = useState(null), [note, setNote] = useState(""), [rt, setRt] = useState("17:30"), [nd, setNd] = useState(""), [ntm, setNtm] = useState(""), [np, setNp] = useState(""), [err, setErr] = useState("");
-  useEffect(() => { setNote(""); setErr(""); setNd(""); setNtm(""); setNp(""); setConf(false); setWho(null); }, [x.id]);
+  useEffect(() => { setNote(""); setErr(""); setNd(""); setNtm(""); setNp(""); setConf(false); setWho(null); setAddP(""); setRemP(""); setMode(""); }, [x.id]);
+  const [addP, setAddP] = useState(""), [remP, setRemP] = useState(""), [mode, setMode] = useState("");
   // History is fetched when a task is opened, and again after its status changes.
   const [log, setLog] = useState(null);
   useEffect(() => { let live = true; setLog(null); call("task.log", { id: x.id }).then((j) => live && setLog(j.log)).catch(() => live && setLog([])); return () => { live = false; }; }, [x.id, x.status, x.step, x.returns]);
@@ -573,7 +590,12 @@ function Detail({ x, t, L, name, act, close, me, fds }) {
     ${x.can.edit ? html`<div class="sep"><b class="small">${t.editTitle}</b>
       <div class="fgrid"><${Field} label=${t.newDl}><input class="inp" type="date" value=${nd} onInput=${(e) => setNd(e.target.value)} /><//><${Field} label=${t.newTime}><input class="inp" type="time" value=${ntm} onInput=${(e) => setNtm(e.target.value)} /><//></div>
       ${x.swap.length ? html`<${Field} label=${t.newPic}><${Sel} label=${t.newPic} value=${np} onChange=${setNp} opts=${[{ v: "", l: t.keep }].concat(x.swap.map((p) => ({ v: p.from + ">" + p.to, l: `${name(p.from)} ${t.swapFrom} ${name(p.to)}` })))} /><//>` : null}
-      <div><button class="btn" onClick=${() => { const [from, to] = np ? np.split(">") : []; act("task.edit", { id: x.id, date: nd || undefined, time: ntm || undefined, person: to || undefined, from, note }); }}>${t.save}</button></div></div>` : null}
+      <div class="fgrid">
+        ${(x.add || []).length ? html`<${Field} label=${t.addPic}><${Sel} label=${t.addPic} value=${addP} onChange=${setAddP} opts=${[{ v: "", l: t.none2 }].concat(x.add.map((p) => ({ v: p, l: name(p) })))} /><//>` : null}
+        ${(x.remove || []).length ? html`<${Field} label=${t.removePic}><${Sel} label=${t.removePic} value=${remP} onChange=${setRemP} opts=${[{ v: "", l: t.none2 }].concat(x.remove.map((p) => ({ v: p, l: name(p) })))} /><//>` : null}
+        ${x.assignees.length > 1 || addP ? html`<${Field} label=${t.modeNow}><${Sel} label=${t.modeNow} value=${mode || x.mode} onChange=${setMode} opts=${["any", "all"].map((k) => ({ v: k, l: t.mode[k] }))} /><//>` : null}
+      </div>
+      <div><button class="btn" onClick=${() => { const [from, to] = np ? np.split(">") : []; act("task.edit", { id: x.id, date: nd || undefined, time: ntm || undefined, person: to || undefined, from, add: addP || undefined, remove: remP || undefined, mode: mode && mode !== x.mode ? mode : undefined, note }); }}>${t.save}</button></div></div>` : null}
     ${noAct ? html`<p class="small muted" style="margin:0;background:var(--soft);border-radius:var(--rc);padding:8px 10px">${x.status === "checked" ? t.closedTxt : x.status === "done" && x.checker ? `${t.waitFor} ${name(x.checker)}.` : t.viewOnly}</p>` : null}
     <p class="subtle" style="margin:0">${t.leave}</p>
     <div class="sep"><b class="small">${t.history}</b>
@@ -666,11 +688,12 @@ function Kpi({ d, t, name, posName, ppl }) {
 }
 
 // ---------- settings (Acct Mgr only; the server checks this too) ----------
-function Settings({ d, t, L, act, posName, name }) {
+function Settings({ d, t, L, act, posName, name, grp, setGrp }) {
   const a = d.admin;
   const [pf, setPf] = useState({ name: "", position: "invacct" });
   const [qf, setQf] = useState({ name: "", section: "AUDIT", level: "1" });
-  const [tf, setTf] = useState({ title: "", to: "pos:arbank", mode: "any", freq: "d", date: "", time: "", levels: "1", note: "" });
+  const [tf, setTf] = useState({ title: "", to: "pos:arbank", people: [], mode: "any", freq: "d", date: "", time: "", levels: "1", note: "" });
+  const [mf, setMf] = useState({ date: "", from: "19:00", to: "19:30" });
   const [ef, setEf] = useState({ title: "", date: "", time: "", audience: "all", note: "" });
   const [rf, setRf] = useState({ message: "", time: "16:00", schedule: "pre", audience: "AR" });
   const [hf, setHf] = useState({ date: "", name: "", kind: "nat" });
@@ -686,7 +709,7 @@ function Settings({ d, t, L, act, posName, name }) {
   const inviteLink = (code) => `https://t.me/${d.bot}?start=${code}`;
   const sched = (p) => p.freq === "d" ? t.freq.d : p.freq === "w" ? `${t.freq.w}, ${DAY[L][new Date(p.anchor_date + "T00:00:00Z").getUTCDay()]}` : `${t.freq.m}, ${t.dom} ${Number(p.anchor_date.slice(8, 10))}`;
   const toLabel = (p) => p.target_position_id ? `${posName(p.target_position_id)} (${holders(p.target_position_id).join(", ") || t.vacant})` : p.target_people.map(name).join(", ");
-  const specFromForm = () => ({ title: tf.title.trim(), position: tf.to.startsWith("pos:") ? tf.to.slice(4) : undefined, people: tf.to.startsWith("per:") ? [tf.to.slice(4)] : undefined, mode: tf.mode, freq: tf.freq, date: tf.date, time: tf.time || undefined, levels: tf.levels, note: tf.note });
+  const specFromForm = () => ({ title: tf.title.trim(), position: tf.to.startsWith("pos:") ? tf.to.slice(4) : undefined, people: tf.to === "people" ? tf.people : undefined, mode: tf.mode, freq: tf.freq, date: tf.date, time: tf.time || undefined, levels: tf.levels, note: tf.note });
 
   // Excel import: parse in the browser, validate on the server, save only ready rows.
   const onFile = async (e) => {
@@ -736,15 +759,15 @@ function Settings({ d, t, L, act, posName, name }) {
 
   return html`
   <section class="card"><h2 style="font-size:18px">${t.tSet}</h2>
-    <nav class="btns">${[...(d.admin.health ? [["#s-health", t.sHealth]] : []), ["#s-people", t.sPeople], ["#s-tasks", t.sTask], ["#s-xl", t.sXl], ["#s-ev", t.sEv], ["#s-rule", t.sRule], ["#s-hol", t.sHol], ["#s-app", t.sApp], ...(d.admin.backup ? [["#s-bak", t.sBak]] : [])].map(([h, l]) => html`<a class="chip" style="display:inline-flex;align-items:center;text-decoration:none" href=${h}>${l}</a>`)}</nav>
+    <nav class="seg2" role="tablist" style="flex-wrap:wrap">${[["tasks", t.gTasks], ["team", t.gTeam], ["cal", t.gCal], ...(a.owner ? [["sys", t.gSys]] : [])].map(([k, l]) => html`<button role="tab" aria-selected=${grp === k} class=${"chip" + (grp === k ? " on" : "")} onClick=${() => setGrp(k)}>${l}</button>`)}</nav>
   </section>
 
-  ${d.admin.health ? html`<${Health} h=${d.admin.health} t=${t} L=${L} act=${act} />` : null}
-  ${a.consents && d.consentMode !== "off" ? html`<section class="card" id="s-consent"><h2 style="font-size:16px">${t.sConsent}</h2><p class="small muted" style="margin:0">${t.cAdminNote}</p>
+  ${grp === "sys" && a.owner && a.health ? html`<${Health} h=${a.health} t=${t} L=${L} act=${act} />` : null}
+  ${grp === "team" && a.consents && d.consentMode !== "off" ? html`<section class="card" id="s-consent"><h2 style="font-size:16px">${t.sConsent}</h2><p class="small muted" style="margin:0">${t.cAdminNote}</p>
     <div class="tblw"><table style="min-width:520px"><thead><tr><th>${t.hName}</th><th>${t.cVer}</th><th>${t.cAt}</th><th>${t.hAcc}</th></tr></thead>
     <tbody>${a.consents.slice().sort((x, y) => name(x.id).localeCompare(name(y.id))).map((r) => html`<tr><td><b>${name(r.id)}</b></td><td class=${r.current ? "" : "late"}>${r.version ? r.version + (r.current ? "" : ` (${t.cOld})`) : t.cNone}</td><td class="muted">${r.at ? fmt(r.at, L) : "-"}</td><td class=${r.accuracy === false ? "late" : r.accuracy == null ? "muted" : ""}>${r.accuracy === true ? t.cYes : r.accuracy === false ? t.cNo : t.cNone}</td></tr>`)}</tbody></table></div>
   </section>` : null}
-  <section class="card" id="s-people"><h2 style="font-size:16px">${t.sPeople}</h2><p class="small muted" style="margin:0">${t.posHint}</p>
+  <section class="card" id="s-people" style=${grp === "team" ? "" : "display:none"}><h2 style="font-size:16px">${t.sPeople}</h2><p class="small muted" style="margin:0">${t.posHint}</p>
     ${notReady.length ? html`<div class="warn" role="status"><b>${t.notReady} ${notReady.map((p) => p.name).join(", ")}</b><span class="small">${t.notReadyHint}</span></div>` : null}
     <div class="tblw"><table style="min-width:860px"><thead><tr><th>${t.fName}</th><th>${t.fPos}</th><th>${t.hTg}</th><th>${t.invite}</th><th>${t.hLogin}</th><th></th></tr></thead><tbody>
       ${d.people.map((p) => { const inv = a.invites[p.id] || {}; const self = p.id === d.me.id; return html`<tr>
@@ -774,7 +797,7 @@ function Settings({ d, t, L, act, posName, name }) {
     </div><div><button class="btn" onClick=${async () => { if (await act("admin.position.add", qf)) setQf({ ...qf, name: "" }); }}>${t.addPos}</button></div></div>
   </section>
 
-  <section class="card" id="s-tasks"><h2 style="font-size:16px">${t.sTask}</h2><p class="small muted" style="margin:0">${t.taskNote}</p>
+  <section class="card" id="s-tasks" style=${grp === "tasks" ? "" : "display:none"}><h2 style="font-size:16px">${t.sTask}</h2><p class="small muted" style="margin:0">${t.taskNote}</p>
     <div class="tblw"><table style="min-width:720px"><thead><tr><th>${t.hTitle}</th><th>${t.hTo}</th><th>${t.hSched}</th><th>${t.hDl}</th><th>${t.hCk}</th><th>${t.hMode}</th><th></th></tr></thead><tbody>
       ${a.templates.map((p) => html`<tr><td><b>${p.title}</b></td><td>${toLabel(p)}</td><td>${sched(p)}</td><td>${L === "id" ? p.due_time.replace(":", ".") : p.due_time}</td><td>${p.check_levels}</td><td>${t.mode[p.mode]}</td><td style="text-align:right"><button class="btn sm d" onClick=${() => act("admin.template.delete", { id: p.id })}>${t.del}</button></td></tr>`)}
       ${!a.templates.length ? html`<tr><td colspan="7" class="subtle">${t.none}</td></tr>` : null}
@@ -782,20 +805,23 @@ function Settings({ d, t, L, act, posName, name }) {
     <div class="sep"><b>${t.addTask}</b>
       <${Field} label=${t.fTi}><input class="inp" value=${tf.title} onInput=${(e) => setTf({ ...tf, title: e.target.value })} /><//>
       <div class="fgrid">
-        <${Field} label=${t.fTo}><${Sel} label=${t.fTo} value=${tf.to} opts=${toOpts} onChange=${(v) => setTf({ ...tf, to: v })} /><//>
+        <${Field} label=${t.fTo}><${Sel} label=${t.fTo} value=${tf.to} opts=${toOpts.filter((o) => o.v.startsWith("pos:")).concat([{ v: "people", l: t.optMany }])} onChange=${(v) => setTf({ ...tf, to: v })} /><//>
         <${Field} label=${t.fMode}><${Sel} label=${t.fMode} value=${tf.mode} opts=${["any", "all"].map((k) => ({ v: k, l: t.mode[k] }))} onChange=${(v) => setTf({ ...tf, mode: v })} /><//>
         <${Field} label=${t.fFreq}><${Sel} label=${t.fFreq} value=${tf.freq} opts=${["once", "d", "w", "m"].map((k) => ({ v: k, l: t.freq[k] }))} onChange=${(v) => setTf({ ...tf, freq: v })} /><//>
         <${Field} label=${t.date}><input class="inp" type="date" value=${tf.date} onInput=${(e) => setTf({ ...tf, date: e.target.value })} /><//>
         <${Field} label=${t.newTime}><input class="inp" type="time" value=${tf.time} onInput=${(e) => setTf({ ...tf, time: e.target.value })} /><//>
         <${Field} label=${t.fLv}><${Sel} label=${t.fLv} value=${tf.levels} opts=${[0, 1, 2, 3].map((n) => ({ v: String(n), l: t.lvOpt[n] }))} onChange=${(v) => setTf({ ...tf, levels: v })} /><//>
       </div>
+      ${tf.to === "people" ? html`<fieldset style="border:1px solid var(--line);border-radius:var(--rc);padding:8px 10px;margin:0"><legend class="small"><b>${t.pickPeople}</b>${tf.people.length ? ` · ${tf.people.length}` : ""}</legend>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:2px 12px">${d.people.slice().sort((a, b) => a.name.localeCompare(b.name)).map((p) => html`<label class="small" style="display:flex;gap:8px;align-items:center;margin:3px 0"><input type="checkbox" checked=${tf.people.includes(p.id)} onChange=${(e) => setTf({ ...tf, people: e.target.checked ? [...tf.people, p.id] : tf.people.filter((x) => x !== p.id) })} />${p.name} <span class="muted">· ${posName(p.position)}</span></label>`)}</div>
+      </fieldset>` : null}
       <p class="subtle" style="margin:0">${t.fDateHint}</p>
       <${Field} label=${t.note}><textarea class="inp" rows="2" placeholder=${t.opt} value=${tf.note} onInput=${(e) => setTf({ ...tf, note: e.target.value })}></textarea><//>
-      <div><button class="btn p" onClick=${async () => { if (await act("admin.task.add", { spec: specFromForm() })) setTf({ ...tf, title: "", date: "", time: "", note: "" }); }}>${t.addTask}</button></div>
+      <div><button class="btn p" onClick=${async () => { if (tf.to === "people" && !tf.people.length) { alert(t.needPeople); return; } if (await act("admin.task.add", { spec: specFromForm() })) setTf({ ...tf, title: "", date: "", time: "", note: "", people: [] }); }}>${t.addTask}</button></div>
     </div>
   </section>
 
-  <section class="card" id="s-xl"><h2 style="font-size:16px">${t.sXl}</h2><p class="small muted" style="margin:0">${t.xlNote}</p>
+  <section class="card" id="s-xl" style=${grp === "tasks" ? "" : "display:none"}><h2 style="font-size:16px">${t.sXl}</h2><p class="small muted" style="margin:0">${t.xlNote}</p>
     <div class="btns">
       <a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="./Template_Tasklist_Tim_Akunting.xlsx" download>${t.dlTpl}</a>
       <label class="btn p" style="display:inline-flex;align-items:center;cursor:pointer">${t.upLabel}<input class="sr" type="file" accept=".xlsx" onChange=${onFile} /></label>
@@ -813,7 +839,7 @@ function Settings({ d, t, L, act, posName, name }) {
     </div>` : null}
   </section>
 
-  <section class="card" id="s-ev"><h2 style="font-size:16px">${t.sEv}</h2>
+  <section class="card" id="s-ev" style=${grp === "cal" ? "" : "display:none"}><h2 style="font-size:16px">${t.sEv}</h2>
     <div class="tblw"><table style="min-width:560px"><thead><tr><th>${t.hWhen}</th><th>${t.hEv}</th><th>${t.hAud}</th><th></th></tr></thead><tbody>
       ${a.allEvents.map((e) => html`<tr><td style="white-space:nowrap">${fmt(e.at, L)}</td><td><b>${e.title}</b></td><td>${t.aud[e.audience]}</td><td style="text-align:right">${e.source === "team" ? html`<button class="btn sm d" onClick=${() => act("admin.event.delete", { id: e.id })}>${t.del}</button>` : null}</td></tr>`)}
       ${!a.allEvents.length ? html`<tr><td colspan="4" class="subtle">${t.none}</td></tr>` : null}
@@ -827,7 +853,7 @@ function Settings({ d, t, L, act, posName, name }) {
     <div><button class="btn p" onClick=${async () => { if (await act("admin.event.add", ef)) setEf({ ...ef, title: "", date: "", time: "" }); }}>${t.addEv}</button></div>
   </section>
 
-  <section class="card" id="s-rule"><h2 style="font-size:16px">${t.sRule}</h2><p class="small muted" style="margin:0">${t.ruleNote}</p>
+  <section class="card" id="s-rule" style=${grp === "cal" ? "" : "display:none"}><h2 style="font-size:16px">${t.sRule}</h2><p class="small muted" style="margin:0">${t.ruleNote}</p>
     ${a.rules.map((r) => html`<div style="border:1px solid var(--border);border-radius:var(--rc);padding:12px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between">
       <div style="flex:1 1 300px"><b>${r.message}</b>${r.is_system ? html` <span class="pill p-changed">${t.builtin}</span>` : null}
         <div class="small">${L === "id" ? r.at_time.replace(":", ".") : r.at_time} · ${t.when[r.schedule]}</div>
@@ -845,7 +871,7 @@ function Settings({ d, t, L, act, posName, name }) {
     </div>
   </section>
 
-  <section class="card" id="s-hol"><h2 style="font-size:16px">${t.sHol}</h2><p class="small muted" style="margin:0">${t.holNote}</p>
+  <section class="card" id="s-hol" style=${grp === "cal" ? "" : "display:none"}><h2 style="font-size:16px">${t.sHol}</h2><p class="small muted" style="margin:0">${t.holNote}</p>
     <div class="tblw"><table style="min-width:480px"><thead><tr><th>${t.date}</th><th>${t.hName}</th><th>${t.hType}</th><th></th></tr></thead><tbody>
       ${d.holidays.filter((h) => h.d >= wibDate()).map((h) => html`<tr><td style="white-space:nowrap">${fmtD(h.d, L)}</td><td><b>${h.name}</b></td><td>${t.holType[h.kind]}</td><td style="text-align:right"><button class="btn sm d" onClick=${() => confirm(`${t.del}: ${h.name}?`) && act("admin.holiday.delete", { date: h.d })}>${t.del}</button></td></tr>`)}
     </tbody></table></div>
@@ -857,13 +883,19 @@ function Settings({ d, t, L, act, posName, name }) {
     <div><button class="btn" onClick=${async () => { if (await act("admin.holiday.add", hf)) setHf({ date: "", name: "", kind: hf.kind }); }}>${t.addHol}</button></div>
   </section>
 
-  ${d.admin.backup ? html`<section class="card" id="s-bak"><h2 style="font-size:16px">${t.sBak}</h2><p class="small muted" style="margin:0">${t.bakNote}</p>
+  ${a.backup && grp === "sys" ? html`<section class="card" id="s-bak"><h2 style="font-size:16px">${t.sBak}</h2><p class="small muted" style="margin:0">${t.bakNote}</p>
     <p class="small" style="margin:0"><b>${t.bakLast}:</b> ${d.admin.backup.last ? fmt(d.admin.backup.last, L) : t.bakNever}</p>
     ${d.admin.backup.owner ? html`<div class="btns"><button class="btn sm" onClick=${async () => { if (d.admin.backup.hasKey && !confirm(t.bakRe)) return; const j = await act("admin.backup.newkey", {}); if (j?.result) setBak(j.result); }}>${t.bakNew}</button></div>` : html`<p class="small muted" style="margin:0">${t.bakOwner}</p>`}
     ${bak ? html`<div class="warn" role="status" style="flex-direction:column;align-items:stretch">
       ${[[t.bakKey, bak.key], [t.bakUrl, bak.url]].map(([l, v]) => html`<div><div class="small"><b>${l}</b></div><div class="btns" style="flex-wrap:nowrap"><input class="inp" readonly value=${v} style="font-family:monospace;font-size:12px" /><button class="btn sm" onClick=${() => navigator.clipboard?.writeText(v)}>${t.bakCopy}</button></div></div>`)}</div>` : null}
   </section>` : null}
-  <section class="card" id="s-app"><h2 style="font-size:16px">${t.sApp}</h2><p class="small muted" style="margin:0">${t.appNote}</p>
+  <section class="card" id="s-maint" style=${grp === "sys" ? "" : "display:none"}><h2 style="font-size:16px">${t.sMaint}</h2><p class="small muted" style="margin:0">${t.maintNote}</p>
+    <p style="margin:8px 0"><b class=${d.maintenance?.until ? "late" : ""}>${d.maintenance?.until ? `${t.maintOn} ${fmt(d.maintenance.until, L)}` : t.maintOff}</b>${d.maintenance?.planFrom ? html`<br /><span class="small">${t.maintPlanned}: ${fmt(d.maintenance.planFrom, L)}–${hm(d.maintenance.planTo, L)}</span>` : null}</p>
+    <div class="btns">${d.maintenance?.until ? html`<button class="btn" onClick=${() => act("admin.maint.stop", {})}>${t.maintStop}</button>` : html`<button class="btn" onClick=${() => act("admin.maint.start", { minutes: 30 })}>${t.maintStart}</button>`}${d.maintenance?.planFrom ? html`<button class="btn" onClick=${() => act("admin.maint.cancel", {})}>${t.maintCancel}</button>` : null}</div>
+    <div class="fgrid"><${Field} label=${t.date}><input class="inp" type="date" value=${mf.date} onInput=${(e) => setMf({ ...mf, date: e.target.value })} /><//><${Field} label=${t.maintFrom}><input class="inp" type="time" value=${mf.from} onInput=${(e) => setMf({ ...mf, from: e.target.value })} /><//><${Field} label=${t.maintTo}><input class="inp" type="time" value=${mf.to} onInput=${(e) => setMf({ ...mf, to: e.target.value })} /><//></div>
+    <div><button class="btn p" onClick=${() => act("admin.maint.plan", { ...mf })}>${t.maintPlan}</button></div>
+  </section>
+  <section class="card" id="s-app" style=${grp === "sys" ? "" : "display:none"}><h2 style="font-size:16px">${t.sApp}</h2><p class="small muted" style="margin:0">${t.appNote}</p>
     <div class="fgrid"><${Field} label="URL"><input class="inp" placeholder="https://task-tracker-rmb.example.workers.dev" value=${appUrl} onInput=${(e) => setAppUrl(e.target.value)} /><//></div>
     <div><button class="btn" onClick=${() => act("admin.settings.appurl", { url: appUrl })}>${t.save}</button></div>
   </section>`;
