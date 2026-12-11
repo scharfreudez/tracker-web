@@ -157,3 +157,7 @@ td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
 
 /* one action at a time: buttons look disabled while a request runs */
 body.busy .btn{opacity:.55;pointer-events:none;cursor:progress}
+/* v21: room under the list for the floating button; foldable groups */
+@media (max-width:899px){.main{padding-bottom:84px}}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold[open]>summary{border-bottom:1px solid var(--line)}

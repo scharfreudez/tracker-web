@@ -4,7 +4,7 @@ import { html, render, useState, useEffect, useMemo, useErrorBoundary } from "./
 try { const f = document.getElementById("gfonts"); if (f) f.media = "all"; } catch {}
 
 // Public settings only (no secrets).
-const CFG = { api: "https://hxnfvmhtrwrfdevcrqus.supabase.co/functions/v1/tracker/api", bot: "SyapBos_bot", version: "20" };
+const CFG = { api: "https://hxnfvmhtrwrfdevcrqus.supabase.co/functions/v1/tracker/api", bot: "SyapBos_bot", version: "21" };
 const TG_HASH = (() => { try { return new URLSearchParams(location.hash.slice(1)).get("tgWebAppData") || ""; } catch { return ""; } })();
 const tga = () => (window.Telegram && window.Telegram.WebApp) || null;
 // Inside Telegram the in-app browser ignores <a download>. Use Telegram's own download (Bot API 8.0+),
@@ -189,6 +189,33 @@ T.en = { ...T.id, app: "Accounting Team Tracker", sHealth: "System health", rTit
   sRule: "Automatic reminders (Telegram)", ruleNote: "Sent privately on Telegram. Never sent on weekends, national holidays or cuti bersama.", when: { work: "Every working day", pre: "1 working day before a weekend, national holiday or cuti bersama" }, builtin: "Built-in",
   hMsg: "Message", hWho: "Recipients", addRule: "Add reminder", fWhen: "When", sHol: "Holidays and cuti bersama", holNote: "Source: SKB 3 Menteri 2026 and 2027. No tasks or reminders on these dates.", holType: { nat: "National holiday", cb: "Cuti bersama" }, hType: "Type",
   addHol: "Add date", sApp: "App address", appNote: "This app's Cloudflare address. Used for bot buttons and sign-in links.", lang: "Language" };
+Object.assign(T.id, {
+  st: { ...T.id.st, todo: "Belum selesai" }, gMine: "Perlu tindakan saya", gTeamOver: "Tim: terlambat", gTeamToday: "Tim: jatuh tempo hari ini", gNext2: "Mendatang (2 hari kerja)", later: (n) => `${n} tugas lebih jauh ada di Semua tugas.`,
+  tTasksS: "Semua", tSetS: "Atur", undoBtn: "Batalkan", doneSaved: "Ditandai selesai.", undoDone: "Done dibatalkan.",
+  srch: "Cari judul tugas", fltPerson: "Semua orang", fltStatus: "Semua status", found: (n) => `${n} tugas`,
+  extTitle: "Minta perpanjangan", extDate: "Deadline baru", extReason: "Alasan", extSend: "Kirim permintaan", extSent: "Permintaan terkirim ke atasan.", extPend: "Menunggu persetujuan perpanjangan", extCancel: "Batalkan permintaan",
+  extWait: "Perpanjangan menunggu persetujuan Anda", extOk: "Setujui", extNo: "Tolak", extApproved: "Disetujui", extRejected: "Ditolak", extFrom: "dari",
+  newLead: "Tugas baru untuk tim", newLeadNote: "Tugas sekali untuk staf di seksi Anda. Tugas rutin dibuat Acct Mgr.", close2: "Tutup",
+  tplEdit: "Ubah", tplSave: "Simpan template", tplNote: "Berlaku untuk tugas yang belum dibuat. Tugas yang sudah ada tidak berubah.",
+  sLeave: "Cuti", leaveNote: "Selama cuti: dilewati sebagai pemeriksa (cek naik ke level berikutnya), tidak dibuatkan tugas rutin, tidak dikirimi pesan tugas, dan tidak ada baris KPI.", leaveFrom: "Dari", leaveTo: "Sampai", leaveAdd: "Simpan cuti", onLeave: "cuti",
+  posMulti: (n) => `Posisi ini dipegang ${n} orang. Semuanya jadi PIC di satu tugas. Pilih mode "Semua" kalau semua wajib Done, atau pilih orang tertentu.`,
+});
+Object.assign(T.id.errs, { undo_late: "Sudah lewat batas waktu batal, atau sudah diperiksa.", ext_pending: "Masih ada permintaan perpanjangan yang menunggu.", ext_earlier: "Deadline baru harus setelah deadline sekarang.", reason: "Tulis alasannya.", lead_once: "Jr Spv hanya bisa membuat tugas sekali.", lead_scope: "Hanya untuk staf di seksi Anda." });
+Object.assign(T.en, {
+  st: { ...T.en.st, todo: "Not done yet" }, gMine: "Needs my action", gTeamOver: "Team: overdue", gTeamToday: "Team: due today", gNext2: "Upcoming (2 working days)", later: (n) => `${n} later tasks are in All tasks.`,
+  tTasksS: "All", tSetS: "Settings", undoBtn: "Undo", doneSaved: "Marked done.", undoDone: "Done undone.",
+  srch: "Search task title", fltPerson: "Everyone", fltStatus: "Any status", found: (n) => `${n} tasks`,
+  extTitle: "Ask for an extension", extDate: "New deadline", extReason: "Reason", extSend: "Send request", extSent: "Request sent to your superior.", extPend: "Extension waiting for approval", extCancel: "Cancel request",
+  extWait: "Extensions waiting for your approval", extOk: "Approve", extNo: "Decline", extApproved: "Approved", extRejected: "Declined", extFrom: "from",
+  newLead: "New task for the team", newLeadNote: "One-off task for staff in your section. Routine tasks are set by the Acct Mgr.", close2: "Close",
+  tplEdit: "Edit", tplSave: "Save template", tplNote: "Applies to tasks not created yet. Existing tasks do not change.",
+  sLeave: "Leave", leaveNote: "During leave: skipped as checker (the check moves up a level), no routine tasks, no task messages, no KPI row.", leaveFrom: "From", leaveTo: "To", leaveAdd: "Save leave", onLeave: "on leave",
+  posMulti: (n) => `${n} people hold this position. All of them become assignees of one task. Choose "Everyone" if all must press Done, or pick specific people.`,
+});
+Object.assign(T.en.errs, { undo_late: "Too late to undo, or already checked.", ext_pending: "An extension request is already waiting.", ext_earlier: "The new deadline must be after the current one.", reason: "Write the reason.", lead_once: "Jr Spv can only create one-off tasks.", lead_scope: "Only for staff in your section." });
+// Inside Telegram the browser's confirm() may be blocked: use Telegram's own dialog there.
+const ask = (msg) => { const w = tga(); if (w && w.initData && w.showConfirm && w.isVersionAtLeast && w.isVersionAtLeast("6.2")) return new Promise((r) => { try { w.showConfirm(msg, r); } catch { r(confirm(msg)); } }); return Promise.resolve(confirm(msg)); };
+const wd = (date, n, hol) => { let d = date, k = 0; for (let i = 0; i < 40 && k < n; i++) { const x = new Date(d + "T00:00:00Z"); x.setUTCDate(x.getUTCDate() + 1); d = x.toISOString().slice(0, 10); const w = x.getUTCDay(); if (w && w !== 6 && !hol.has(d)) k++; } return d; };
 const SEC = { AR: "AR", INV: "Inventory", GL: "GL", AUDIT: "Audit", ALL: "All" };
 
 // ---------- API ----------
@@ -281,7 +308,7 @@ function Privacy({ d, t, L, act, back }) {
       setTimeout(() => URL.revokeObjectURL(a.href), 5000);
     } catch { setErr(t.errGeneric); }
   };
-  const flip = () => { if (confirm(t.cSwitchQ)) act("consent.choice", { accuracy: !c.accuracy }, t.cSaved); };
+  const flip = async () => { if (await ask(t.cSwitchQ)) act("consent.choice", { accuracy: !c.accuracy }, t.cSaved); };
   return html`<section class="card"><h2 style="font-size:16px">${t.cMenu}</h2>
     <h3 style="font-size:14px;margin:10px 0 4px">${t.cStatus}</h3>
     <div class="kv"><span>${t.cVer}</span><span>${c.version || "-"}</span></div>
@@ -379,6 +406,7 @@ function App() {
   const [msg, setMsg] = useState(null);
   const [maint, setMaint] = useState(null);
   const [grp, setGrp] = useState("tasks");
+  const [q, setQ] = useState(""), [fp, setFp] = useState(""), [fs, setFs] = useState(""), [newOpen, setNewOpen] = useState(false);
   const t = T[L];
   useEffect(() => applyTheme(theme), [theme]);
   useEffect(() => { document.documentElement.lang = L; }, [L]);
@@ -419,7 +447,9 @@ function App() {
   const act = async (action, body, okMsg) => {
     if (act.busy) return null;
     act.busy = true; document.body.classList.add("busy");
-    try { const j = await call(action, body); if (j.data) setD(j.data); setMsg({ ok: true, text: typeof okMsg === "function" ? okMsg(j) : okMsg || t.saved }); return j; }
+    try { const j = await call(action, body); if (j.data) setD(j.data);
+      if (action === "task.done") { const u = { ok: true, text: t.doneSaved, undo: body.id, until: Date.now() + (j.data?.undoSeconds || 10) * 1000 }; setMsg(u); setTimeout(() => setMsg((m) => (m === u ? { ...u, undo: null } : m)), (j.data?.undoSeconds || 10) * 1000); return j; }
+      setMsg({ ok: true, text: typeof okMsg === "function" ? okMsg(j) : okMsg || t.saved }); return j; }
     catch (e) {
       setMsg({ ok: false, text: e.status === 400 || e.status === 403 ? (t.errs[e.message] || `${t.errGeneric} (${e.message})`) : t.errGeneric });
       if (e.status === 401) setPhase("login");
@@ -450,12 +480,22 @@ function App() {
   const gOver = scope.filter((x) => over(x) && (me.level > 1 || mineOpen(x)));
   const gToday = scope.filter((x) => open(x) && !over(x) && wibDate(x.activeDue) === today);
   const gCheck = d.tasks.filter((x) => x.can.check);
-  const gNext = scope.filter((x) => open(x) && wibDate(x.activeDue) > today);
+  // "Needs my action" first: my own tasks due today or late, then the checks waiting for me. The team's tasks and
+  // upcoming ones are folded below with a count; upcoming shows only the next 2 working days.
+  const gMine = scope.filter((x) => open(x) && mineOpen(x) && (over(x) || wibDate(x.activeDue) <= today)).concat(gCheck);
+  const gTeamOver = me.level > 1 ? gOver.filter((x) => !mineOpen(x)) : [];
+  const gTeamToday = me.level > 1 ? gToday.filter((x) => !mineOpen(x)) : [];
+  const hol = new Set((d.holidays || []).map((h) => h.d)), lim2 = wd(today, 2, hol);
+  const upc = scope.filter((x) => open(x) && wibDate(x.activeDue) > today);
+  const gNext = upc.filter((x) => wibDate(x.activeDue) <= lim2);
+  const extMine = (d.extReqs || []).filter((r) => r.status === "pending" && (r.approver_id === me.id || (me.admin && r.person_id !== me.id)));
   const mWait = d.meetings.filter((m) => m.ops.length).length;
-  const tabs = [["today", t.tToday, gOver.length], ["tasks", t.tTasks, 0], ["meet", t.tMeet, mWait], ["kpi", t.tKpi, 0]].concat(me.admin ? [["set", t.tSet, 0]] : []);
+  const narrow = innerWidth < 560;
+  const tabs = [["today", t.tToday, gOver.length], ["tasks", narrow ? t.tTasksS : t.tTasks, 0], ["meet", t.tMeet, mWait], ["kpi", t.tKpi, 0]].concat(me.admin ? [["set", narrow ? t.tSetS : t.tSet, 0]] : []);
+  const jump = (id) => { const el = document.getElementById(id); if (!el) return; if (el.tagName === "DETAILS") el.open = true; el.scrollIntoView({ behavior: "smooth", block: "start" }); };
   const task = d.tasks.find((x) => x.id === sel);
   const tgOff = !ppl[me.id]?.telegram;
-  function goNew() { setTab("set"); setGrp("tasks"); setTimeout(() => document.getElementById("s-tasks")?.scrollIntoView({ behavior: "smooth" }), 80); }
+  function goNew() { if (!me.admin) { setTab("today"); setNewOpen(true); setTimeout(() => jump("newlead"), 60); return; } setTab("set"); setGrp("tasks"); setTimeout(() => document.getElementById("s-tasks")?.scrollIntoView({ behavior: "smooth" }), 80); }
 
   return html`
   <header class="hdr"><div class="wrap">
@@ -463,7 +503,7 @@ function App() {
       <div class="brand"><span class="mark" aria-hidden="true">AT</span>
         <div><div class="eyebrow">${t.eyebrow}</div><h1 class="htitle">${t.app}</h1><div class="hmuted">${me.name} · ${posName(ppl[me.id]?.position)}</div></div></div>
       <div class="hact">
-        ${me.admin ? html`<button class="btn p hnew" onClick=${goNew}><span aria-hidden="true">＋</span> ${t.newTask}</button>` : null}
+        ${d.canCreate ? html`<button class="btn p hnew" onClick=${goNew}><span aria-hidden="true">＋</span> ${t.newTask}</button>` : null}
         <details class="menu"><summary class="chip" aria-label=${t.menu}>⋯</summary>
           <div class="menupop">
             <label class="f">${t.theme}
@@ -486,17 +526,29 @@ function App() {
   </div></div>
   <div class="layout">
     <main class="main">
-      ${msg ? html`<div class="toast"><p class=${msg.ok ? "ok" : "err"} role="status" style=${msg.ok ? "" : "background:var(--surface);border:1px solid var(--dangerline);border-radius:var(--rc);padding:8px 10px"}>${msg.text} <button class="btn sm" style="margin-left:8px" onClick=${() => setMsg(null)} aria-label="OK">OK</button></p></div>` : null}
+      ${msg ? html`<div class="toast"><p class=${msg.ok ? "ok" : "err"} role="status" style=${msg.ok ? "" : "background:var(--surface);border:1px solid var(--dangerline);border-radius:var(--rc);padding:8px 10px"}>${msg.text}${msg.undo ? html` <button class="btn sm p" style="margin-left:8px" onClick=${() => { const id = msg.undo; setMsg(null); act("task.undo", { id }, t.undoDone); }}>${t.undoBtn}</button>` : null} <button class="btn sm" style="margin-left:8px" onClick=${() => setMsg(null)} aria-label="OK">OK</button></p></div>` : null}
       ${tab === "today" ? html`
         <div class="metrics">
-          ${[[t.mOver, gOver.length, gOver.length ? "var(--danger)" : ""], [t.mToday, gToday.length], [t.mCheck, gCheck.length], [t.mMeet, mWait]].map(([l, v, c]) => html`<div class="metric"><span class="small muted">${l}</span><b style=${c ? "color:" + c : ""}>${v}</b></div>`)}
+          ${[[t.mOver, gOver.length, gOver.length ? "var(--danger)" : "", gTeamOver.length && !gMine.some(over) ? "g-teamover" : "g-mine"], [t.mToday, gToday.length, "", gTeamToday.length && !gMine.length ? "g-teamtoday" : "g-mine"], [t.mCheck, gCheck.length, "", "g-mine"], [t.mMeet, mWait, "", ""]].map(([l, v, c, id]) => html`<button class="metric" style="text-align:left;cursor:pointer;font:inherit;color:inherit" onClick=${() => id ? jump(id) : setTab("meet")}><span class="small muted">${l}</span><b style=${c ? "color:" + c : ""}>${v}</b></button>`)}
         </div>
         ${me.admin && d.maintenance?.until ? html`<div class="warn"><b>${t.maintAdmin.replace("{t}", hm(d.maintenance.until, L))}</b></div>` : null}
         ${tgOff ? html`<div class="warn"><b>${t.tgOff}</b><a class="btn p" style="display:inline-flex;align-items:center;text-decoration:none" href=${"https://t.me/" + CFG.bot}>${t.openBot}</a></div>` : null}
-        ${[[t.gOver, gOver, "var(--danger)"], [t.gToday, gToday], [t.gCheck, gCheck], [t.gNext, gNext]].map(([title, list, color]) => html`<${Group} title=${title} color=${color} list=${list} />`)}
+        ${newOpen && d.canCreate && !me.admin ? html`<${NewLead} d=${d} t=${t} act=${act} close=${() => setNewOpen(false)} />` : null}
+        ${extMine.length ? html`<section class="card flush"><div class="ghead"><h2 style="font-size:15px">${t.extWait}</h2><span class="small muted">${extMine.length}</span></div>
+          ${extMine.map((r) => { const x = d.tasks.find((y) => y.id === r.task_id); return html`<div class="row" style="cursor:default;flex-wrap:wrap"><span class="grow"><b>${x ? x.title : "?"}</b><span class="small muted">${name(r.person_id)} · ${x ? fmt(x.activeDue, L) : ""} → <b>${fmt(r.new_due, L)}</b></span><span class="small">${r.reason}</span></span>
+            <span class="btns"><button class="btn sm p" onClick=${() => act("task.ext.decide", { id: r.id, ok: true }, t.extApproved)}>${t.extOk}</button><button class="btn sm" onClick=${() => act("task.ext.decide", { id: r.id, ok: false }, t.extRejected)}>${t.extNo}</button></span></div>`; })}</section>` : null}
+        <${Group} id="g-mine" title=${t.gMine} list=${gMine} />
+        ${me.level > 1 ? html`<${Group} id="g-teamover" title=${t.gTeamOver} color="var(--danger)" list=${gTeamOver} fold=${true} />` : null}
+        ${me.level > 1 ? html`<${Group} id="g-teamtoday" title=${t.gTeamToday} list=${gTeamToday} fold=${true} />` : null}
+        <${Group} id="g-next" title=${t.gNext2} list=${gNext} fold=${true} />
+        ${upc.length > gNext.length ? html`<button class="btn sm" style="align-self:flex-start" onClick=${() => setTab("tasks")}>${t.later(upc.length - gNext.length)}</button>` : null}
         <${Reminders} d=${d} t=${t} L=${L} name=${name} act=${act} />
       ` : null}
-      ${tab === "tasks" ? ["todo", "returned", "done", "checked"].map((k) => html`<${Group} title=${t.st[k]} list=${d.tasks.filter((x) => x.status === k)} />`) : null}
+      ${tab === "tasks" ? (() => { const qq = q.trim().toLowerCase(); const fl = d.tasks.filter((x) => (!qq || x.title.toLowerCase().includes(qq)) && (!fp || x.assignees.some((a) => a.person_id === fp)) && (!fs || x.status === fs));
+        return html`<section class="card" style="gap:8px"><input class="inp" type="search" placeholder=${t.srch} aria-label=${t.srch} value=${q} onInput=${(e) => setQ(e.target.value)} />
+          <div class="fgrid"><${Sel} label=${t.fltPerson} value=${fp} onChange=${setFp} opts=${[{ v: "", l: t.fltPerson }].concat(d.people.slice().sort((a, b) => a.name.localeCompare(b.name)).map((p) => ({ v: p.id, l: p.name })))} /><${Sel} label=${t.fltStatus} value=${fs} onChange=${setFs} opts=${[{ v: "", l: t.fltStatus }].concat(["todo", "returned", "done", "checked"].map((k) => ({ v: k, l: t.st[k] })))} /></div>
+          ${qq || fp || fs ? html`<span class="small muted">${t.found(fl.length)}</span>` : null}</section>
+        ${["todo", "returned", "done", "checked"].filter((k) => !fs || k === fs).map((k) => html`<${Group} title=${t.st[k]} list=${fl.filter((x) => x.status === k)} fold=${k === "checked" && !qq && !fp} />`)}`; })() : null}
       ${tab === "pw" ? html`<${PwForm} d=${d} t=${t} back=${() => setTab("today")} reload=${load} />` : null}
       ${tab === "privacy" && d.consentMode !== "off" ? html`<${Privacy} d=${d} t=${t} L=${L} act=${act} back=${() => setTab("today")} />` : null}
       ${tab === "meet" ? html`<${Meetings} d=${d} t=${t} L=${L} name=${name} act=${act} />` : null}
@@ -504,18 +556,21 @@ function App() {
       ${tab === "set" && me.admin ? html`<${Settings} d=${d} t=${t} L=${L} act=${act} posName=${posName} name=${name} grp=${grp} setGrp=${setGrp} />` : null}
     </main>
     <aside class="side">
-      ${task ? html`<${Detail} x=${task} t=${t} L=${L} name=${name} act=${act} close=${() => setSel(null)} me=${me} fds=${d.admin ? d.admin.falseDones : null} />` : null}
+      ${task ? html`<${Detail} x=${task} t=${t} L=${L} name=${name} act=${act} close=${() => setSel(null)} me=${me} fds=${d.admin ? d.admin.falseDones : null} ext=${(d.extReqs || []).filter((r) => r.task_id === task.id)} />` : null}
       <${Calendar} d=${d} t=${t} L=${L} />
     </aside>
   </div>
-  ${me.admin && tab !== "set" ? html`<button class="fab" onClick=${goNew} aria-label=${t.newTask}><span aria-hidden="true">＋</span> ${t.newTask}</button>` : null}`;
+  ${d.canCreate && tab !== "set" ? html`<button class="fab" onClick=${goNew} aria-label=${t.newTask}><span aria-hidden="true">＋</span> ${t.newTask}</button>` : null}`;
 
-  function Group({ title, list, color }) {
+  function Group({ title, list, color, fold, id }) {
     const sorted = list.slice().sort((a, b) => new Date(a.activeDue) - new Date(b.activeDue));
-    return html`<section class="card flush">
-      <div class="ghead"><h2 style=${"font-size:15px;" + (color ? "color:" + color : "")}>${title}</h2><span class="small muted">${list.length}</span></div>
-      ${!list.length ? html`<div class="row subtle" style="cursor:default">${t.none}</div>` : null}
-      ${sorted.map((x) => {
+    const head = html`<h2 style=${"font-size:15px;" + (color && list.length ? "color:" + color : "")}>${title}</h2><span class="small muted">${list.length}${fold ? " ▾" : ""}</span>`;
+    const rows = html`${!list.length ? html`<div class="row subtle" style="cursor:default">${t.none}</div>` : null}${sorted.map(rowOf)}`;
+    if (fold) return html`<details class="card flush fold" id=${id} style="scroll-margin-top:76px"><summary class="ghead" style="cursor:pointer;list-style:none">${head}</summary>${rows}</details>`;
+    return html`<section class="card flush" id=${id} style="scroll-margin-top:76px"><div class="ghead">${head}</div>${rows}</section>`;
+  }
+  function rowOf(x) {
+      {
         const prog = x.mode === "all" && open(x) ? ` · ${x.assignees.filter((a) => a.done_at).length}/${x.assignees.length}` : "";
         const due = x.status === "checked" ? `${t.checkedAt} ${fmt(x.checkedAt, L)}` : `${x.status === "returned" ? t.revDue : t.deadline} ${fmt(x.activeDue, L)}${over(x) ? " · " + t.late : ""}`;
         const meta = [x.assignees.map((a) => name(a.person_id)).join(", "), SEC[x.section] || x.section].concat(x.checker ? [`${t.checker}: ${name(x.checker)}`] : []).join(" · ");
@@ -523,8 +578,7 @@ function App() {
           <span class="grow"><b>${x.title}</b><span class="small muted">${meta}</span><span class=${"small " + (over(x) ? "late" : "muted")}>${due}</span></span>
           <span class="pills"><${Steps} x=${x} />${x.changed ? html`<span class="pill p-changed">${t.changed}</span>` : null}<${Pill} k=${x.status}>${t.st[x.status]}${prog}<//></span>
         </button>`;
-      })}
-    </section>`;
+      }
   }
 }
 
@@ -552,7 +606,9 @@ function Timeline({ x, t, L, name }) {
   </li>`)}</ol>`;
 }
 
-function Detail({ x, t, L, name, act, close, me, fds }) {
+function Detail({ x, t, L, name, act, close, me, fds, ext }) {
+  const [ed, setEd] = useState(""), [etm, setEtm] = useState(""), [er, setEr] = useState(""), [eo, setEo] = useState(false);
+  const extPend = (ext || []).find((r) => r.status === "pending");
   const fdList = (fds || []).filter((f) => f.task_id === x.id);
   const [conf, setConf] = useState(false), [who, setWho] = useState(null), [note, setNote] = useState(""), [rt, setRt] = useState("17:30"), [nd, setNd] = useState(""), [ntm, setNtm] = useState(""), [np, setNp] = useState(""), [err, setErr] = useState("");
   useEffect(() => { setNote(""); setErr(""); setNd(""); setNtm(""); setNp(""); setConf(false); setWho(null); setAddP(""); setRemP(""); setMode(""); }, [x.id]);
@@ -597,8 +653,13 @@ function Detail({ x, t, L, name, act, close, me, fds }) {
       ${x.mode === "all" && x.assignees.length > 1 ? html`<b class="small">${t.undoneWho}</b>${x.assignees.map((a) => html`<label class="small" style="display:flex;gap:8px;align-items:center;margin:4px 0"><input type="checkbox" checked=${whoSel.includes(a.person_id)} onChange=${(e) => setWho(e.target.checked ? [...whoSel, a.person_id] : whoSel.filter((p) => p !== a.person_id))} /> ${name(a.person_id)}</label>`)}` : null}
       <button class="btn sm" onClick=${() => setConf(false)}>${t.back}</button></div>` : null}
     ${err ? html`<p class="err" role="alert">${err}</p>` : null}
-    ${fdList.length ? html`<div class="sep"><b class="small">${t.fdList}</b>${fdList.map((f) => html`<div class="kv"><span>${name(f.person_id)} · ${fmt(f.at, L)}</span><button class="btn sm" onClick=${() => { if (confirm(t.fdRevertQ)) act("admin.falsedone.revert", { id: f.id }); }}>${t.fdRevert}</button></div>`)}</div>` : null}
+    ${fdList.length ? html`<div class="sep"><b class="small">${t.fdList}</b>${fdList.map((f) => html`<div class="kv"><span>${name(f.person_id)} · ${fmt(f.at, L)}</span><button class="btn sm" onClick=${async () => { if (await ask(t.fdRevertQ)) act("admin.falsedone.revert", { id: f.id }); }}>${t.fdRevert}</button></div>`)}</div>` : null}
     ${acts.length ? html`<div class="btns">${acts.map(([k, l, f, fx]) => html`<button class=${"btn " + k} data-fx=${fx} onClick=${f}>${l}</button>`)}</div>` : null}
+    ${extPend ? html`<div class="warn" role="status"><b>${t.extPend}: ${fmt(extPend.new_due, L)}</b><span class="small">${extPend.reason}</span>${extPend.person_id === me.id ? html`<button class="btn sm" onClick=${() => act("task.ext.cancel", { id: extPend.id })}>${t.extCancel}</button>` : null}</div>` : null}
+    ${x.can.ext && !extPend ? html`<details class="sep" open=${eo} onToggle=${(e) => setEo(e.currentTarget.open)}><summary class="small" style="cursor:pointer"><b>${t.extTitle}</b></summary>
+      <div class="fgrid"><${Field} label=${t.extDate}><input class="inp" type="date" value=${ed} onInput=${(e) => setEd(e.target.value)} /><//><${Field} label=${t.newTime}><input class="inp" type="time" value=${etm} onInput=${(e) => setEtm(e.target.value)} /><//></div>
+      <${Field} label=${t.extReason}><textarea class="inp" rows="2" value=${er} onInput=${(e) => setEr(e.target.value)}></textarea><//>
+      <div><button class="btn" onClick=${async () => { if (await act("task.ext.req", { id: x.id, date: ed, time: etm || undefined, reason: er }, t.extSent)) { setEd(""); setEtm(""); setEr(""); setEo(false); } }}>${t.extSend}</button></div></details>` : null}
     ${x.can.edit ? html`<div class="sep"><b class="small">${t.editTitle}</b>
       <div class="fgrid"><${Field} label=${t.newDl}><input class="inp" type="date" value=${nd} onInput=${(e) => setNd(e.target.value)} /><//><${Field} label=${t.newTime}><input class="inp" type="time" value=${ntm} onInput=${(e) => setNtm(e.target.value)} /><//></div>
       ${x.swap.length ? html`<${Field} label=${t.newPic}><${Sel} label=${t.newPic} value=${np} onChange=${setNp} opts=${[{ v: "", l: t.keep }].concat(x.swap.map((p) => ({ v: p.from + ">" + p.to, l: `${name(p.from)} ${t.swapFrom} ${name(p.to)}` })))} /><//>` : null}
@@ -614,6 +675,27 @@ function Detail({ x, t, L, name, act, close, me, fds }) {
       ${log === null ? html`<div class="small muted">${t.loadingLog}</div>` : null}
       ${(log || []).slice().reverse().map((h) => html`<div class="small"><div class="subtle">${fmt(h.at, L)} · ${h.by_person ? name(h.by_person) : t.system}</div><div>${L === "id" ? h.text_id : h.text_en}</div>${h.note ? html`<div class="note">${h.note}</div>` : null}</div>`)}
     </div>
+  </section>`;
+}
+
+// One-off task by a Jr Spv for staff in their own section (the server enforces the same scope).
+function NewLead({ d, t, act, close }) {
+  const me = d.me;
+  const staff = d.people.filter((p) => p.section === me.section && p.level < me.level).sort((a, b) => a.name.localeCompare(b.name));
+  const [f, setF] = useState({ title: "", people: [], mode: "any", date: "", time: "", levels: "1", note: "" });
+  return html`<section class="card" id="newlead" style="scroll-margin-top:76px"><div class="kv" style="align-items:center"><b>${t.newLead}</b><button class="btn sm" aria-label=${t.close2} onClick=${close}>✕</button></div>
+    <p class="small muted" style="margin:0">${t.newLeadNote}</p>
+    <${Field} label=${t.fTi}><input class="inp" value=${f.title} onInput=${(e) => setF({ ...f, title: e.target.value })} /><//>
+    <fieldset style="border:1px solid var(--line);border-radius:var(--rc);padding:8px 10px;margin:0"><legend class="small"><b>${t.pickPeople}</b>${f.people.length ? ` · ${f.people.length}` : ""}</legend>
+      ${staff.map((p) => html`<label class="small" style="display:flex;gap:8px;align-items:center;margin:3px 0"><input type="checkbox" checked=${f.people.includes(p.id)} onChange=${(e) => setF({ ...f, people: e.target.checked ? [...f.people, p.id] : f.people.filter((x) => x !== p.id) })} />${p.name}</label>`)}</fieldset>
+    <div class="fgrid">
+      ${f.people.length > 1 ? html`<${Field} label=${t.fMode}><${Sel} label=${t.fMode} value=${f.mode} opts=${["any", "all"].map((k) => ({ v: k, l: t.mode[k] }))} onChange=${(v) => setF({ ...f, mode: v })} /><//>` : null}
+      <${Field} label=${t.date}><input class="inp" type="date" value=${f.date} onInput=${(e) => setF({ ...f, date: e.target.value })} /><//>
+      <${Field} label=${t.newTime}><input class="inp" type="time" value=${f.time} onInput=${(e) => setF({ ...f, time: e.target.value })} /><//>
+      <${Field} label=${t.fLv}><${Sel} label=${t.fLv} value=${f.levels} opts=${[0, 1, 2].map((n) => ({ v: String(n), l: t.lvOpt[n] }))} onChange=${(v) => setF({ ...f, levels: v })} /><//>
+    </div>
+    <${Field} label=${t.note}><textarea class="inp" rows="2" placeholder=${t.opt} value=${f.note} onInput=${(e) => setF({ ...f, note: e.target.value })}></textarea><//>
+    <div><button class="btn p" onClick=${async () => { if (!f.people.length) { await ask(t.needPeople); return; } if (await act("task.add", { spec: { title: f.title.trim(), people: f.people, mode: f.mode, freq: "once", date: f.date, time: f.time || undefined, levels: f.levels, note: f.note } })) close(); }}>${t.addTask}</button></div>
   </section>`;
 }
 
@@ -640,7 +722,7 @@ function Reminders({ d, t, L, name, act }) {
   const rep = { once: t.rOnce, daily: t.rDaily, weekly: t.rWeekly };
   const row = (r, showOwner) => html`<div class="kv" style="align-items:center;gap:8px;border-top:1px solid var(--border);padding-top:8px">
     <span><b style="color:var(--text)">${r.message}</b><br /><span class="small">${fmt(r.next_at, L)} · ${rep[r.repeat]}${showOwner ? ` · ${t.rTo} ${name(r.owner_id)}` : r.created_by && r.created_by !== r.owner_id ? ` · ${t.rBy} ${name(r.created_by)}` : ""} · ${t.rSt[r.status] || r.status}</span></span>
-    ${r.status === "active" || r.status === "pending" ? html`<button class="btn sm d" style="flex-shrink:0" onClick=${() => confirm(t.rCancelQ) && act("rem.cancel", { id: r.id })}>${t.rCancel}</button>` : null}</div>`;
+    ${r.status === "active" || r.status === "pending" ? html`<button class="btn sm d" style="flex-shrink:0" onClick=${async () => (await ask(t.rCancelQ)) && act("rem.cancel", { id: r.id })}>${t.rCancel}</button>` : null}</div>`;
   return html`<section class="card" id="reminders"><h2 style="font-size:15px">${t.rTitle}</h2><p class="small muted" style="margin:0">${t.rHint}</p>
     <div class="fgrid">
       <${Field} label=${t.rMsg}><input class="inp" maxlength="200" value=${f.message} onInput=${(e) => setF({ ...f, message: e.target.value })} /><//>
@@ -713,6 +795,7 @@ function Settings({ d, t, L, act, posName, name, grp, setGrp }) {
   const [imp, setImp] = useState(null);
   const [copied, setCopied] = useState("");
   const [deact, setDeact] = useState(""), [deTo, setDeTo] = useState(""), [bak, setBak] = useState(null);
+  const [te, setTe] = useState(null), [lf, setLf] = useState({ person: "", from: "", to: "", note: "" });
   const notReady = d.people.filter((p) => p.level >= 2 && !p.ready);
   const holders = (pid) => d.people.filter((p) => p.position === pid).map((p) => p.name);
   const posOpts = d.positions.map((p) => ({ v: p.id, l: `${p.name} · ${t.lvName[p.level]}${p.section !== "ALL" ? " · " + (SEC[p.section] || p.section) : ""}` }));
@@ -783,15 +866,15 @@ function Settings({ d, t, L, act, posName, name, grp, setGrp }) {
     ${notReady.length ? html`<div class="warn" role="status"><b>${t.notReady} ${notReady.map((p) => p.name).join(", ")}</b><span class="small">${t.notReadyHint}</span></div>` : null}
     <div class="tblw"><table style="min-width:860px"><thead><tr><th>${t.fName}</th><th>${t.fPos}</th><th>${t.hTg}</th><th>${t.invite}</th><th>${t.hLogin}</th><th></th></tr></thead><tbody>
       ${d.people.map((p) => { const inv = a.invites[p.id] || {}; const self = p.id === d.me.id; return html`<tr>
-        <td><b>${p.name}</b>${p.admin && p.level < 4 ? html` <span class="pill p-changed">${t.adminBadge}</span>` : null}</td>
+        <td><b>${p.name}</b>${p.admin && p.level < 4 ? html` <span class="pill p-changed">${t.adminBadge}</span>` : null}${p.away ? html` <span class="pill p-returned">${t.onLeave}</span>` : null}</td>
         <td>${self ? posName(p.position) : html`<${Sel} label=${t.fPos + " " + p.name} value=${p.position} opts=${posOpts} onChange=${(v) => act("admin.person.position", { id: p.id, position: v })} />`}</td>
         <td class=${inv.linked ? "" : "muted"}>${inv.linked ? t.tgYes : "-"}</td>
         <td>${inv.code ? html`<button class="btn sm" onClick=${() => { try { navigator.clipboard.writeText(inviteLink(inv.code)); setCopied(p.id); } catch {} }}>${copied === p.id ? t.copied : t.copy}</button>` : null}</td>
-        <td>${inv.pw ? html`<span class="small"><b>${inv.username}</b></span>${self ? null : html` <button class="btn sm d" onClick=${() => confirm(`${t.pwResetQ}: ${p.name}?`) && act("admin.person.pwreset", { id: p.id })}>${t.pwReset}</button>`}` : html`<span class="small muted">${t.pwNone}</span>`}</td>
+        <td>${inv.pw ? html`<span class="small"><b>${inv.username}</b></span>${self ? null : html` <button class="btn sm d" onClick=${async () => (await ask(`${t.pwResetQ}: ${p.name}?`)) && act("admin.person.pwreset", { id: p.id })}>${t.pwReset}</button>`}` : html`<span class="small muted">${t.pwNone}</span>`}</td>
         <td style="text-align:right;white-space:nowrap">${self ? null : html`<button class="btn sm" onClick=${() => act("admin.person.invite", { id: p.id })}>${t.newInvite}</button> ${deact === p.id ? null : html`<button class="btn sm d" onClick=${() => { setDeact(p.id); setDeTo(""); }}>${t.deactivate}</button>`}`}
           ${deact === p.id ? html`<div class="btns" style="justify-content:flex-end;margin-top:6px">
             <${Sel} label=${t.moveTo} value=${deTo} onChange=${setDeTo} opts=${[{ v: "", l: `${t.moveTo}: ${t.noMove}` }].concat(d.people.filter((q) => q.id !== p.id).sort((a2, b2) => (b2.position === p.position) - (a2.position === p.position)).map((q) => ({ v: q.id, l: `${t.moveTo}: ${q.name}` })))} />
-            <button class="btn sm d" onClick=${async () => { if (!confirm(`${t.deactivate}: ${p.name}?`)) return; const j = await act("admin.person.deactivate", { id: p.id, to: deTo || undefined }, (r) => t.movedTxt(r.result?.moved?.tasks || 0, r.result?.moved?.templates || 0)); if (j) setDeact(""); }}>${t.doDeact}</button>
+            <button class="btn sm d" onClick=${async () => { if (!(await ask(`${t.deactivate}: ${p.name}?`))) return; const j = await act("admin.person.deactivate", { id: p.id, to: deTo || undefined }, (r) => t.movedTxt(r.result?.moved?.tasks || 0, r.result?.moved?.templates || 0)); if (j) setDeact(""); }}>${t.doDeact}</button>
             <button class="btn sm" onClick=${() => setDeact("")}>${t.cancel}</button></div>` : null}</td>
       </tr>`; })}
     </tbody></table></div>
@@ -809,9 +892,26 @@ function Settings({ d, t, L, act, posName, name, grp, setGrp }) {
     </div><div><button class="btn" onClick=${async () => { if (await act("admin.position.add", qf)) setQf({ ...qf, name: "" }); }}>${t.addPos}</button></div></div>
   </section>
 
+  <section class="card" id="s-leave" style=${grp === "team" ? "" : "display:none"}><h2 style="font-size:16px">${t.sLeave}</h2><p class="small muted" style="margin:0">${t.leaveNote}</p>
+    ${(a.leaves || []).map((l) => html`<div class="kv"><span><b>${name(l.person_id)}</b> · ${l.from_d} – ${l.to_d}${l.note ? " · " + l.note : ""}</span><button class="btn sm d" onClick=${() => act("admin.leave.delete", { id: l.id })}>${t.del}</button></div>`)}
+    <div class="fgrid">
+      <${Field} label=${t.fName}><${Sel} label=${t.fName} value=${lf.person} onChange=${(v) => setLf({ ...lf, person: v })} opts=${[{ v: "", l: "-" }].concat(d.people.slice().sort((x, y) => x.name.localeCompare(y.name)).map((p) => ({ v: p.id, l: p.name })))} /><//>
+      <${Field} label=${t.leaveFrom}><input class="inp" type="date" value=${lf.from} onInput=${(e) => setLf({ ...lf, from: e.target.value })} /><//>
+      <${Field} label=${t.leaveTo}><input class="inp" type="date" value=${lf.to} onInput=${(e) => setLf({ ...lf, to: e.target.value })} /><//>
+      <${Field} label=${t.note}><input class="inp" value=${lf.note} onInput=${(e) => setLf({ ...lf, note: e.target.value })} /><//>
+    </div><div><button class="btn" onClick=${async () => { if (await act("admin.leave.add", lf)) setLf({ person: "", from: "", to: "", note: "" }); }}>${t.leaveAdd}</button></div>
+  </section>
+
   <section class="card" id="s-tasks" style=${grp === "tasks" ? "" : "display:none"}><h2 style="font-size:16px">${t.sTask}</h2><p class="small muted" style="margin:0">${t.taskNote}</p>
     <div class="tblw"><table style="min-width:720px"><thead><tr><th>${t.hTitle}</th><th>${t.hTo}</th><th>${t.hSched}</th><th>${t.hDl}</th><th>${t.hCk}</th><th>${t.hMode}</th><th></th></tr></thead><tbody>
-      ${a.templates.map((p) => html`<tr><td><b>${p.title}</b></td><td>${toLabel(p)}</td><td>${sched(p)}</td><td>${L === "id" ? p.due_time.replace(":", ".") : p.due_time}</td><td>${p.check_levels}</td><td>${t.mode[p.mode]}</td><td style="text-align:right"><button class="btn sm d" onClick=${() => act("admin.template.delete", { id: p.id })}>${t.del}</button></td></tr>`)}
+      ${a.templates.map((p) => te && te.id === p.id ? html`<tr><td colspan="7"><div class="fgrid">
+          <${Field} label=${t.fTi}><input class="inp" value=${te.title} onInput=${(e) => setTe({ ...te, title: e.target.value })} /><//>
+          <${Field} label=${t.fTo}><${Sel} label=${t.fTo} value=${te.to} opts=${[{ v: "keep", l: t.keep }].concat(toOpts)} onChange=${(v) => setTe({ ...te, to: v })} /><//>
+          <${Field} label=${t.newTime}><input class="inp" type="time" value=${te.time} onInput=${(e) => setTe({ ...te, time: e.target.value })} /><//>
+          <${Field} label=${t.fLv}><${Sel} label=${t.fLv} value=${String(te.levels)} opts=${[0, 1, 2, 3].map((n) => ({ v: String(n), l: t.lvOpt[n] }))} onChange=${(v) => setTe({ ...te, levels: v })} /><//>
+          <${Field} label=${t.fMode}><${Sel} label=${t.fMode} value=${te.mode} opts=${["any", "all"].map((k) => ({ v: k, l: t.mode[k] }))} onChange=${(v) => setTe({ ...te, mode: v })} /><//>
+        </div><p class="subtle" style="margin:4px 0">${t.tplNote}</p><div class="btns"><button class="btn p sm" onClick=${async () => { const keepTo = te.to === "keep"; if (await act("admin.template.edit", { id: p.id, title: te.title, time: te.time, levels: te.levels, mode: te.mode, ...(keepTo ? {} : te.to.startsWith("pos:") ? { position: te.to.slice(4), people: [] } : { position: "", people: [te.to.slice(4)] }) })) setTe(null); }}>${t.tplSave}</button><button class="btn sm" onClick=${() => setTe(null)}>${t.cancel}</button></div></td></tr>`
+        : html`<tr><td><b>${p.title}</b></td><td>${toLabel(p)}</td><td>${sched(p)}</td><td>${L === "id" ? p.due_time.replace(":", ".") : p.due_time}</td><td>${p.check_levels}</td><td>${t.mode[p.mode]}</td><td style="text-align:right;white-space:nowrap"><button class="btn sm" onClick=${() => setTe({ id: p.id, title: p.title, to: p.target_position_id ? "pos:" + p.target_position_id : p.target_people.length === 1 ? "per:" + p.target_people[0] : "keep", time: p.due_time, levels: p.check_levels, mode: p.mode })}>${t.tplEdit}</button> <button class="btn sm d" onClick=${() => act("admin.template.delete", { id: p.id })}>${t.del}</button></td></tr>`)}
       ${!a.templates.length ? html`<tr><td colspan="7" class="subtle">${t.none}</td></tr>` : null}
     </tbody></table></div>
     <div class="sep"><b>${t.addTask}</b>
@@ -824,12 +924,13 @@ function Settings({ d, t, L, act, posName, name, grp, setGrp }) {
         <${Field} label=${t.newTime}><input class="inp" type="time" value=${tf.time} onInput=${(e) => setTf({ ...tf, time: e.target.value })} /><//>
         <${Field} label=${t.fLv}><${Sel} label=${t.fLv} value=${tf.levels} opts=${[0, 1, 2, 3].map((n) => ({ v: String(n), l: t.lvOpt[n] }))} onChange=${(v) => setTf({ ...tf, levels: v })} /><//>
       </div>
+      ${tf.to.startsWith("pos:") && holders(tf.to.slice(4)).length > 1 ? html`<div class="warn" role="status"><span class="small">${t.posMulti(holders(tf.to.slice(4)).length)}</span></div>` : null}
       ${tf.to === "people" ? html`<fieldset style="border:1px solid var(--line);border-radius:var(--rc);padding:8px 10px;margin:0"><legend class="small"><b>${t.pickPeople}</b>${tf.people.length ? ` · ${tf.people.length}` : ""}</legend>
         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:2px 12px">${d.people.slice().sort((a, b) => a.name.localeCompare(b.name)).map((p) => html`<label class="small" style="display:flex;gap:8px;align-items:center;margin:3px 0"><input type="checkbox" checked=${tf.people.includes(p.id)} onChange=${(e) => setTf({ ...tf, people: e.target.checked ? [...tf.people, p.id] : tf.people.filter((x) => x !== p.id) })} />${p.name} <span class="muted">· ${posName(p.position)}</span></label>`)}</div>
       </fieldset>` : null}
       <p class="subtle" style="margin:0">${t.fDateHint}</p>
       <${Field} label=${t.note}><textarea class="inp" rows="2" placeholder=${t.opt} value=${tf.note} onInput=${(e) => setTf({ ...tf, note: e.target.value })}></textarea><//>
-      <div><button class="btn p" onClick=${async () => { if (tf.to === "people" && !tf.people.length) { alert(t.needPeople); return; } if (await act("admin.task.add", { spec: specFromForm() })) setTf({ ...tf, title: "", date: "", time: "", note: "", people: [] }); }}>${t.addTask}</button></div>
+      <div><button class="btn p" onClick=${async () => { if (tf.to === "people" && !tf.people.length) { await ask(t.needPeople); return; } if (await act("admin.task.add", { spec: specFromForm() })) setTf({ ...tf, title: "", date: "", time: "", note: "", people: [] }); }}>${t.addTask}</button></div>
     </div>
   </section>
 
@@ -885,7 +986,7 @@ function Settings({ d, t, L, act, posName, name, grp, setGrp }) {
 
   <section class="card" id="s-hol" style=${grp === "cal" ? "" : "display:none"}><h2 style="font-size:16px">${t.sHol}</h2><p class="small muted" style="margin:0">${t.holNote}</p>
     <div class="tblw"><table style="min-width:480px"><thead><tr><th>${t.date}</th><th>${t.hName}</th><th>${t.hType}</th><th></th></tr></thead><tbody>
-      ${d.holidays.filter((h) => h.d >= wibDate()).map((h) => html`<tr><td style="white-space:nowrap">${fmtD(h.d, L)}</td><td><b>${h.name}</b></td><td>${t.holType[h.kind]}</td><td style="text-align:right"><button class="btn sm d" onClick=${() => confirm(`${t.del}: ${h.name}?`) && act("admin.holiday.delete", { date: h.d })}>${t.del}</button></td></tr>`)}
+      ${d.holidays.filter((h) => h.d >= wibDate()).map((h) => html`<tr><td style="white-space:nowrap">${fmtD(h.d, L)}</td><td><b>${h.name}</b></td><td>${t.holType[h.kind]}</td><td style="text-align:right"><button class="btn sm d" onClick=${async () => (await ask(`${t.del}: ${h.name}?`)) && act("admin.holiday.delete", { date: h.d })}>${t.del}</button></td></tr>`)}
     </tbody></table></div>
     <div class="fgrid">
       <${Field} label=${t.date}><input class="inp" type="date" value=${hf.date} onInput=${(e) => setHf({ ...hf, date: e.target.value })} /><//>
@@ -897,7 +998,7 @@ function Settings({ d, t, L, act, posName, name, grp, setGrp }) {
 
   ${a.backup && grp === "sys" ? html`<section class="card" id="s-bak"><h2 style="font-size:16px">${t.sBak}</h2><p class="small muted" style="margin:0">${t.bakNote}</p>
     <p class="small" style="margin:0"><b>${t.bakLast}:</b> ${d.admin.backup.last ? fmt(d.admin.backup.last, L) : t.bakNever}</p>
-    ${d.admin.backup.owner ? html`<div class="btns"><button class="btn sm" onClick=${async () => { if (d.admin.backup.hasKey && !confirm(t.bakRe)) return; const j = await act("admin.backup.newkey", {}); if (j?.result) setBak(j.result); }}>${t.bakNew}</button></div>` : html`<p class="small muted" style="margin:0">${t.bakOwner}</p>`}
+    ${d.admin.backup.owner ? html`<div class="btns"><button class="btn sm" onClick=${async () => { if (d.admin.backup.hasKey && !(await ask(t.bakRe))) return; const j = await act("admin.backup.newkey", {}); if (j?.result) setBak(j.result); }}>${t.bakNew}</button></div>` : html`<p class="small muted" style="margin:0">${t.bakOwner}</p>`}
     ${bak ? html`<div class="warn" role="status" style="flex-direction:column;align-items:stretch">
       ${[[t.bakKey, bak.key], [t.bakUrl, bak.url]].map(([l, v]) => html`<div><div class="small"><b>${l}</b></div><div class="btns" style="flex-wrap:nowrap"><input class="inp" readonly value=${v} style="font-family:monospace;font-size:12px" /><button class="btn sm" onClick=${() => navigator.clipboard?.writeText(v)}>${t.bakCopy}</button></div></div>`)}</div>` : null}
   </section>` : null}
