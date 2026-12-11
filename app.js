@@ -4,7 +4,7 @@ import { html, render, useState, useEffect, useMemo, useErrorBoundary } from "./
 try { const f = document.getElementById("gfonts"); if (f) f.media = "all"; } catch {}
 
 // Public settings only (no secrets).
-const CFG = { api: "https://hxnfvmhtrwrfdevcrqus.supabase.co/functions/v1/tracker/api", bot: "SyapBos_bot", version: "25" };
+const CFG = { api: "https://hxnfvmhtrwrfdevcrqus.supabase.co/functions/v1/tracker/api", bot: "SyapBos_bot", version: "26" };
 const TG_HASH = (() => { try { return new URLSearchParams(location.hash.slice(1)).get("tgWebAppData") || ""; } catch { return ""; } })();
 const tga = () => (window.Telegram && window.Telegram.WebApp) || null;
 // Inside Telegram the in-app browser ignores <a download>. Use Telegram's own download (Bot API 8.0+),
@@ -218,6 +218,7 @@ Object.assign(T.en, {
   evTitleL: "Title", evDateL: "Date", evTimeL: "Time", evNoteL: "Note (optional)", meTitle: "My account", meLang: "Language", rngAll2: "All",
 });
 Object.assign(T.id, {
+  bPick: "Pilih", bDone: "Selesai", bAll: "Pilih semua", bNone: "Batal pilih", bCheck: "Setujui", bDoneQ: (n) => `Tandai ${n} tugas selesai?`, bCheckQ: (n) => `Setujui ${n} tugas? Pastikan sudah Anda periksa.`, bRes: (ok, f) => `${ok} berhasil${f ? `, ${f} dilewati (sudah berubah)` : ""}.`, bApproveAll: (n) => `Setujui semua (${n})`,
   subLeave: "Cuti", lvAsk: "Ajukan cuti", lvFrom: "Dari", lvTo: "Sampai", lvNote: "Keterangan", lvSug: "Saran pengganti (semua outlet & tugas)", lvSugUnit: "Saran per outlet (opsional)", lvNone: "— tidak ada —",
   lvSend: "Kirim pengajuan", lvMine: "Cuti saya", lvDecide: "Perlu keputusan Anda", lvSettle: "Atur pengganti", lvOk: "Setujui", lvNo: "Tolak", lvCancel: "Batalkan", lvEnd: "Akhiri lebih cepat", lvEndTo: "Hari terakhir cuti",
   lvSt: { pending: "Menunggu", approved: "Disetujui", rejected: "Ditolak", cancelled: "Dibatalkan" }, lvBy: "Approver", lvUseSug: "Pakai semua saran", lvSave: "Simpan pengganti", lvOpen: (n) => `${n} belum diatur`, lvDone: "Semua sudah diatur",
@@ -227,6 +228,7 @@ Object.assign(T.id, {
   sUnits: "Outlet & PIC", unitsNote: "Pemilik tiap outlet per seksi. Tugas per outlet dibuat untuk pemilik; saat cuti ke penggantinya. Outlet tanpa PIC tidak dibuatkan tugas per outlet.", unitActive: "Aktif", unitNone: "— belum ada PIC —", perUnit: (s) => `Per outlet · ${s} (sesuai PIC outlet)`,
 });
 Object.assign(T.en, {
+  bPick: "Select", bDone: "Done", bAll: "Select all", bNone: "Clear", bCheck: "Approve", bDoneQ: (n) => `Mark ${n} tasks done?`, bCheckQ: (n) => `Approve ${n} tasks? Make sure you checked them.`, bRes: (ok, f) => `${ok} done${f ? `, ${f} skipped (changed)` : ""}.`, bApproveAll: (n) => `Approve all (${n})`,
   subLeave: "Leave", lvAsk: "Request leave", lvFrom: "From", lvTo: "To", lvNote: "Note", lvSug: "Suggested cover (all units & tasks)", lvSugUnit: "Suggestion per unit (optional)", lvNone: "— none —",
   lvSend: "Send request", lvMine: "My leave", lvDecide: "Waiting for your decision", lvSettle: "Set covers", lvOk: "Approve", lvNo: "Decline", lvCancel: "Cancel", lvEnd: "End early", lvEndTo: "Last day of leave",
   lvSt: { pending: "Pending", approved: "Approved", rejected: "Declined", cancelled: "Cancelled" }, lvBy: "Approver", lvUseSug: "Use all suggestions", lvSave: "Save covers", lvOpen: (n) => `${n} not set`, lvDone: "All covers set",
@@ -442,6 +444,7 @@ function App() {
   const [d, setD] = useState(null);
   const [tab, setTab] = useState("dash"), [msub, setMsub] = useState("tasks");
   const [sel, setSel] = useState(null);
+  const [bulk, setBulk] = useState(null); // { group, ids: Set } while selecting
   const [msg, setMsg] = useState(null);
   const [maint, setMaint] = useState(null);
   const [grp, setGrp] = useState("team");
@@ -582,7 +585,7 @@ function App() {
         return html`<section class="card" style="gap:8px"><div style="display:flex;gap:6px"><input class="inp" style="flex:1" type="search" placeholder=${t.srch} aria-label=${t.srch} value=${q} onInput=${(e) => setQ(e.target.value)} /><select class="inp rngsel" title=${t.rngLbl} aria-label=${t.rngLbl} value=${rng} onChange=${(e) => setRng(e.target.value)}>${[["all", t.rngAll], ["7d", "7D"], ["1m", "1M"]].map(([k, l]) => html`<option value=${k}>${l}</option>`)}</select></div>
           <div class="fgrid"><${Sel} label=${t.fltPerson} value=${fp} onChange=${setFp} opts=${[{ v: "", l: t.fltPerson }].concat(d.people.slice().sort((a, b) => a.name.localeCompare(b.name)).map((p) => ({ v: p.id, l: p.name })))} /><${Sel} label=${t.fltStatus} value=${fs} onChange=${setFs} opts=${[{ v: "", l: t.fltStatus }].concat(["todo", "returned", "done", "checked"].map((k) => ({ v: k, l: t.st[k] })))} /></div>
           ${qq || fp || fs || lim ? html`<span class="small muted">${t.found(fl.length)}${lim ? " · " + t.rngNote : ""}</span>` : null}</section>
-        ${["todo", "returned", "done", "checked"].filter((k) => !fs || k === fs).map((k) => html`<${Group} title=${t.st[k]} list=${fl.filter((x) => x.status === k)} fold=${k === "checked" && !qq && !fp} />`)}`; })() : null}
+        ${["todo", "returned", "done", "checked"].filter((k) => !fs || k === fs).map((k) => html`<${Group} id=${"g-st-" + k} title=${t.st[k]} list=${fl.filter((x) => x.status === k)} fold=${k === "checked" && !qq && !fp} />`)}`; })() : null}
       ${tab === "pw" ? html`<${PwForm} d=${d} t=${t} back=${() => setTab("set")} reload=${load} />` : null}
       ${tab === "privacy" && d.consentMode !== "off" ? html`<${Privacy} d=${d} t=${t} L=${L} act=${act} back=${() => setTab("set")} />` : null}
       ${tab === "report" ? html`<${Kpi} d=${d} t=${t} name=${name} posName=${posName} ppl=${ppl} />` : null}
@@ -599,10 +602,30 @@ function App() {
   </div>
   ${d.canCreate && tab !== "set" ? html`<button class="fab" onClick=${goNew} aria-label=${t.newTask}><span aria-hidden="true">＋</span> ${t.newTask}</button>` : null}`;
 
+  // Bulk: select several tasks in a group, then mark them Done or approve them in one go (each still checked by the server).
+  async function runBulk(op, ids) {
+    if (!ids.length || !(await ask(op === "done" ? t.bDoneQ(ids.length) : t.bCheckQ(ids.length)))) return;
+    const j = await act("task.bulk", { op, ids });
+    if (j) { setBulk(null); setMsg({ ok: !(j.result?.failed?.length), text: t.bRes(j.result?.ok ?? 0, j.result?.failed?.length ?? 0) }); }
+  }
   function Group({ title, list, color, fold, id }) {
     const sorted = list.slice().sort((a, b) => new Date(a.activeDue) - new Date(b.activeDue));
+    const actionable = sorted.filter((x) => x.can.done || x.can.check);
+    const on = bulk && bulk.group === id;
+    const chosen = on ? actionable.filter((x) => bulk.ids.has(x.id)) : [];
+    const nDone = chosen.filter((x) => x.can.done).length, nCheck = chosen.filter((x) => x.can.check).length;
+    const allCheck = sorted.filter((x) => x.can.check);
+    const bar = actionable.length > 1 ? html`<div class="btns bulkbar" style="padding:0 16px 8px;flex-wrap:wrap">
+      ${!on ? html`<button class="btn sm" onClick=${(e) => { e.preventDefault(); setBulk({ group: id, ids: new Set() }); }}>☑ ${t.bPick}</button>
+        ${allCheck.length > 1 ? html`<button class="btn sm" onClick=${(e) => { e.preventDefault(); runBulk("check", allCheck.map((x) => x.id)); }}>✔️ ${t.bApproveAll(allCheck.length)}</button>` : null}`
+      : html`<button class="btn sm" onClick=${() => setBulk({ group: id, ids: new Set(chosen.length === actionable.length ? [] : actionable.map((x) => x.id)) })}>${chosen.length === actionable.length ? t.bNone : t.bAll}</button>
+        ${actionable.some((x) => x.can.done) ? html`<button class="btn sm p" disabled=${!nDone} onClick=${() => runBulk("done", chosen.filter((x) => x.can.done).map((x) => x.id))}>✅ ${t.bDone} (${nDone})</button>` : null}
+        ${actionable.some((x) => x.can.check) ? html`<button class="btn sm p" disabled=${!nCheck} onClick=${() => runBulk("check", chosen.filter((x) => x.can.check).map((x) => x.id))}>✔️ ${t.bCheck} (${nCheck})</button>` : null}
+        <button class="btn sm" onClick=${() => setBulk(null)}>${t.cancel}</button>`}</div>` : null;
+    const pick = (x) => { const s2 = new Set(bulk.ids); s2.has(x.id) ? s2.delete(x.id) : s2.add(x.id); setBulk({ group: id, ids: s2 }); };
+    const rowSel = (x) => (x.can.done || x.can.check) ? html`<label class="row bulkrow"><input type="checkbox" checked=${bulk.ids.has(x.id)} onChange=${() => pick(x)} aria-label=${x.title} /><span class="grow"><b>${x.title}</b><span class="small muted">${x.assignees.map((a) => name(a.person_id)).join(", ")} · ${fmt(x.activeDue, L)}</span></span><${Pill} k=${x.status}>${t.st[x.status]}<//></label>` : rowOf(x);
     const head = html`<h2 style=${"font-size:15px;" + (color && list.length ? "color:" + color : "")}>${title}</h2><span class="small muted">${list.length}${fold ? " ▾" : ""}</span>`;
-    const rows = html`${!list.length ? html`<div class="row subtle" style="cursor:default">${t.none}</div>` : null}${sorted.map(rowOf)}`;
+    const rows = html`${!list.length ? html`<div class="row subtle" style="cursor:default">${t.none}</div>` : null}${bar}${sorted.map(on ? rowSel : rowOf)}`;
     if (fold) return html`<details class="card flush fold" id=${id} style="scroll-margin-top:76px"><summary class="ghead" style="cursor:pointer;list-style:none">${head}</summary>${rows}</details>`;
     return html`<section class="card flush" id=${id} style="scroll-margin-top:76px"><div class="ghead">${head}</div>${rows}</section>`;
   }
