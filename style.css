@@ -161,3 +161,19 @@ body.busy .btn{opacity:.55;pointer-events:none;cursor:progress}
 @media (max-width:899px){.main{padding-bottom:84px}}
 details.fold>summary::-webkit-details-marker{display:none}
 details.fold[open]>summary{border-bottom:1px solid var(--line)}
+
+.rngsel{width:auto;flex:none;min-width:72px}
+.calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.calgrid .calh{font-size:11px;color:var(--muted);text-align:center}
+.calc{position:relative;border:1px solid var(--line);background:transparent;color:inherit;border-radius:8px;min-height:40px;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.calc.today{border-color:var(--accent)}
+.calc.sel{background:var(--accent);color:var(--on-accent,#fff)}
+.calc.hol span{color:var(--danger)}
+.calc .dot{width:5px;height:5px;border-radius:50%;background:var(--accent);display:block}
+.calc.sel .dot{background:currentColor}
+.calgrid.sm{gap:1px}
+.calgrid.sm .calc{min-height:22px;border:0;border-radius:4px;font-size:11px}
+.calgrid.sm .calh{font-size:9px}
+.calyear{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px}
+.calgrid.sm .calc{padding:0;min-width:0}
+.calnav{display:flex;gap:6px;align-items:center;flex-wrap:nowrap}
