@@ -4,7 +4,7 @@ import { html, render, useState, useEffect, useMemo, useErrorBoundary } from "./
 try { const f = document.getElementById("gfonts"); if (f) f.media = "all"; } catch {}
 
 // Public settings only (no secrets).
-const CFG = { api: "https://hxnfvmhtrwrfdevcrqus.supabase.co/functions/v1/tracker/api", bot: "SyapBos_bot", version: "21" };
+const CFG = { api: "https://hxnfvmhtrwrfdevcrqus.supabase.co/functions/v1/tracker/api", bot: "SyapBos_bot", version: "22" };
 const TG_HASH = (() => { try { return new URLSearchParams(location.hash.slice(1)).get("tgWebAppData") || ""; } catch { return ""; } })();
 const tga = () => (window.Telegram && window.Telegram.WebApp) || null;
 // Inside Telegram the in-app browser ignores <a download>. Use Telegram's own download (Bot API 8.0+),
@@ -127,7 +127,7 @@ const T = {
     deadline: "Deadline", revDue: "Deadline revisi", checkedAt: "Dicek", late: "terlambat", onTime: "tepat waktu", checker: "Cek",
     detail: "Detail tugas", close: "Tutup detail", pic: "PIC", allMode: "semua wajib selesai", section: "Seksi", recurring: "Berulang", yes: "Ya", no: "Tidak",
     checks: "Pemeriksaan", noCheck: "Tanpa cek", times: "Waktu", kpiDue: "Deadline untuk KPI", firstDone: "Selesai pertama", revDone: "Selesai revisi", part: "Bagian",
-    note: "Catatan", notePh: "Opsional. Wajib diisi saat mengembalikan tugas.", opt: "Opsional", retTime: "Jam deadline revisi", retHint: "Default 17.30. Jika jam itu sudah lewat, deadline jatuh pada hari kerja berikutnya.",
+    note: "Catatan", notePh: "Opsional. Wajib diisi saat mengembalikan tugas.", opt: "Opsional", retTime: "Jam deadline revisi", retHint: "Default 17.30. Kalau tersisa kurang dari 2 jam, deadline pindah ke hari kerja berikutnya pada jam yang sama.",
     markDone: "Tandai selesai", checkPass: "Setujui, teruskan", checkClose: "Setujui, tutup", giveBack: "Perlu koreksi", undone: "Belum dikerjakan", undoneConfirm: "Ya, tandai belum dikerjakan", undoneWarn: "Done pertama dibatalkan dan tugas dihitung terlambat untuk orang yang dipilih. Pakai ini hanya kalau pekerjaan harus dikerjakan ulang dari awal. Kalau cukup diperbaiki, pilih Perlu koreksi.", undoneWho: "Siapa yang belum mengerjakan?", fdRevert: "Ubah jadi koreksi", fdRevertQ: "Ubah penilaian ini menjadi koreksi? Done pertama dihitung tepat waktu lagi.", fdList: "Penilaian \"belum dikerjakan\"", tlRedo: "Pengerjaan ulang", direct: "Setujui langsung",
     waitFor: "Menunggu cek", closedTxt: "Tugas sudah ditutup.", viewOnly: "Hanya lihat. Tidak ada tindakan untuk Anda.", leave: "Pemeriksa yang belum aktif (belum Telegram atau password) dilewati; cek naik ke level berikutnya.", inactive: "nonaktif", swapFrom: "→",
     errs: { too_many: "Maksimal 50 pengingat aktif per orang.", message: "Isi pesan pengingat.", date: "Isi tanggal dan jam.", already_done: "Tugas ini sudah diproses (mungkin terketuk dua kali atau orang lain lebih dulu). Data sudah diperbarui.", not_workday: "Tanggal itu Sabtu, Minggu, atau hari libur. Pilih hari kerja.", past: "Waktu itu sudah lewat. Pilih waktu yang akan datang.", person: "Pengganti tidak valid untuk tugas ini.", open_work: "Orang ini masih memegang tugas terbuka atau template rutin. Pilih pengganti dulu.", forbidden: "Anda tidak punya akses untuk tindakan ini.", busy: "Tunggu, permintaan sebelumnya masih diproses.", consent_required: "Baca dan jawab pemberitahuan data pribadi dulu.", consent_version: "Pemberitahuan sudah berubah. Muat ulang halaman.", consent_ack: "Centang dulu bahwa Anda sudah membaca pemberitahuan.", consent_choice: "Pilih Setuju atau Tidak setuju." },
@@ -165,7 +165,7 @@ T.en = { ...T.id, app: "Accounting Team Tracker", sHealth: "System health", rTit
   st: { todo: "To Do", done: "Done, waiting for check", returned: "Revision requested", checked: "Checked" }, changed: "Changed", revDue: "Revision deadline", checkedAt: "Checked", late: "late", onTime: "on time", checker: "Check",
   detail: "Task detail", close: "Close detail", pic: "Assignee", allMode: "everyone must finish", section: "Section", recurring: "Recurring", yes: "Yes", no: "No", checks: "Checks", noCheck: "No check", times: "Times",
   kpiDue: "Deadline for KPI", firstDone: "First done", revDone: "Revision done", part: "Part", note: "Note", notePh: "Optional. Required when sending a task back.", opt: "Optional", retTime: "Revision deadline time",
-  retHint: "Default 17:30. If that time has passed, the deadline is the next working day.", markDone: "Mark done", checkPass: "Approve, pass on", checkClose: "Approve, close", giveBack: "Needs correction", undone: "Not done", undoneConfirm: "Yes, mark as not done", undoneWarn: "The first Done is voided and the task counts as late for the people chosen. Use this only when the work must be redone from scratch. If fixing is enough, choose Needs correction.", undoneWho: "Who did not do it?", fdRevert: "Change to correction", fdRevertQ: "Change this call to a correction? The first Done counts as on time again.", fdList: "\"Not done\" calls", tlRedo: "Redo", direct: "Approve directly",
+  retHint: "Default 17:30. If less than 2 hours are left, the deadline moves to the same time on the next working day.", markDone: "Mark done", checkPass: "Approve, pass on", checkClose: "Approve, close", giveBack: "Needs correction", undone: "Not done", undoneConfirm: "Yes, mark as not done", undoneWarn: "The first Done is voided and the task counts as late for the people chosen. Use this only when the work must be redone from scratch. If fixing is enough, choose Needs correction.", undoneWho: "Who did not do it?", fdRevert: "Change to correction", fdRevertQ: "Change this call to a correction? The first Done counts as on time again.", fdList: "\"Not done\" calls", tlRedo: "Redo", direct: "Approve directly",
   waitFor: "Waiting for check by", closedTxt: "This task is closed.", viewOnly: "View only. No action for you.", leave: "Checkers who are not active yet (no Telegram or password) are skipped; the check moves up a level.", inactive: "inactive", swapFrom: "→",
   errs: { too_many: "At most 50 active reminders per person.", message: "Write the reminder text.", date: "Fill in the date and time.", already_done: "This task was already handled (maybe a double tap, or someone else was first). Data refreshed.", not_workday: "That date is a weekend or holiday. Pick a working day.", past: "That time has passed. Pick a future time.", person: "Not a valid replacement for this task.", open_work: "This person still has open tasks or routine templates. Choose a replacement first.", forbidden: "You do not have access to this action.", busy: "Please wait, the previous request is still running.", consent_required: "Read and answer the personal data notice first.", consent_version: "The notice has changed. Reload the page.", consent_ack: "Tick that you have read the notice first.", consent_choice: "Choose I agree or I do not agree." },
   moveTo: "Move tasks to", noMove: "— no replacement —", doDeact: "Deactivate now", cancel: "Cancel", movedTxt: (n, m) => `Done. ${n} tasks and ${m} templates moved.`,
@@ -192,7 +192,7 @@ T.en = { ...T.id, app: "Accounting Team Tracker", sHealth: "System health", rTit
 Object.assign(T.id, {
   st: { ...T.id.st, todo: "Belum selesai" }, gMine: "Perlu tindakan saya", gTeamOver: "Tim: terlambat", gTeamToday: "Tim: jatuh tempo hari ini", gNext2: "Mendatang (2 hari kerja)", later: (n) => `${n} tugas lebih jauh ada di Semua tugas.`,
   tTasksS: "Semua", tSetS: "Atur", undoBtn: "Batalkan", doneSaved: "Ditandai selesai.", undoDone: "Done dibatalkan.",
-  srch: "Cari judul tugas", fltPerson: "Semua orang", fltStatus: "Semua status", found: (n) => `${n} tugas`,
+  rngLbl: "Rentang deadline", rngAll: "Semua", rngNote: "deadline dalam rentang ini, termasuk yang terlambat; tugas rutin muncul 7 hari sebelum deadline", srch: "Cari judul tugas", fltPerson: "Semua orang", fltStatus: "Semua status", found: (n) => `${n} tugas`,
   extTitle: "Minta perpanjangan", extDate: "Deadline baru", extReason: "Alasan", extSend: "Kirim permintaan", extSent: "Permintaan terkirim ke atasan.", extPend: "Menunggu persetujuan perpanjangan", extCancel: "Batalkan permintaan",
   extWait: "Perpanjangan menunggu persetujuan Anda", extOk: "Setujui", extNo: "Tolak", extApproved: "Disetujui", extRejected: "Ditolak", extFrom: "dari",
   newLead: "Tugas baru untuk tim", newLeadNote: "Tugas sekali untuk staf di seksi Anda. Tugas rutin dibuat Acct Mgr.", close2: "Tutup",
@@ -204,7 +204,7 @@ Object.assign(T.id.errs, { undo_late: "Sudah lewat batas waktu batal, atau sudah
 Object.assign(T.en, {
   st: { ...T.en.st, todo: "Not done yet" }, gMine: "Needs my action", gTeamOver: "Team: overdue", gTeamToday: "Team: due today", gNext2: "Upcoming (2 working days)", later: (n) => `${n} later tasks are in All tasks.`,
   tTasksS: "All", tSetS: "Settings", undoBtn: "Undo", doneSaved: "Marked done.", undoDone: "Done undone.",
-  srch: "Search task title", fltPerson: "Everyone", fltStatus: "Any status", found: (n) => `${n} tasks`,
+  rngLbl: "Deadline range", rngAll: "All", rngNote: "due within this range, overdue included; routine tasks appear 7 days before they are due", srch: "Search task title", fltPerson: "Everyone", fltStatus: "Any status", found: (n) => `${n} tasks`,
   extTitle: "Ask for an extension", extDate: "New deadline", extReason: "Reason", extSend: "Send request", extSent: "Request sent to your superior.", extPend: "Extension waiting for approval", extCancel: "Cancel request",
   extWait: "Extensions waiting for your approval", extOk: "Approve", extNo: "Decline", extApproved: "Approved", extRejected: "Declined", extFrom: "from",
   newLead: "New task for the team", newLeadNote: "One-off task for staff in your section. Routine tasks are set by the Acct Mgr.", close2: "Close",
@@ -406,7 +406,7 @@ function App() {
   const [msg, setMsg] = useState(null);
   const [maint, setMaint] = useState(null);
   const [grp, setGrp] = useState("tasks");
-  const [q, setQ] = useState(""), [fp, setFp] = useState(""), [fs, setFs] = useState(""), [newOpen, setNewOpen] = useState(false);
+  const [q, setQ] = useState(""), [fp, setFp] = useState(""), [fs, setFs] = useState(""), [rng, setRng] = useState("all"), [newOpen, setNewOpen] = useState(false);
   const t = T[L];
   useEffect(() => applyTheme(theme), [theme]);
   useEffect(() => { document.documentElement.lang = L; }, [L]);
@@ -544,10 +544,10 @@ function App() {
         ${upc.length > gNext.length ? html`<button class="btn sm" style="align-self:flex-start" onClick=${() => setTab("tasks")}>${t.later(upc.length - gNext.length)}</button>` : null}
         <${Reminders} d=${d} t=${t} L=${L} name=${name} act=${act} />
       ` : null}
-      ${tab === "tasks" ? (() => { const qq = q.trim().toLowerCase(); const fl = d.tasks.filter((x) => (!qq || x.title.toLowerCase().includes(qq)) && (!fp || x.assignees.some((a) => a.person_id === fp)) && (!fs || x.status === fs));
-        return html`<section class="card" style="gap:8px"><input class="inp" type="search" placeholder=${t.srch} aria-label=${t.srch} value=${q} onInput=${(e) => setQ(e.target.value)} />
+      ${tab === "tasks" ? (() => { const qq = q.trim().toLowerCase(); const lim = rng === "7d" ? Date.now() + 7 * 864e5 : rng === "1m" ? Date.now() + 31 * 864e5 : 0; const fl = d.tasks.filter((x) => (!qq || x.title.toLowerCase().includes(qq)) && (!fp || x.assignees.some((a) => a.person_id === fp)) && (!fs || x.status === fs) && (!lim || new Date(x.activeDue).getTime() <= lim));
+        return html`<section class="card" style="gap:8px"><div style="display:flex;gap:6px;flex-wrap:wrap" role="group" aria-label=${t.rngLbl}>${[["all", t.rngAll], ["7d", "7D"], ["1m", "1M"]].map(([k, l]) => html`<button class=${"chip" + (rng === k ? " on" : "")} aria-pressed=${rng === k} onClick=${() => setRng(k)}>${l}</button>`)}</div><input class="inp" type="search" placeholder=${t.srch} aria-label=${t.srch} value=${q} onInput=${(e) => setQ(e.target.value)} />
           <div class="fgrid"><${Sel} label=${t.fltPerson} value=${fp} onChange=${setFp} opts=${[{ v: "", l: t.fltPerson }].concat(d.people.slice().sort((a, b) => a.name.localeCompare(b.name)).map((p) => ({ v: p.id, l: p.name })))} /><${Sel} label=${t.fltStatus} value=${fs} onChange=${setFs} opts=${[{ v: "", l: t.fltStatus }].concat(["todo", "returned", "done", "checked"].map((k) => ({ v: k, l: t.st[k] })))} /></div>
-          ${qq || fp || fs ? html`<span class="small muted">${t.found(fl.length)}</span>` : null}</section>
+          ${qq || fp || fs || lim ? html`<span class="small muted">${t.found(fl.length)}${lim ? " · " + t.rngNote : ""}</span>` : null}</section>
         ${["todo", "returned", "done", "checked"].filter((k) => !fs || k === fs).map((k) => html`<${Group} title=${t.st[k]} list=${fl.filter((x) => x.status === k)} fold=${k === "checked" && !qq && !fp} />`)}`; })() : null}
       ${tab === "pw" ? html`<${PwForm} d=${d} t=${t} back=${() => setTab("today")} reload=${load} />` : null}
       ${tab === "privacy" && d.consentMode !== "off" ? html`<${Privacy} d=${d} t=${t} L=${L} act=${act} back=${() => setTab("today")} />` : null}
@@ -812,7 +812,9 @@ function Settings({ d, t, L, act, posName, name, grp, setGrp }) {
     if (!file) return;
     try {
       const lib = window.readXlsxFile; const fn = typeof lib === "function" ? lib : lib && (lib.default || lib.readSheet);
-      let res = await fn(file);
+      // The template's first sheet is "Petunjuk": read the "Tasklist" sheet, and fall back to the first sheet
+      // for files that do not have one.
+      let res; try { res = await fn(file, { sheet: "Tasklist" }); } catch { res = await fn(file); }
       let rows = res;
       if (Array.isArray(res) && res[0] && !Array.isArray(res[0]) && res[0].data) rows = (res.find((x) => x.sheet === "Tasklist") || res[0]).data;
       const out = parseRows(rows || []);
