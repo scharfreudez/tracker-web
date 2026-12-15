@@ -4,7 +4,7 @@ import { html, render, useState, useEffect, useMemo, useErrorBoundary } from "./
 try { const f = document.getElementById("gfonts"); if (f) f.media = "all"; } catch {}
 
 // Public settings only (no secrets).
-const CFG = { api: "https://hxnfvmhtrwrfdevcrqus.supabase.co/functions/v1/tracker/api", bot: "SyapBos_bot", version: "26" };
+const CFG = { api: "https://hxnfvmhtrwrfdevcrqus.supabase.co/functions/v1/tracker/api", bot: "SyapBos_bot", version: "27" };
 const TG_HASH = (() => { try { return new URLSearchParams(location.hash.slice(1)).get("tgWebAppData") || ""; } catch { return ""; } })();
 const tga = () => (window.Telegram && window.Telegram.WebApp) || null;
 // Inside Telegram the in-app browser ignores <a download>. Use Telegram's own download (Bot API 8.0+),
@@ -191,7 +191,7 @@ T.en = { ...T.id, app: "Accounting Team Tracker", sHealth: "System health", rTit
   hMsg: "Message", hWho: "Recipients", addRule: "Add reminder", fWhen: "When", sHol: "Holidays and cuti bersama", holNote: "Source: SKB 3 Menteri 2026 and 2027. No tasks or reminders on these dates.", holType: { nat: "National holiday", cb: "Cuti bersama" }, hType: "Type",
   addHol: "Add date", sApp: "App address", appNote: "This app's Cloudflare address. Used for bot buttons and sign-in links.", lang: "Language" };
 Object.assign(T.id, {
-  st: { ...T.id.st, todo: "Belum selesai" }, gMine: "Perlu tindakan saya", gTeamOver: "Tim: terlambat", gTeamToday: "Tim: jatuh tempo hari ini", gNext2: "Mendatang (2 hari kerja)", later: (n) => `${n} tugas lebih jauh ada di Kelola › Tugas.`,
+  st: { ...T.id.st, todo: "Belum selesai" }, gMine: "Perlu tindakan saya", gTeamOver: "Tim: terlambat", gTeamToday: "Tim: jatuh tempo hari ini", gNext2: "Mendatang (7 hari)", gNext3: (n) => n === "all" ? "Mendatang (semua)" : `Mendatang (${n} hari)`, nrL: "Tugas sampai", nrO: { 7: "7 hari", 30: "30 hari", all: "Semua" }, calTk: (n) => `${n} tugas jatuh tempo`, grpN: (n, u) => `${n} ${u ? "outlet" : "tugas"}`, grpDone: (n) => `${n} sudah Done`, grpLate: (n) => `${n} terlambat`, later: (n) => `${n} tugas lebih jauh ada di Kelola › Tugas.`,
   tTasksS: "Semua", tSetS: "Atur", undoBtn: "Batalkan", doneSaved: "Ditandai selesai.", undoDone: "Done dibatalkan.",
   rngLbl: "Rentang deadline", rngAll: "Semua", rngNote: "deadline dalam rentang ini, termasuk yang terlambat; tugas rutin muncul 7 hari sebelum deadline", srch: "Cari judul tugas", fltPerson: "Semua orang", fltStatus: "Semua status", found: (n) => `${n} tugas`,
   extTitle: "Minta perpanjangan", extDate: "Deadline baru", extReason: "Alasan", extSend: "Kirim permintaan", extSent: "Permintaan terkirim ke atasan.", extPend: "Menunggu persetujuan perpanjangan", extCancel: "Batalkan permintaan",
@@ -203,7 +203,7 @@ Object.assign(T.id, {
 });
 Object.assign(T.id, {
   tDash: "Dashboard", tManage: "Kelola", tReport: "Laporan", tSetS2: "Atur", subTasks: "Tugas", subAgenda: "Agenda", subRem: "Pengingat", subCal: "Kalender",
-  agTitle: "Agenda", agMine: "Agenda saya, 7 hari ke depan", agSee: "Lihat agenda", agNone: "Tidak ada agenda.", kEvent: "Event", kMeet: "Rapat", forMe: "untuk saya",
+  agTitle: "Agenda", agMine: "Agenda saya, 7 hari ke depan", agSee: "Lihat agenda", agNone: "Tidak ada agenda.", kEvent: "Event", kMeet: "Rapat", forMe: "untuk saya", agF: ["Semua", "Rapat", "Event", "Tugas"], kTask: "Tugas", dueL: "jatuh tempo", agLate: "Terlambat", moreNext: (n) => `${n} lagi dalam rentang ini: buka Agenda`, agMore: (n) => `Tampilkan ${n} lagi`, agMoreTk: (n) => `${n} tugas lagi: pakai filter Tugas.`,
   evNew: "Event baru", evEditT: "Ubah event", evFor: "Untuk", evAll: "Semua orang (ALL)", evPeople: "Orang tertentu", evPos: "Posisi", evNeed: "Pilih minimal 1 orang atau 1 posisi.", evSave: "Simpan event", evEdit: "Ubah", evDel: "Hapus", evDelQ: "Hapus event ini?",
   evNote: "Semua orang bisa melihat event. Pengingat (pagi hari H dan sore H-1) hanya untuk orang yang dituju.", evLead: "Jr Spv: hanya untuk orang atau posisi di seksi Anda (termasuk Spv dan Mgr).",
   meetSec: "Usulan rapat", calMonth: "Bulan", calYear: "Tahun", prev: "Sebelumnya", next: "Berikutnya", holiday: "Libur",
@@ -211,7 +211,7 @@ Object.assign(T.id, {
 });
 Object.assign(T.en, {
   tDash: "Dashboard", tManage: "Manage", tReport: "Report", tSetS2: "Settings", subTasks: "Tasks", subAgenda: "Agenda", subRem: "Reminders", subCal: "Calendar",
-  agTitle: "Agenda", agMine: "My agenda, next 7 days", agSee: "Open agenda", agNone: "Nothing on the agenda.", kEvent: "Event", kMeet: "Meeting", forMe: "for me",
+  agTitle: "Agenda", agMine: "My agenda, next 7 days", agSee: "Open agenda", agNone: "Nothing on the agenda.", kEvent: "Event", kMeet: "Meeting", forMe: "for me", agF: ["All", "Meetings", "Events", "Tasks"], kTask: "Task", dueL: "due", agLate: "Overdue", moreNext: (n) => `${n} more in this range: open Agenda`, agMore: (n) => `Show ${n} more`, agMoreTk: (n) => `${n} more tasks: use the Tasks filter.`,
   evNew: "New event", evEditT: "Edit event", evFor: "For", evAll: "Everyone (ALL)", evPeople: "Specific people", evPos: "Positions", evNeed: "Pick at least 1 person or 1 position.", evSave: "Save event", evEdit: "Edit", evDel: "Delete", evDelQ: "Delete this event?",
   evNote: "Everyone can see events. Reminders (morning of the day and the evening before) go only to the people it is for.", evLead: "Jr Spv: only people or positions in your section (Spv and Mgr included).",
   meetSec: "Meeting proposals", calMonth: "Month", calYear: "Year", prev: "Previous", next: "Next", holiday: "Holiday",
@@ -243,7 +243,7 @@ Object.assign(T.id.errs, { event_target: "Pilih minimal 1 orang atau 1 posisi, a
 Object.assign(T.en.errs, { event_target: "Pick at least 1 person or 1 position, or ALL.", event: "Event title, date and time are required." });
 Object.assign(T.id.errs, { undo_late: "Sudah lewat batas waktu batal, atau sudah diperiksa.", ext_pending: "Masih ada permintaan perpanjangan yang menunggu.", ext_earlier: "Deadline baru harus setelah deadline sekarang.", reason: "Tulis alasannya.", lead_once: "Jr Spv hanya bisa membuat tugas sekali.", lead_scope: "Hanya untuk staf di seksi Anda." });
 Object.assign(T.en, {
-  st: { ...T.en.st, todo: "Not done yet" }, gMine: "Needs my action", gTeamOver: "Team: overdue", gTeamToday: "Team: due today", gNext2: "Upcoming (2 working days)", later: (n) => `${n} later tasks are in Manage › Tasks.`,
+  st: { ...T.en.st, todo: "Not done yet" }, gMine: "Needs my action", gTeamOver: "Team: overdue", gTeamToday: "Team: due today", gNext2: "Upcoming (7 days)", gNext3: (n) => n === "all" ? "Upcoming (all)" : `Upcoming (${n} days)`, nrL: "Tasks until", nrO: { 7: "7 days", 30: "30 days", all: "All" }, calTk: (n) => `${n} tasks due`, grpN: (n, u) => `${n} ${u ? "units" : "tasks"}`, grpDone: (n) => `${n} done`, grpLate: (n) => `${n} late`, later: (n) => `${n} later tasks are in Manage › Tasks.`,
   tTasksS: "All", tSetS: "Settings", undoBtn: "Undo", doneSaved: "Marked done.", undoDone: "Done undone.",
   rngLbl: "Deadline range", rngAll: "All", rngNote: "due within this range, overdue included; routine tasks appear 7 days before they are due", srch: "Search task title", fltPerson: "Everyone", fltStatus: "Any status", found: (n) => `${n} tasks`,
   extTitle: "Ask for an extension", extDate: "New deadline", extReason: "Reason", extSend: "Send request", extSent: "Request sent to your superior.", extPend: "Extension waiting for approval", extCancel: "Cancel request",
@@ -448,7 +448,7 @@ function App() {
   const [msg, setMsg] = useState(null);
   const [maint, setMaint] = useState(null);
   const [grp, setGrp] = useState("team");
-  const [q, setQ] = useState(""), [fp, setFp] = useState(""), [fs, setFs] = useState(""), [rng, setRng] = useState("all"), [newOpen, setNewOpen] = useState(false);
+  const [q, setQ] = useState(""), [fp, setFp] = useState(""), [fs, setFs] = useState(""), [rng, setRng] = useState("all"), [nr, setNr] = useState("7"), [newOpen, setNewOpen] = useState(false);
   const t = T[L];
   useEffect(() => applyTheme(theme), [theme]);
   useEffect(() => { document.documentElement.lang = L; }, [L]);
@@ -527,9 +527,10 @@ function App() {
   const gMine = scope.filter((x) => open(x) && mineOpen(x) && (over(x) || wibDate(x.activeDue) <= today)).concat(gCheck);
   const gTeamOver = me.level > 1 ? gOver.filter((x) => !mineOpen(x)) : [];
   const gTeamToday = me.level > 1 ? gToday.filter((x) => !mineOpen(x)) : [];
-  const hol = new Set((d.holidays || []).map((h) => h.d)), lim2 = wd(today, 2, hol);
+  const lim2 = nr === "all" ? "9999-12-31" : wibDate(new Date(now.getTime() + (nr === "30" ? 30 : 7) * 864e5));
   const upc = scope.filter((x) => open(x) && wibDate(x.activeDue) > today);
   const gNext = upc.filter((x) => wibDate(x.activeDue) <= lim2);
+  const nGroups = me.level >= 2 ? groupTasks(gNext).length : gNext.length;
   const extMine = (d.extReqs || []).filter((r) => r.status === "pending" && (r.approver_id === me.id || (me.admin && r.person_id !== me.id)));
   const mWait = d.meetings.filter((m) => m.ops.length).length;
   const lvBadge = (d.leave?.leaves || []).filter((l) => l.status === "pending" && l.approver_id === me.id).length
@@ -570,17 +571,17 @@ function App() {
         <${Group} id="g-mine" title=${t.gMine} list=${gMine} />
         ${me.level > 1 ? html`<${Group} id="g-teamover" title=${t.gTeamOver} color="var(--danger)" list=${gTeamOver} fold=${true} />` : null}
         ${me.level > 1 ? html`<${Group} id="g-teamtoday" title=${t.gTeamToday} list=${gTeamToday} fold=${true} />` : null}
-        <${Group} id="g-next" title=${t.gNext2} list=${gNext} fold=${true} />
-        ${upc.length > gNext.length ? html`<button class="btn sm" style="align-self:flex-start" onClick=${() => goManage("tasks")}>${t.later(upc.length - gNext.length)}</button>` : null}
+        <${RangeChips} t=${t} nr=${nr} setNr=${setNr} /><${Group} id="g-next" title=${t.gNext3(nr)} list=${me.level >= 2 ? gNext : gNext.slice().sort((a, b) => new Date(a.activeDue) - new Date(b.activeDue)).slice(0, 30)} total=${gNext.length} grouped=${me.level >= 2} cap=${30} fold=${true} />
+        ${nGroups > 30 ? html`<button class="btn sm" style="align-self:flex-start" onClick=${() => goManage("agenda")}>${t.moreNext(nGroups - 30)}</button>` : null}${upc.length > gNext.length ? html`<button class="btn sm" style="align-self:flex-start" onClick=${() => goManage("tasks")}>${t.later(upc.length - gNext.length)}</button>` : null}
         <${AgendaMine} d=${d} t=${t} L=${L} go=${() => goManage("agenda")} />
       ` : null}
       ${tab === "manage" ? html`<nav class="seg2" role="tablist" style="flex-wrap:wrap">${[["tasks", t.subTasks], ["agenda", t.subAgenda], ["leave", t.subLeave, lvBadge], ["rem", t.subRem], ["cal", t.subCal]].map(([k, l, n]) => html`<button role="tab" aria-selected=${msub === k} class=${"chip" + (msub === k ? " on" : "")} onClick=${() => setMsub(k)}>${l}${n ? html` <span class="badge">${n}</span>` : null}</button>`)}</nav>` : null}
       ${tab === "manage" && msub === "tasks" && me.admin ? html`<${Settings} d=${d} t=${t} L=${L} act=${act} posName=${posName} name=${name} grp="tasks" setGrp=${() => {}} only=${true} />` : null}
       ${tab === "manage" && msub === "tasks" && !me.admin && d.canCreate ? (newOpen ? html`<${NewLead} d=${d} t=${t} act=${act} close=${() => setNewOpen(false)} />` : html`<div><button class="btn p" onClick=${() => setNewOpen(true)}>＋ ${t.newLead}</button></div>`) : null}
-      ${tab === "manage" && msub === "agenda" ? html`<${Agenda} d=${d} t=${t} L=${L} name=${name} posName=${posName} act=${act} />` : null}
+      ${tab === "manage" && msub === "agenda" ? html`<${Agenda} d=${d} t=${t} L=${L} name=${name} posName=${posName} act=${act} nr=${nr} setNr=${setNr} tasks=${scope.filter((x) => (open(x) || x.status === "done") && wibDate(x.activeDue) <= lim2)} openTask=${(id) => { setSel(id); if (innerWidth < 900) setTimeout(() => document.getElementById("detail")?.scrollIntoView({ behavior: "smooth" }), 50); }} />` : null}
       ${tab === "manage" && msub === "leave" ? html`<${LeaveView} d=${d} t=${t} L=${L} name=${name} act=${act} />` : null}
       ${tab === "manage" && msub === "rem" ? html`<${Reminders} d=${d} t=${t} L=${L} name=${name} act=${act} />` : null}
-      ${tab === "manage" && msub === "cal" ? html`<${CalView} d=${d} t=${t} L=${L} />` : null}
+      ${tab === "manage" && msub === "cal" ? html`<${CalView} d=${d} t=${t} L=${L} tasks=${scope.filter((x) => open(x) || x.status === "done")} />` : null}
       ${tab === "manage" && msub === "tasks" ? (() => { const qq = q.trim().toLowerCase(); const lim = rng === "7d" ? Date.now() + 7 * 864e5 : rng === "1m" ? Date.now() + 31 * 864e5 : 0; const fl = d.tasks.filter((x) => (!qq || x.title.toLowerCase().includes(qq)) && (!fp || x.assignees.some((a) => a.person_id === fp)) && (!fs || x.status === fs) && (!lim || new Date(x.activeDue).getTime() <= lim));
         return html`<section class="card" style="gap:8px"><div style="display:flex;gap:6px"><input class="inp" style="flex:1" type="search" placeholder=${t.srch} aria-label=${t.srch} value=${q} onInput=${(e) => setQ(e.target.value)} /><select class="inp rngsel" title=${t.rngLbl} aria-label=${t.rngLbl} value=${rng} onChange=${(e) => setRng(e.target.value)}>${[["all", t.rngAll], ["7d", "7D"], ["1m", "1M"]].map(([k, l]) => html`<option value=${k}>${l}</option>`)}</select></div>
           <div class="fgrid"><${Sel} label=${t.fltPerson} value=${fp} onChange=${setFp} opts=${[{ v: "", l: t.fltPerson }].concat(d.people.slice().sort((a, b) => a.name.localeCompare(b.name)).map((p) => ({ v: p.id, l: p.name })))} /><${Sel} label=${t.fltStatus} value=${fs} onChange=${setFs} opts=${[{ v: "", l: t.fltStatus }].concat(["todo", "returned", "done", "checked"].map((k) => ({ v: k, l: t.st[k] })))} /></div>
@@ -608,14 +609,14 @@ function App() {
     const j = await act("task.bulk", { op, ids });
     if (j) { setBulk(null); setMsg({ ok: !(j.result?.failed?.length), text: t.bRes(j.result?.ok ?? 0, j.result?.failed?.length ?? 0) }); }
   }
-  function Group({ title, list, color, fold, id }) {
+  function Group({ title, list, color, fold, id, total, grouped, cap = 30 }) {
     const sorted = list.slice().sort((a, b) => new Date(a.activeDue) - new Date(b.activeDue));
     const actionable = sorted.filter((x) => x.can.done || x.can.check);
     const on = bulk && bulk.group === id;
     const chosen = on ? actionable.filter((x) => bulk.ids.has(x.id)) : [];
     const nDone = chosen.filter((x) => x.can.done).length, nCheck = chosen.filter((x) => x.can.check).length;
     const allCheck = sorted.filter((x) => x.can.check);
-    const bar = actionable.length > 1 ? html`<div class="btns bulkbar" style="padding:0 16px 8px;flex-wrap:wrap">
+    const bar = !grouped && actionable.length > 1 ? html`<div class="btns bulkbar" style="padding:0 16px 8px;flex-wrap:wrap">
       ${!on ? html`<button class="btn sm" onClick=${(e) => { e.preventDefault(); setBulk({ group: id, ids: new Set() }); }}>☑ ${t.bPick}</button>
         ${allCheck.length > 1 ? html`<button class="btn sm" onClick=${(e) => { e.preventDefault(); runBulk("check", allCheck.map((x) => x.id)); }}>✔️ ${t.bApproveAll(allCheck.length)}</button>` : null}`
       : html`<button class="btn sm" onClick=${() => setBulk({ group: id, ids: new Set(chosen.length === actionable.length ? [] : actionable.map((x) => x.id)) })}>${chosen.length === actionable.length ? t.bNone : t.bAll}</button>
@@ -624,8 +625,8 @@ function App() {
         <button class="btn sm" onClick=${() => setBulk(null)}>${t.cancel}</button>`}</div>` : null;
     const pick = (x) => { const s2 = new Set(bulk.ids); s2.has(x.id) ? s2.delete(x.id) : s2.add(x.id); setBulk({ group: id, ids: s2 }); };
     const rowSel = (x) => (x.can.done || x.can.check) ? html`<label class="row bulkrow"><input type="checkbox" checked=${bulk.ids.has(x.id)} onChange=${() => pick(x)} aria-label=${x.title} /><span class="grow"><b>${x.title}</b><span class="small muted">${x.assignees.map((a) => name(a.person_id)).join(", ")} · ${fmt(x.activeDue, L)}</span></span><${Pill} k=${x.status}>${t.st[x.status]}<//></label>` : rowOf(x);
-    const head = html`<h2 style=${"font-size:15px;" + (color && list.length ? "color:" + color : "")}>${title}</h2><span class="small muted">${list.length}${fold ? " ▾" : ""}</span>`;
-    const rows = html`${!list.length ? html`<div class="row subtle" style="cursor:default">${t.none}</div>` : null}${bar}${sorted.map(on ? rowSel : rowOf)}`;
+    const head = html`<h2 style=${"font-size:15px;" + (color && list.length ? "color:" + color : "")}>${title}</h2><span class="small muted">${total ?? list.length}${fold ? " ▾" : ""}</span>`;
+    const rows = html`${!list.length ? html`<div class="row subtle" style="cursor:default">${t.none}</div>` : null}${bar}${grouped ? groupTasks(sorted).slice(0, cap).map((g) => g.items.length > 1 ? html`<details key=${"gn" + g.key} class="agtk"><summary class="small" style="padding:6px 16px;cursor:pointer">${groupHead(g, t, L, true)}</summary>${g.items.map(rowOf)}</details>` : rowOf(g.items[0])) : sorted.map(on ? rowSel : rowOf)}`;
     if (fold) return html`<details class="card flush fold" id=${id} style="scroll-margin-top:76px"><summary class="ghead" style="cursor:pointer;list-style:none">${head}</summary>${rows}</details>`;
     return html`<section class="card flush" id=${id} style="scroll-margin-top:76px"><div class="ghead">${head}</div>${rows}</section>`;
   }
@@ -817,23 +818,62 @@ function EventForm({ d, t, L, act, ev, done, posName }) {
   </section>`;
 }
 
-function Agenda({ d, t, L, name, posName, act }) {
+/** Supervisors see per-outlet tasks as one line per task and day ("Rekon kas outlet · 22 outlet"), opened to list the outlets. */
+const baseTitle = (x) => x.unit && x.title.endsWith(" · " + x.unit) ? x.title.slice(0, -(3 + x.unit.length)) : x.title;
+function groupTasks(list) {
+  const m = new Map(), out = [];
+  for (const x of list) {
+    const k = baseTitle(x) + "|" + wibDate(x.activeDue) + "|" + x.section; let g = m.get(k);
+    if (!g) { g = { key: k, base: baseTitle(x), at: x.activeDue, unit: !!x.unit, items: [] }; m.set(k, g); out.push(g); }
+    g.items.push(x);
+  }
+  return out;
+}
+function groupHead(g, t, L, withDate) {
+  const late = g.items.filter((x) => (x.status === "todo" || x.status === "returned") && new Date(x.activeDue) < new Date()).length;
+  const done = g.items.filter((x) => x.status === "done").length;
+  return html`${withDate ? html`<b>${fmtD(wibDate(g.at), L)}</b> · ` : null}<b>${g.base}</b> · ${t.grpN(g.items.length, g.unit)}${done ? html` · <span class="muted">${t.grpDone(done)}</span>` : null}${late ? html` · <span class="late">${t.grpLate(late)}</span>` : null}`;
+}
+
+function RangeChips({ t, nr, setNr }) {
+  return html`<div class="seg2" role="group" aria-label=${t.nrL} style="flex-wrap:wrap;align-items:center;gap:6px"><span class="small muted">${t.nrL}</span>${["7", "30", "all"].map((k) => html`<button class=${"chip" + (nr === k ? " on" : "")} aria-pressed=${nr === k} onClick=${() => setNr(k)}>${t.nrO[k]}</button>`)}</div>`;
+}
+
+function Agenda({ d, t, L, name, posName, act, tasks = [], openTask, nr, setNr }) {
   const [form, setForm] = useState(null); // null | "new" | event
+  const [flt, setFlt] = useState("all"); // all | mt | ev | tk (default: everything shown)
+  const [lim, setLim] = useState(60);
   const now = Date.now();
-  const list = agendaItems(d, t).filter((x) => new Date(x.at).getTime() > now - 864e5);
+  const tk = tasks.map((x) => ({ id: x.id, at: x.activeDue, title: x.title, kind: "tk", mine: x.assignees.some((a) => a.person_id === d.me.id), tk: x }));
+  const base = [...agendaItems(d, t).filter((x) => new Date(x.at).getTime() > now - 864e5), ...tk].sort((a, b) => new Date(a.at) - new Date(b.at));
+  const cnt = { all: base.length, mt: base.filter((x) => x.kind === "mt").length, ev: base.filter((x) => x.kind === "ev").length, tk: tk.length };
+  const list = flt === "all" ? base : base.filter((x) => x.kind === flt);
+  const dayBox = (x) => { const z = sh(x.at); return html`<div class="calday"><span class="small muted">${DAY[L][z.getUTCDay()]}</span><b>${z.getUTCDate()} ${MON[L][z.getUTCMonth()]}</b></div>`; };
+  const taskRow = (x) => html`<button class="cal" style="padding:8px 16px;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;cursor:pointer" onClick=${() => openTask(x.id)}>${dayBox(x)}<div style="flex:1;min-width:0"><b>${x.title}</b><div class=${"small " + (new Date(x.at) < new Date() ? "late" : "muted")}>${t.kTask} · ${t.dueL} ${hm(x.at, L)} · ${x.tk.assignees.map((a) => name(a.person_id)).join(", ")}${x.mine ? " · " + t.forMe : ""}</div></div></button>`;
+  const evRow = (x) => html`<div class="cal" style="padding:8px 16px">${dayBox(x)}
+        <div style="flex:1;min-width:0"><b>${x.title}</b><div class="small muted">${hm(x.at, L)} · ${x.kind === "mt" ? t.kMeet : t.kEvent + " · " + t.evFor.toLowerCase() + ": " + evTarget(x.ev, t, name, posName)}${x.mine ? " · " + t.forMe : ""}</div>${x.ev?.note ? html`<div class="small muted">${x.ev.note}</div>` : null}</div>
+        ${x.ev?.canEdit ? html`<div class="btns" style="flex-wrap:nowrap"><button class="btn sm" onClick=${() => { setForm(x.ev); setTimeout(() => gjump("evform"), 60); }}>${t.evEdit}</button><button class="btn sm" onClick=${async () => { if (await ask(t.evDelQ)) act("event.delete", { id: x.id }); }}>${t.evDel}</button></div>` : null}</div>`;
+  // "All" view: meetings and events stay as rows; the tasks of each day fold into one line per day (count + late).
+  const grp = d.me.level >= 2;
+  const groupRows = (items, withDate, cap = 1e9) => groupTasks(items.map((x) => x.tk)).slice(0, cap).map((g) => g.items.length > 1 ? html`<details key=${"ga" + flt + g.key} class="agtk"><summary class="small" style="padding:6px 16px 6px 28px;cursor:pointer">${groupHead(g, t, L, withDate)}</summary>${g.items.map((x) => taskRow({ id: x.id, at: x.activeDue, title: x.title, kind: "tk", mine: x.assignees.some((a) => a.person_id === d.me.id), tk: x }))}</details>` : taskRow({ id: g.items[0].id, at: g.items[0].activeDue, title: g.items[0].title, kind: "tk", mine: g.items[0].assignees.some((a) => a.person_id === d.me.id), tk: g.items[0] }));
+  const days = [];
+  if (flt === "all") for (const x of list) { const k = x.kind === "tk" && new Date(x.at) < new Date(now) ? "late" : wibDate(x.at); let g = days[days.length - 1]; if (!g || g.k !== k) days.push(g = { k, at: x.at, ev: [], tk: [] }); (x.kind === "tk" ? g.tk : g.ev).push(x); }
+  const dayHead = (g) => g.k === "late" ? t.agLate : fmtD(g.k, L);
   return html`
     ${d.canEvent && !form ? html`<div><button class="btn p" onClick=${() => setForm("new")}>＋ ${t.evNew}</button></div>` : null}
     ${form ? html`<${EventForm} d=${d} t=${t} L=${L} act=${act} posName=${posName} ev=${form === "new" ? null : form} done=${() => setForm(null)} />` : null}
     <section class="card flush"><div class="ghead"><h2 style="font-size:15px">${t.agTitle}</h2><span class="small muted">${list.length}</span></div>
-      ${!list.length ? html`<p class="subtle" style="margin:0;padding:0 16px 14px">${t.agNone}</p>` : list.map((x) => { const z = sh(x.at); return html`<div class="cal" style="padding:8px 16px"><div class="calday"><span class="small muted">${DAY[L][z.getUTCDay()]}</span><b>${z.getUTCDate()} ${MON[L][z.getUTCMonth()]}</b></div>
-        <div style="flex:1;min-width:0"><b>${x.title}</b><div class="small muted">${hm(x.at, L)} · ${x.kind === "mt" ? t.kMeet : t.kEvent + " · " + t.evFor.toLowerCase() + ": " + evTarget(x.ev, t, name, posName)}${x.mine ? " · " + t.forMe : ""}</div>${x.ev?.note ? html`<div class="small muted">${x.ev.note}</div>` : null}</div>
-        ${x.ev?.canEdit ? html`<div class="btns" style="flex-wrap:nowrap"><button class="btn sm" onClick=${() => { setForm(x.ev); setTimeout(() => gjump("evform"), 60); }}>${t.evEdit}</button><button class="btn sm" onClick=${async () => { if (await ask(t.evDelQ)) act("event.delete", { id: x.id }); }}>${t.evDel}</button></div>` : null}</div>`; })}
+      <div class="seg2" role="group" style="flex-wrap:wrap;padding:0 16px 8px">${[["all", t.agF[0]], ["mt", t.agF[1]], ["ev", t.agF[2]], ["tk", t.agF[3]]].map(([k, l]) => html`<button class=${"chip" + (flt === k ? " on" : "")} aria-pressed=${flt === k} onClick=${() => { setFlt(k); setLim(60); }}>${l} ${cnt[k]}</button>`)}</div>
+      <div style="padding:0 16px 8px"><${RangeChips} t=${t} nr=${nr} setNr=${setNr} /></div>
+      ${!list.length ? html`<p class="subtle" style="margin:0;padding:0 16px 14px">${t.agNone}</p>`
+        : flt === "all" ? days.map((g) => html`${g.ev.map(evRow)}${g.tk.length ? html`<details key=${"day" + g.k} class="agday"><summary class="small" style="padding:8px 16px;cursor:pointer"><b>${dayHead(g)}</b> · ${g.tk.length} ${t.kTask.toLowerCase()}${g.tk.length > 1 && g.k !== "late" ? "" : ""}</summary>${grp ? groupRows(g.tk, false) : g.tk.slice(0, 60).map(taskRow)}${!grp && g.tk.length > 60 ? html`<p class="small muted" style="padding:0 16px">${t.agMoreTk(g.tk.length - 60)}</p>` : null}</details>` : null}`)
+        : html`${(flt === "tk" && grp ? groupRows(list, true, lim) : list.slice(0, lim).map((x) => x.kind === "tk" ? taskRow(x) : evRow(x)))}${(flt === "tk" && grp ? groupTasks(list.map((x) => x.tk)).length : list.length) > lim ? html`<div style="padding:8px 16px"><button class="btn sm" onClick=${() => setLim(lim + 60)}>${t.agMore((flt === "tk" && grp ? groupTasks(list.map((x) => x.tk)).length : list.length) - lim)}</button></div>` : null}`}
     </section>
     <h2 style="font-size:15px;margin:6px 0 0">${t.meetSec}</h2>
     <${Meetings} d=${d} t=${t} L=${L} name=${name} act=${act} />`;
 }
 
-function CalView({ d, t, L }) {
+function CalView({ d, t, L, tasks = [] }) {
   const [mode, setMode] = useState("m");
   const today = wibDate();
   const [ym, setYm] = useState(today.slice(0, 7));
@@ -841,6 +881,7 @@ function CalView({ d, t, L }) {
   const byDay = {};
   for (const x of agendaItems(d, t)) { const k = wibDate(x.at); (byDay[k] = byDay[k] || []).push(x); }
   for (const r of d.ruleDates || []) { const k = wibDate(r.at); (byDay[k] = byDay[k] || []).push({ title: r.title, kind: "rule", at: r.at }); }
+  const tkDay = {}; for (const x of tasks) { const k = wibDate(x.activeDue); tkDay[k] = (tkDay[k] || 0) + 1; }
   const hol = Object.fromEntries((d.holidays || []).map((h) => [h.d, h.name]));
   const pad = (n) => String(n).padStart(2, "0");
   const shift = (n) => { const dt = new Date(Date.UTC(y, m - 1 + n, 1)); setYm(dt.getUTCFullYear() + "-" + pad(dt.getUTCMonth() + 1)); };
@@ -852,7 +893,7 @@ function CalView({ d, t, L }) {
     for (let i = 1; i <= days; i++) cells.push(`${yy}-${pad(mm)}-${pad(i)}`);
     return html`<div class=${"calgrid" + (small ? " sm" : "")}>${[1, 2, 3, 4, 5, 6, 0].map((w) => html`<span class="calh">${DAY[L][w].slice(0, small ? 1 : 3)}</span>`)}
       ${cells.map((k) => k ? html`<button class=${"calc" + (k === today ? " today" : "") + (k === sel && !small ? " sel" : "") + (hol[k] ? " hol" : "")} title=${(hol[k] ? hol[k] + "\n" : "") + (byDay[k] || []).map((x) => x.title).join("\n")} onClick=${() => { setSel(k); if (small) { setYm(k.slice(0, 7)); setMode("m"); } }}>
-        <span>${+k.slice(8)}</span>${byDay[k] ? html`<i class="dot"></i>` : null}</button>` : html`<span></span>`)}</div>`;
+        <span>${+k.slice(8)}</span>${byDay[k] ? html`<i class="dot"></i>` : null}${!small && tkDay[k] ? html`<b class="tkn" aria-label=${t.calTk(tkDay[k])}>${tkDay[k]}</b>` : null}</button>` : html`<span></span>`)}</div>`;
   }
   const selList = byDay[sel] || [];
   return html`<section class="card" style="gap:10px">
@@ -861,7 +902,7 @@ function CalView({ d, t, L }) {
       <b style="min-width:84px;text-align:center">${mode === "m" ? MON[L][m - 1] + " " + y : y}</b>
       <button class="btn sm" aria-label=${t.next} onClick=${() => shift(mode === "m" ? 1 : 12)}>›</button></div>
     ${mode === "m" ? month(y, m, false) : html`<div class="calyear">${Array.from({ length: 12 }, (_, i) => html`<div><b class="small">${MON[L][i]}</b>${month(y, i + 1, true)}</div>`)}</div>`}
-    ${mode === "m" ? html`<div style="border-top:1px solid var(--line);padding-top:10px"><b>${fmtD(sel, L)}</b>${hol[sel] ? html`<div class="small late">${t.holiday}: ${hol[sel]}</div>` : null}
+    ${mode === "m" ? html`<div style="border-top:1px solid var(--line);padding-top:10px"><b>${fmtD(sel, L)}</b>${hol[sel] ? html`<div class="small late">${t.holiday}: ${hol[sel]}</div>` : null}${tkDay[sel] ? html`<div class="small muted">${t.calTk(tkDay[sel])}</div>` : null}
       ${!selList.length ? html`<p class="subtle" style="margin:4px 0 0">${t.agNone}</p>` : selList.map((x) => html`<div class="small" style="padding:3px 0">${hm(x.at, L)} · <b>${x.title}</b> <span class="muted">${x.kind === "mt" ? t.kMeet : x.kind === "rule" ? t.srcRule : t.kEvent}</span></div>`)}</div>` : null}
   </section>`;
 }

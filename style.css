@@ -167,7 +167,7 @@ details.fold[open]>summary{border-bottom:1px solid var(--line)}
 .calgrid .calh{font-size:11px;color:var(--muted);text-align:center}
 .calc{position:relative;border:1px solid var(--line);background:transparent;color:inherit;border-radius:8px;min-height:40px;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .calc.today{border-color:var(--accent)}
-.calc.sel{background:var(--accent);color:var(--on-accent,#fff)}
+.calc.sel{background:var(--btnbg,var(--accent));color:var(--btnfg,var(--on-accent,#fff))}
 .calc.hol span{color:var(--danger)}
 .calc .dot{width:5px;height:5px;border-radius:50%;background:var(--accent);display:block}
 .calc.sel .dot{background:currentColor}
@@ -180,3 +180,6 @@ details.fold[open]>summary{border-bottom:1px solid var(--line)}
 
 .bulkrow{display:flex;gap:10px;align-items:center;cursor:pointer}
 .bulkrow input{width:20px;height:20px;flex:none}
+
+.calc .tkn{display:block;font-size:10px;line-height:1;font-weight:800;margin-top:1px}
+.agtk>summary{list-style:none}.agtk>summary::before{content:"▸ ";color:var(--muted,#666)}.agtk[open]>summary::before{content:"▾ "}
