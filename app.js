@@ -4,7 +4,7 @@ import { html, render, useState, useEffect, useMemo, useErrorBoundary } from "./
 try { const f = document.getElementById("gfonts"); if (f) f.media = "all"; } catch {}
 
 // Public settings only (no secrets).
-const CFG = { api: "https://hxnfvmhtrwrfdevcrqus.supabase.co/functions/v1/tracker/api", bot: "SyapBos_bot", version: "28" };
+const CFG = { api: "https://hxnfvmhtrwrfdevcrqus.supabase.co/functions/v1/tracker/api", bot: "SyapBos_bot", version: "29" };
 const TG_HASH = (() => { try { return new URLSearchParams(location.hash.slice(1)).get("tgWebAppData") || ""; } catch { return ""; } })();
 const tga = () => (window.Telegram && window.Telegram.WebApp) || null;
 // Inside Telegram the in-app browser ignores <a download>. Use Telegram's own download (Bot API 8.0+),
@@ -153,7 +153,7 @@ const T = {
     addPerson: "Tambah orang", fName: "Nama", fPos: "Posisi", sPos: "Daftar posisi", hHolder: "Diisi oleh", vacant: "Kosong", addPos: "Tambah posisi", fLevel: "Level", lvName: { 1: "Staff", 2: "Jr. Spv", 3: "Spv", 4: "Manager" },
     sTask: "Tasklist", taskNote: "Tugas rutin dibuat otomatis 7 hari ke depan, hanya pada hari kerja. Tugas sekali langsung dibuat.", hTitle: "Tugas", hTo: "Untuk", hSched: "Jadwal", hDl: "Jam", hCk: "Level cek", hMode: "Mode",
     freq: { once: "Sekali", d: "Harian", w: "Mingguan", m: "Bulanan" }, mode: { any: "Salah satu", all: "Semua" }, dom: "tanggal", addTask: "Tambah tugas", fTi: "Judul tugas", fTo: "Untuk", optPos: "Posisi", optPer: "Orang",
-    fMode: "Mode jika lebih dari 1 orang", fFreq: "Frekuensi", fLv: "Level cek", lvOpt: ["Tanpa cek", "1 level", "2 level", "3 level"], del: "Hapus", fDateHint: "Sekali: tanggal deadline. Berulang: mulai tanggal ini. Kalau jatuh di Sabtu, Minggu atau hari libur, deadline dimajukan ke hari kerja sebelumnya (dengan catatan).", fWd: "Tiap hari", fDom: "Tiap tanggal", fStart: "Mulai", domNote: "Tanggal 29–31: bulan yang lebih pendek memakai tanggal terakhirnya.", shifted: (dt) => `Dimajukan dari ${dt} karena hari libur`, rMonthly: "Tiap bulan (tanggal tertentu)", rWeeklyD: (dn) => `Tiap ${dn}`, rMonthlyD: (n) => `Tiap tanggal ${n}`,
+    fMode: "Mode jika lebih dari 1 orang", fFreq: "Frekuensi", fLv: "Level cek", lvOpt: ["Tanpa cek", "1 level", "2 level", "3 level"], del: "Hapus", fDateHint: "Sekali: tanggal deadline. Berulang: mulai tanggal ini. Kalau jatuh di Sabtu, Minggu atau hari libur, deadline dimajukan (ke tanggal lebih awal) ke hari kerja sebelumnya, dengan catatan.", fWd: "Tiap hari", fDom: "Tiap tanggal", fStart: "Mulai", domNote: "Tanggal 29–31: bulan yang lebih pendek memakai tanggal terakhirnya.", shifted: (dt) => `Dimajukan dari ${dt} karena hari libur`, rMonthly: "Tiap bulan (tanggal tertentu)", rWeeklyD: (dn) => `Tiap ${dn}`, rMonthlyD: (n) => `Tiap tanggal ${n}`,
     sXl: "Upload tasklist dari Excel", xlNote: "Unduh template, isi sheet Tasklist, lalu unggah. Pratinjau dan kesalahan per baris tampil sebelum disimpan.", dlTpl: "Unduh template Excel", upLabel: "Unggah file .xlsx",
     hRow: "Baris", hStatus: "Status", stOk: "Siap", stSkip: "Dilewati, baris contoh", impBtn: "Simpan baris yang siap", cancel: "Batal", impBad: "File tidak bisa dibaca. Pastikan memakai template .xlsx.", impSaved: "tugas disimpan.",
     sEv: "Event", hWhen: "Waktu", hEv: "Event", hAud: "Untuk", aud: { all: "Semua orang", AR: "Tim AR dan atasannya", INV: "Tim Inventory dan atasannya", GL: "Acct Spv dan Acct Mgr", AUDIT: "Tim Audit dan atasannya" }, addEv: "Tambah event",
@@ -184,14 +184,14 @@ T.en = { ...T.id, app: "Accounting Team Tracker", sHealth: "System health", rTit
   addPerson: "Add person", fName: "Name", fPos: "Position", sPos: "Positions", hHolder: "Held by", vacant: "Vacant", addPos: "Add position", sTask: "Task list", taskNote: "Recurring tasks are created 7 days ahead, on working days only. One-off tasks are created at once.",
   hTitle: "Task", hTo: "For", hSched: "Schedule", hDl: "Time", hCk: "Check level", freq: { once: "One-off", d: "Daily", w: "Weekly", m: "Monthly" }, mode: { any: "Anyone", all: "Everyone" }, dom: "day", addTask: "Add task", fTi: "Task title", fTo: "For",
   optPos: "Position", optPer: "Person", fMode: "Mode if more than one person", fFreq: "Frequency", fLv: "Check level", lvOpt: ["No check", "1 level", "2 levels", "3 levels"], del: "Delete",
-  fDateHint: "One-off: deadline date. Repeating: starts on this date. If it lands on a Saturday, Sunday or holiday, the deadline moves to the working day before (with a note).", fWd: "Every", fDom: "Every month on day", fStart: "Starts", domNote: "Days 29–31: shorter months use their last day.", shifted: (dt) => `Moved earlier from ${dt} (holiday)`, rMonthly: "Every month (fixed date)", rWeeklyD: (dn) => `Every ${dn}`, rMonthlyD: (n) => `Every month on day ${n}`, sXl: "Upload a task list from Excel", xlNote: "Download the template, fill the Tasklist sheet, then upload it. You see a preview and errors per row before saving.",
+  fDateHint: "One-off: deadline date. Repeating: starts on this date. If it lands on a Saturday, Sunday or holiday, the deadline moves earlier, to the working day before (with a note).", fWd: "Every", fDom: "Every month on day", fStart: "Starts", domNote: "Days 29–31: shorter months use their last day.", shifted: (dt) => `Moved earlier from ${dt} (holiday)`, rMonthly: "Every month (fixed date)", rWeeklyD: (dn) => `Every ${dn}`, rMonthlyD: (n) => `Every month on day ${n}`, sXl: "Upload a task list from Excel", xlNote: "Download the template, fill the Tasklist sheet, then upload it. You see a preview and errors per row before saving.",
   dlTpl: "Download Excel template", upLabel: "Upload .xlsx file", hRow: "Row", stOk: "Ready", stSkip: "Skipped, example row", impBtn: "Save ready rows", cancel: "Cancel", impBad: "The file could not be read. Use the .xlsx template.", impSaved: "tasks saved.",
   sEv: "Events", hWhen: "When", hEv: "Event", hAud: "For", aud: { all: "Everyone", AR: "AR team and supervisors", INV: "Inventory team and supervisors", GL: "Acct Spv and Acct Mgr", AUDIT: "Audit team and supervisors" }, addEv: "Add event",
   sRule: "Automatic reminders (Telegram)", ruleNote: "Sent privately on Telegram. Never sent on weekends, national holidays or cuti bersama.", when: { work: "Every working day", pre: "1 working day before a weekend, national holiday or cuti bersama" }, builtin: "Built-in",
   hMsg: "Message", hWho: "Recipients", addRule: "Add reminder", fWhen: "When", sHol: "Holidays and cuti bersama", holNote: "Source: SKB 3 Menteri 2026 and 2027. No tasks or reminders on these dates.", holType: { nat: "National holiday", cb: "Cuti bersama" }, hType: "Type",
   addHol: "Add date", sApp: "App address", appNote: "This app's Cloudflare address. Used for bot buttons and sign-in links.", lang: "Language" };
 Object.assign(T.id, {
-  st: { ...T.id.st, todo: "Belum selesai" }, gMine: "Perlu tindakan saya", gTeamOver: "Tim: terlambat", gTeamToday: "Tim: jatuh tempo hari ini", gNext2: "Mendatang (7 hari)", gNext3: (n) => n === "all" ? "Mendatang (semua)" : `Mendatang (${n} hari)`, nrL: "Rentang", nrO: { 7: "7 hari", 30: "30 hari", all: "Semua" }, calTk: (n) => `${n} tugas jatuh tempo`, grpN: (n, u) => `${n} ${u ? "outlet" : "tugas"}`, grpDone: (n) => `${n} sudah Done`, grpLate: (n) => `${n} terlambat`, later: (n) => `${n} tugas lebih jauh ada di Kelola › Tugas.`,
+  st: { ...T.id.st, todo: "Belum selesai" }, gMine: "Perlu tindakan saya", gTeamOver: "Tim: terlambat", gTeamToday: "Tim: jatuh tempo hari ini", gNext2: "Mendatang (7 hari)", gNext3: (n) => n === "all" ? "Mendatang (semua)" : `Mendatang (${n} hari)`, nrL: "Rentang", nrO: { 7: "7 hari", 30: "30 hari", all: "Semua" }, calTk: (n) => `${n} tugas jatuh tempo`, grpN: (n, u) => `${n} ${u ? "outlet" : "tugas"}`, grpDone: (n) => `${n} sudah Done`, grpOpen: (n) => `${n} belum selesai`, grpOpenH: "Belum selesai", grpDoneH: "Sudah selesai", plan: "Terjadwal", dupRep: (n, f) => `Judul ini muncul di ${n} baris dengan frekuensi ${f}. Setiap baris berulang sendiri-sendiri. Kalau maksudnya sekali per tanggal (mis. tiap bulan beda PIC), isi Frekuensi = Sekali. Kalau PIC bergantian dengan jadwal tetap, cukup 1 baris: semua nama di "Untuk nama" dan Mode = Bergilir.`, planNote: "Terjadwal · tugas dibuat otomatis 7 hari sebelumnya", rot: "Bergilir", rotNote: "Bergilir: tiap kemunculan ke orang berikutnya sesuai urutan centang.", rotOrder: "Urutan giliran", allTk: "Tugas terbuka", closedTk: "Sudah ditutup", grpLate: (n) => `${n} terlambat`, later: (n) => `${n} tugas lebih jauh ada di Kelola › Tugas.`,
   tTasksS: "Semua", tSetS: "Atur", undoBtn: "Batalkan", doneSaved: "Ditandai selesai.", undoDone: "Done dibatalkan.",
   rngLbl: "Rentang deadline", rngAll: "Semua", rngNote: "deadline dalam rentang ini, termasuk yang terlambat; tugas rutin muncul 7 hari sebelum deadline", srch: "Cari judul tugas", fltPerson: "Semua orang", fltStatus: "Semua status", found: (n) => `${n} tugas`,
   extTitle: "Minta perpanjangan", extDate: "Deadline baru", extReason: "Alasan", extSend: "Kirim permintaan", extSent: "Permintaan terkirim ke atasan.", extPend: "Menunggu persetujuan perpanjangan", extCancel: "Batalkan permintaan",
@@ -243,7 +243,7 @@ Object.assign(T.id.errs, { event_target: "Pilih minimal 1 orang atau 1 posisi, a
 Object.assign(T.en.errs, { event_target: "Pick at least 1 person or 1 position, or ALL.", event: "Event title, date and time are required." });
 Object.assign(T.id.errs, { undo_late: "Sudah lewat batas waktu batal, atau sudah diperiksa.", ext_pending: "Masih ada permintaan perpanjangan yang menunggu.", ext_earlier: "Deadline baru harus setelah deadline sekarang.", reason: "Tulis alasannya.", lead_once: "Jr Spv hanya bisa membuat tugas sekali.", lead_scope: "Hanya untuk staf di seksi Anda." });
 Object.assign(T.en, {
-  st: { ...T.en.st, todo: "Not done yet" }, gMine: "Needs my action", gTeamOver: "Team: overdue", gTeamToday: "Team: due today", gNext2: "Upcoming (7 days)", gNext3: (n) => n === "all" ? "Upcoming (all)" : `Upcoming (${n} days)`, nrL: "Range", nrO: { 7: "7 days", 30: "30 days", all: "All" }, calTk: (n) => `${n} tasks due`, grpN: (n, u) => `${n} ${u ? "units" : "tasks"}`, grpDone: (n) => `${n} done`, grpLate: (n) => `${n} late`, later: (n) => `${n} later tasks are in Manage › Tasks.`,
+  st: { ...T.en.st, todo: "Not done yet" }, gMine: "Needs my action", gTeamOver: "Team: overdue", gTeamToday: "Team: due today", gNext2: "Upcoming (7 days)", gNext3: (n) => n === "all" ? "Upcoming (all)" : `Upcoming (${n} days)`, nrL: "Range", nrO: { 7: "7 days", 30: "30 days", all: "All" }, calTk: (n) => `${n} tasks due`, grpN: (n, u) => `${n} ${u ? "units" : "tasks"}`, grpDone: (n) => `${n} done`, grpOpen: (n) => `${n} not done`, grpOpenH: "Not done yet", grpDoneH: "Done", plan: "Scheduled", dupRep: (n, f) => `This title is on ${n} rows with frequency ${f}. Each row repeats on its own. If you meant one date per row (e.g. a different PIC each month), set Frequency = One-off. If people take turns on a fixed schedule, use 1 row: all names in "For names" and Mode = Rotating.`, planNote: "Scheduled · created automatically 7 days before", rot: "Rotating", rotNote: "Rotating: each occurrence goes to the next person, in the order ticked.", rotOrder: "Rotation order", allTk: "Open tasks", closedTk: "Closed", grpLate: (n) => `${n} late`, later: (n) => `${n} later tasks are in Manage › Tasks.`,
   tTasksS: "All", tSetS: "Settings", undoBtn: "Undo", doneSaved: "Marked done.", undoDone: "Done undone.",
   rngLbl: "Deadline range", rngAll: "All", rngNote: "due within this range, overdue included; routine tasks appear 7 days before they are due", srch: "Search task title", fltPerson: "Everyone", fltStatus: "Any status", found: (n) => `${n} tasks`,
   extTitle: "Ask for an extension", extDate: "New deadline", extReason: "Reason", extSend: "Send request", extSent: "Request sent to your superior.", extPend: "Extension waiting for approval", extCancel: "Cancel request",
@@ -442,7 +442,7 @@ function App() {
   const [phase, setPhase] = useState("boot");
   const [loginErr, setLoginErr] = useState("");
   const [d, setD] = useState(null);
-  const [tab, setTab] = useState("dash"), [msub, setMsub] = useState("tasks");
+  const [tab, setTab] = useState("dash"), [msub, setMsub] = useState("agenda");
   const [sel, setSel] = useState(null);
   const [bulk, setBulk] = useState(null); // { group, ids: Set } while selecting
   const [msg, setMsg] = useState(null);
@@ -529,7 +529,8 @@ function App() {
   const gTeamToday = me.level > 1 ? gToday.filter((x) => !mineOpen(x)) : [];
   const lim2 = nr === "all" ? "9999-12-31" : wibDate(new Date(now.getTime() + (nr === "30" ? 30 : 7) * 864e5));
   const upc = scope.filter((x) => open(x) && wibDate(x.activeDue) > today);
-  const gNext = upc.filter((x) => wibDate(x.activeDue) <= lim2);
+  // Upcoming = created tasks in range + future occurrences of repeating tasks that are not created yet.
+  const gNext = upc.filter((x) => wibDate(x.activeDue) <= lim2).concat(plannedTasks(d).filter((x) => wibDate(x.activeDue) <= lim2 && (me.level >= 2 || x.assignees.some((a) => a.person_id === me.id))));
   const nGroups = me.level >= 2 ? groupTasks(gNext).length : gNext.length;
   // Meetings and events in the same range (Mgr/Spv: all; others: those meant for them).
   const agNext = agendaItems(d, t).filter((x) => (me.level >= 3 || x.mine) && new Date(x.at).getTime() > now.getTime() - 3600e3 && wibDate(x.at) <= lim2);
@@ -574,7 +575,7 @@ function App() {
         ${me.level > 1 ? html`<${Group} id="g-teamover" title=${t.gTeamOver} color="var(--danger)" list=${gTeamOver} fold=${true} />` : null}
         ${me.level > 1 ? html`<${Group} id="g-teamtoday" title=${t.gTeamToday} list=${gTeamToday} fold=${true} />` : null}
         <${RangeChips} t=${t} nr=${nr} setNr=${setNr} /><${Group} id="g-next" title=${t.gNext3(nr)} list=${me.level >= 2 ? gNext : gNext.slice().sort((a, b) => new Date(a.activeDue) - new Date(b.activeDue)).slice(0, 30)} total=${gNext.length + agNext.length} grouped=${me.level >= 2} cap=${30} fold=${true} ag=${agNext} />
-        ${nGroups > 30 ? html`<button class="btn sm" style="align-self:flex-start" onClick=${() => goManage("agenda")}>${t.moreNext(nGroups - 30)}</button>` : null}${upc.length > gNext.length ? html`<button class="btn sm" style="align-self:flex-start" onClick=${() => goManage("tasks")}>${t.later(upc.length - gNext.length)}</button>` : null}
+        ${nGroups > 30 ? html`<button class="btn sm" style="align-self:flex-start" onClick=${() => goManage("agenda")}>${t.moreNext(nGroups - 30)}</button>` : null}${upc.length > gNext.filter((x) => !x.planned).length ? html`<button class="btn sm" style="align-self:flex-start" onClick=${() => goManage("tasks")}>${t.later(upc.length - gNext.filter((x) => !x.planned).length)}</button>` : null}
       ` : null}
       ${tab === "manage" ? html`<nav class="seg2" role="tablist" style="flex-wrap:wrap">${[["tasks", t.subTasks], ["agenda", t.subAgenda], ["leave", t.subLeave, lvBadge], ["rem", t.subRem], ["cal", t.subCal]].map(([k, l, n]) => html`<button role="tab" aria-selected=${msub === k} class=${"chip" + (msub === k ? " on" : "")} onClick=${() => setMsub(k)}>${l}${n ? html` <span class="badge">${n}</span>` : null}</button>`)}</nav>` : null}
       ${tab === "manage" && msub === "tasks" && me.admin ? html`<${Settings} d=${d} t=${t} L=${L} act=${act} posName=${posName} name=${name} grp="tasks" setGrp=${() => {}} only=${true} />` : null}
@@ -587,7 +588,11 @@ function App() {
         return html`<section class="card" style="gap:8px"><div style="display:flex;gap:6px"><input class="inp" style="flex:1" type="search" placeholder=${t.srch} aria-label=${t.srch} value=${q} onInput=${(e) => setQ(e.target.value)} /><select class="inp rngsel" title=${t.rngLbl} aria-label=${t.rngLbl} value=${rng} onChange=${(e) => setRng(e.target.value)}>${[["all", t.rngAll], ["7d", "7D"], ["1m", "1M"]].map(([k, l]) => html`<option value=${k}>${l}</option>`)}</select></div>
           <div class="fgrid"><${Sel} label=${t.fltPerson} value=${fp} onChange=${setFp} opts=${[{ v: "", l: t.fltPerson }].concat(d.people.slice().sort((a, b) => a.name.localeCompare(b.name)).map((p) => ({ v: p.id, l: p.name })))} /><${Sel} label=${t.fltStatus} value=${fs} onChange=${setFs} opts=${[{ v: "", l: t.fltStatus }].concat(["todo", "returned", "done", "checked"].map((k) => ({ v: k, l: t.st[k] })))} /></div>
           ${qq || fp || fs || lim ? html`<span class="small muted">${t.found(fl.length)}${lim ? " · " + t.rngNote : ""}</span>` : null}</section>
-        ${["todo", "returned", "done", "checked"].filter((k) => !fs || k === fs).map((k) => html`<${Group} id=${"g-st-" + k} title=${t.st[k]} list=${fl.filter((x) => x.status === k)} fold=${k === "checked" && !qq && !fp} />`)}`; })() : null}
+        ${me.level >= 2 && !fs
+          // Jr Spv+ (Fer, 15 Dec 2026): one line per task and date; tap it to see who has not finished yet.
+          ? html`<${Group} id="g-tk-open" title=${t.allTk} list=${fl.filter((x) => x.status !== "checked")} grouped=${true} cap=${400} />
+                 <${Group} id="g-tk-closed" title=${t.closedTk} list=${fl.filter((x) => x.status === "checked")} grouped=${true} cap=${400} fold=${!qq && !fp} />`
+          : ["todo", "returned", "done", "checked"].filter((k) => !fs || k === fs).map((k) => html`<${Group} id=${"g-st-" + k} title=${t.st[k]} list=${fl.filter((x) => x.status === k)} fold=${k === "checked" && !qq && !fp} />`)}`; })() : null}
       ${tab === "pw" ? html`<${PwForm} d=${d} t=${t} back=${() => setTab("set")} reload=${load} />` : null}
       ${tab === "privacy" && d.consentMode !== "off" ? html`<${Privacy} d=${d} t=${t} L=${L} act=${act} back=${() => setTab("set")} />` : null}
       ${tab === "report" ? html`<${Kpi} d=${d} t=${t} name=${name} posName=${posName} ppl=${ppl} />` : null}
@@ -627,11 +632,12 @@ function App() {
     const rowSel = (x) => (x.can.done || x.can.check) ? html`<label class="row bulkrow"><input type="checkbox" checked=${bulk.ids.has(x.id)} onChange=${() => pick(x)} aria-label=${x.title} /><span class="grow"><b>${x.title}</b><span class="small muted">${x.assignees.map((a) => name(a.person_id)).join(", ")} · ${fmt(x.activeDue, L)}</span></span><${Pill} k=${x.status}>${t.st[x.status]}<//></label>` : rowOf(x);
     const head = html`<h2 style=${"font-size:15px;" + (color && list.length ? "color:" + color : "")}>${title}</h2><span class="small muted">${total ?? list.length}${fold ? " ▾" : ""}</span>`;
     const agRows = ag.length ? html`<div class="small muted" style="padding:6px 16px 0"><b>${t.agF[2]}</b> · ${ag.length}</div>${ag.map((x) => { const z = sh(x.at); return html`<button class="cal" style="padding:8px 16px;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;cursor:pointer" onClick=${() => goManage("agenda")}><div class="calday"><span class="small muted">${DAY[L][z.getUTCDay()]}</span><b>${z.getUTCDate()} ${MON[L][z.getUTCMonth()]}</b></div><div><b>${x.title}</b><div class="small muted">${hm(x.at, L)} · ${x.kind === "mt" ? t.kMeet : t.kEvent}</div></div></button>`; })}${list.length ? html`<div class="small muted" style="padding:6px 16px 0"><b>${t.agF[1]}</b> · ${list.length}</div>` : null}` : null;
-    const rows = html`${agRows}${!list.length && !ag.length ? html`<div class="row subtle" style="cursor:default">${t.none}</div>` : null}${bar}${grouped ? groupTasks(sorted).slice(0, cap).map((g) => g.items.length > 1 ? html`<details key=${"gn" + g.key} class="agtk"><summary class="small" style="padding:6px 16px;cursor:pointer">${groupHead(g, t, L, true)}</summary>${g.items.map(rowOf)}</details>` : rowOf(g.items[0])) : sorted.map(on ? rowSel : rowOf)}`;
+    const rows = html`${agRows}${!list.length && !ag.length ? html`<div class="row subtle" style="cursor:default">${t.none}</div>` : null}${bar}${grouped ? groupTasks(sorted).slice(0, cap).map((g) => g.items.length > 1 ? html`<details key=${"gn" + g.key} class="agtk"><summary class="small" style="padding:6px 16px;cursor:pointer">${groupHead(g, t, L, true)}</summary>${groupBody(g, t, rowOf)}</details>` : rowOf(g.items[0])) : sorted.map(on ? rowSel : rowOf)}`;
     if (fold) return html`<details class="card flush fold" id=${id} style="scroll-margin-top:76px"><summary class="ghead" style="cursor:pointer;list-style:none">${head}</summary>${rows}</details>`;
     return html`<section class="card flush" id=${id} style="scroll-margin-top:76px"><div class="ghead">${head}</div>${rows}</section>`;
   }
   function rowOf(x) {
+      if (x.planned) return html`<div class="row" style="cursor:default"><span class="grow"><b>${x.title}</b><span class="small muted">${x.assignees.map((a) => name(a.person_id)).join(", ")} · ${SEC[x.section] || x.section}${x.rotate ? " · " + t.rot : ""}</span><span class="small muted">${t.deadline} ${fmt(x.activeDue, L)}</span>${x.shiftFrom ? html`<span class="small muted">${t.shifted(fmtD(x.shiftFrom, L))}</span>` : null}</span><span class="pills"><span class="pill">${t.plan}</span></span></div>`;
       {
         const prog = x.mode === "all" && open(x) ? ` · ${x.assignees.filter((a) => a.done_at).length}/${x.assignees.length}` : "";
         const due = x.status === "checked" ? `${t.checkedAt} ${fmt(x.checkedAt, L)}` : `${x.status === "returned" ? t.revDue : t.deadline} ${fmt(x.activeDue, L)}${over(x) ? " · " + t.late : ""}`;
@@ -700,7 +706,7 @@ function Detail({ x, t, L, name, act, close, me, fds, ext }) {
     <div class="kv"><span>${t.pic}</span><span>${x.assignees.map((a) => name(a.person_id)).join(", ")}${x.mode === "all" && x.assignees.length > 1 ? ` (${t.allMode})` : ""}</span></div>
     <div class="kv"><span>${t.section}</span><span>${SEC[x.section] || x.section}</span></div>
     <div class="kv"><span>${t.recurring}</span><span>${x.recurring ? t.yes : t.no}</span></div>
-    ${x.shiftFrom ? html`<div class="kv"><span>${t.recurring}</span><span class="small">${t.shifted(fmtD(x.shiftFrom, L))}</span></div>` : null}
+    ${x.shiftFrom ? html`<div class="kv"><span>${t.deadline}</span><span class="small">${t.shifted(fmtD(x.shiftFrom, L))}</span></div>` : null}
     <div class="sep"><b class="small">${t.checks}${x.levels ? "" : " · " + t.noCheck}</b><${Timeline} x=${x} t=${t} L=${L} name=${name} /></div>
     <div class="sep"><b class="small">${t.times}</b>
       <div class="kv"><span>${t.deadline}</span><span>${fmt(x.due, L)}</span></div>
@@ -821,10 +827,23 @@ function groupTasks(list) {
   }
   return out;
 }
+const isOpenTk = (x) => x.status === "todo" || x.status === "returned";
 function groupHead(g, t, L, withDate) {
-  const late = g.items.filter((x) => (x.status === "todo" || x.status === "returned") && new Date(x.activeDue) < new Date()).length;
-  const done = g.items.filter((x) => x.status === "done").length;
-  return html`${withDate ? html`<b>${fmtD(wibDate(g.at), L)}</b> · ` : null}<b>${g.base}</b> · ${t.grpN(g.items.length, g.unit)}${done ? html` · <span class="muted">${t.grpDone(done)}</span>` : null}${late ? html` · <span class="late">${t.grpLate(late)}</span>` : null}`;
+  const open = g.items.filter(isOpenTk).length;
+  const late = g.items.filter((x) => isOpenTk(x) && !x.planned && new Date(x.activeDue) < new Date()).length;
+  const pl = g.items.every((x) => x.planned);
+  return html`${withDate ? html`<b>${fmtD(wibDate(g.at), L)}</b> · ` : null}<b>${g.base}</b> · ${t.grpN(g.items.length, g.unit)}${pl ? html` · <span class="muted">${t.plan}</span>` : open < g.items.length ? html` · <span class="muted">${t.grpOpen(open)}</span>` : null}${late ? html` · <span class="late">${t.grpLate(late)}</span>` : null}`;
+}
+/** Items of a group: people who still have to finish first, then the ones already done. */
+function groupBody(g, t, rowFn) {
+  const open = g.items.filter(isOpenTk), rest = g.items.filter((x) => !isOpenTk(x));
+  if (!open.length || !rest.length) return g.items.map(rowFn);
+  return html`<div class="small muted" style="padding:4px 16px 0 28px"><b>${t.grpOpenH}</b> · ${open.length}</div>${open.map(rowFn)}<div class="small muted" style="padding:4px 16px 0 28px"><b>${t.grpDoneH}</b> · ${rest.length}</div>${rest.map(rowFn)}`;
+}
+/** Future occurrences of repeating tasks (not created yet) as read-only task-like rows. */
+function plannedTasks(d) {
+  return (d.planned || []).map((p) => ({ id: "pl:" + p.tpl + ":" + p.date, planned: true, title: p.title, section: p.section, activeDue: p.due, status: "todo", shiftFrom: p.shiftFrom, rotate: p.rotate,
+    assignees: p.who.map((w) => ({ person_id: w, done_at: null })), can: {}, levels: 0, chain: [] }));
 }
 
 function RangeChips({ t, nr, setNr }) {
@@ -836,19 +855,21 @@ function Agenda({ d, t, L, name, posName, act, tasks = [], openTask, nr, setNr }
   const [flt, setFlt] = useState("all"); // all | tk | ag (meetings + events); default: everything shown
   const [lim, setLim] = useState(60);
   const now = Date.now();
-  const tk = tasks.map((x) => ({ id: x.id, at: x.activeDue, title: x.title, kind: "tk", mine: x.assignees.some((a) => a.person_id === d.me.id), tk: x }));
+  const tk = tasks.concat(plannedTasks(d).filter((x) => wibDate(x.activeDue) <= (nr === "all" ? "9999-12-31" : wibDate(new Date(Date.now() + (nr === "30" ? 30 : 7) * 864e5))))).map((x) => ({ id: x.id, at: x.activeDue, title: x.title, kind: "tk", mine: x.assignees.some((a) => a.person_id === d.me.id), tk: x }));
   const lim2 = nr === "all" ? "9999-12-31" : wibDate(new Date(now + (nr === "30" ? 30 : 7) * 864e5));
   const base = [...agendaItems(d, t).filter((x) => new Date(x.at).getTime() > now - 864e5 && wibDate(x.at) <= lim2), ...tk].sort((a, b) => new Date(a.at) - new Date(b.at));
   const cnt = { all: base.length, tk: tk.length, ag: base.length - tk.length };
   const list = flt === "all" ? base : flt === "tk" ? base.filter((x) => x.kind === "tk") : base.filter((x) => x.kind !== "tk");
   const dayBox = (x) => { const z = sh(x.at); return html`<div class="calday"><span class="small muted">${DAY[L][z.getUTCDay()]}</span><b>${z.getUTCDate()} ${MON[L][z.getUTCMonth()]}</b></div>`; };
-  const taskRow = (x) => html`<button class="cal" style="padding:8px 16px;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;cursor:pointer" onClick=${() => openTask(x.id)}>${dayBox(x)}<div style="flex:1;min-width:0"><b>${x.title}</b><div class=${"small " + (new Date(x.at) < new Date() ? "late" : "muted")}>${t.kTask} · ${t.dueL} ${hm(x.at, L)} · ${x.tk.assignees.map((a) => name(a.person_id)).join(", ")}${x.mine ? " · " + t.forMe : ""}</div></div></button>`;
+  const taskRow = (x) => x.tk.planned
+    ? html`<div class="cal" style="padding:8px 16px">${dayBox(x)}<div style="flex:1;min-width:0"><b>${x.title}</b><div class="small muted">${t.plan} · ${t.dueL} ${hm(x.at, L)} · ${x.tk.assignees.map((a) => name(a.person_id)).join(", ")}${x.tk.rotate ? " · " + t.rot : ""}${x.mine ? " · " + t.forMe : ""}</div>${x.tk.shiftFrom ? html`<div class="small muted">${t.shifted(fmtD(x.tk.shiftFrom, L))}</div>` : null}</div></div>`
+    : html`<button class="cal" style="padding:8px 16px;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;cursor:pointer" onClick=${() => openTask(x.id)}>${dayBox(x)}<div style="flex:1;min-width:0"><b>${x.title}</b><div class=${"small " + (isOpenTk(x.tk) && new Date(x.at) < new Date() ? "late" : "muted")}>${t.kTask} · ${t.dueL} ${hm(x.at, L)} · ${x.tk.assignees.map((a) => name(a.person_id)).join(", ")}${!isOpenTk(x.tk) ? " · " + t.st[x.tk.status] : ""}${x.mine ? " · " + t.forMe : ""}</div></div></button>`;
   const evRow = (x) => html`<div class="cal" style="padding:8px 16px">${dayBox(x)}
         <div style="flex:1;min-width:0"><b>${x.title}</b><div class="small muted">${hm(x.at, L)} · ${x.kind === "mt" ? t.kMeet : t.kEvent + " · " + t.evFor.toLowerCase() + ": " + evTarget(x.ev, t, name, posName)}${x.mine ? " · " + t.forMe : ""}</div>${x.ev?.note ? html`<div class="small muted">${x.ev.note}</div>` : null}</div>
         ${x.ev?.canEdit ? html`<div class="btns" style="flex-wrap:nowrap"><button class="btn sm" onClick=${() => { setForm(x.ev); setTimeout(() => gjump("evform"), 60); }}>${t.evEdit}</button><button class="btn sm" onClick=${async () => { if (await ask(t.evDelQ)) act("event.delete", { id: x.id }); }}>${t.evDel}</button></div>` : null}</div>`;
   // "All" view: meetings and events stay as rows; the tasks of each day fold into one line per day (count + late).
   const grp = d.me.level >= 2;
-  const groupRows = (items, withDate, cap = 1e9) => groupTasks(items.map((x) => x.tk)).slice(0, cap).map((g) => g.items.length > 1 ? html`<details key=${"ga" + flt + g.key} class="agtk"><summary class="small" style="padding:6px 16px 6px 28px;cursor:pointer">${groupHead(g, t, L, withDate)}</summary>${g.items.map((x) => taskRow({ id: x.id, at: x.activeDue, title: x.title, kind: "tk", mine: x.assignees.some((a) => a.person_id === d.me.id), tk: x }))}</details>` : taskRow({ id: g.items[0].id, at: g.items[0].activeDue, title: g.items[0].title, kind: "tk", mine: g.items[0].assignees.some((a) => a.person_id === d.me.id), tk: g.items[0] }));
+  const groupRows = (items, withDate, cap = 1e9) => groupTasks(items.map((x) => x.tk)).slice(0, cap).map((g) => g.items.length > 1 ? html`<details key=${"ga" + flt + g.key} class="agtk"><summary class="small" style="padding:6px 16px 6px 28px;cursor:pointer">${groupHead(g, t, L, withDate)}</summary>${groupBody(g, t, (x) => taskRow({ id: x.id, at: x.activeDue, title: x.title, kind: "tk", mine: x.assignees.some((a) => a.person_id === d.me.id), tk: x }))}</details>` : taskRow({ id: g.items[0].id, at: g.items[0].activeDue, title: g.items[0].title, kind: "tk", mine: g.items[0].assignees.some((a) => a.person_id === d.me.id), tk: g.items[0] }));
   const days = [];
   if (flt === "all") for (const x of list) { const k = x.kind === "tk" && new Date(x.at) < new Date(now) ? "late" : wibDate(x.at); let g = days[days.length - 1]; if (!g || g.k !== k) days.push(g = { k, at: x.at, ev: [], tk: [] }); (x.kind === "tk" ? g.tk : g.ev).push(x); }
   const dayHead = (g) => g.k === "late" ? t.agLate : fmtD(g.k, L);
@@ -1057,8 +1078,8 @@ function Settings({ d, t, L, act, posName, name, grp, setGrp, only }) {
   const audOpts = ["all", "AR", "INV", "GL", "AUDIT"].map((k) => ({ v: k, l: t.aud[k] }));
   const inviteLink = (code) => `https://t.me/${d.bot}?start=${code}`;
   const sched = (p) => p.freq === "d" ? t.freq.d : p.freq === "w" ? `${t.freq.w}, ${DAY[L][new Date(p.anchor_date + "T00:00:00Z").getUTCDay()]}` : `${t.freq.m}, ${t.dom} ${Number(p.anchor_date.slice(8, 10))}`;
-  const toLabel = (p) => p.target_position_id ? `${posName(p.target_position_id)} (${holders(p.target_position_id).join(", ") || t.vacant})` : p.target_people.map(name).join(", ");
-  const specFromForm = () => ({ title: tf.title.trim(), position: tf.to.startsWith("pos:") ? tf.to.slice(4) : undefined, people: tf.to === "people" ? tf.people : undefined, mode: tf.mode, freq: tf.freq, date: anchorFor(tf.freq, tf.date || (tf.freq === "once" ? "" : wibDate()), tf.wd, tf.dom), time: tf.time || undefined, levels: tf.levels, note: tf.note });
+  const toLabel = (p) => p.target_position_id ? `${posName(p.target_position_id)} (${holders(p.target_position_id).join(", ") || t.vacant})` : p.rotate ? `${t.rot}: ${p.target_people.map(name).join(" → ")}` : p.target_people.map(name).join(", ");
+  const specFromForm = () => ({ title: tf.title.trim(), position: tf.to.startsWith("pos:") ? tf.to.slice(4) : undefined, people: tf.to === "people" ? tf.people : undefined, mode: tf.mode === "rot" ? "any" : tf.mode, rotate: tf.mode === "rot" && tf.to === "people" && tf.freq !== "once" ? true : undefined, freq: tf.freq, date: anchorFor(tf.freq, tf.date || (tf.freq === "once" ? "" : wibDate()), tf.wd, tf.dom), time: tf.time || undefined, levels: tf.levels, note: tf.note });
 
   // Excel import: parse in the browser, validate on the server, save only ready rows.
   const onFile = async (e) => {
@@ -1102,9 +1123,12 @@ function Settings({ d, t, L, act, posName, name, grp, setGrp, only }) {
       if (ids.some((x) => !x)) err = `${t.fName}: ${names.filter((_, k) => !ids[k]).join(", ")}?`;
       const time = hhmm(r[7]);
       const spec = { title, section: SECMAP[String(r[1] || "").toLowerCase()] || (r[1] ? "x" : undefined), position: pos?.id, people: perUnit ? undefined : ids.filter(Boolean), per_unit: perUnit || undefined,
-        mode: /^(semua|every)/i.test(String(r[4] || "")) ? "all" : "any", freq: FREQ[String(r[5] || "").toLowerCase()] || "", date: iso(r[6]), time: time === "bad" ? "99:99" : time || undefined, levels: r[8] === "" ? "" : String(Number(r[8])), note: String(r[9] || "") };
+        mode: /^(semua|every)/i.test(String(r[4] || "")) ? "all" : "any", rotate: /^(bergilir|rotat)/i.test(String(r[4] || "")) || undefined, freq: FREQ[String(r[5] || "").toLowerCase()] || "", date: iso(r[6]), time: time === "bad" ? "99:99" : time || undefined, levels: r[8] === "" ? "" : String(Number(r[8])), note: String(r[9] || "") };
       out.push({ no: i + 1, title, spec, err });
     }
+    const byTitle = {};
+    for (const r of out) if (r.spec && r.spec.freq && r.spec.freq !== "once") (byTitle[r.title.toLowerCase()] = byTitle[r.title.toLowerCase()] || []).push(r);
+    for (const rs of Object.values(byTitle)) if (rs.length > 1) for (const r of rs) r.err = r.err || t.dupRep(rs.length, t.freq[r.spec.freq]);
     return out;
   };
   const ready = imp ? imp.rows.filter((r) => r.spec && !r.err) : [];
@@ -1175,7 +1199,7 @@ function Settings({ d, t, L, act, posName, name, grp, setGrp, only }) {
       <${Field} label=${t.fTi}><input class="inp" value=${tf.title} onInput=${(e) => setTf({ ...tf, title: e.target.value })} /><//>
       <div class="fgrid">
         <${Field} label=${t.fTo}><${Sel} label=${t.fTo} value=${tf.to} opts=${toOpts.filter((o) => o.v.startsWith("pos:")).concat([{ v: "people", l: t.optMany }])} onChange=${(v) => setTf({ ...tf, to: v })} /><//>
-        <${Field} label=${t.fMode}><${Sel} label=${t.fMode} value=${tf.mode} opts=${["any", "all"].map((k) => ({ v: k, l: t.mode[k] }))} onChange=${(v) => setTf({ ...tf, mode: v })} /><//>
+        <${Field} label=${t.fMode}><${Sel} label=${t.fMode} value=${tf.mode} opts=${["any", "all"].map((k) => ({ v: k, l: t.mode[k] })).concat(tf.to === "people" && tf.freq !== "once" ? [{ v: "rot", l: t.rot }] : [])} onChange=${(v) => setTf({ ...tf, mode: v })} /><//>
         <${Field} label=${t.fFreq}><${Sel} label=${t.fFreq} value=${tf.freq} opts=${["once", "d", "w", "m"].map((k) => ({ v: k, l: t.freq[k] }))} onChange=${(v) => setTf({ ...tf, freq: v })} /><//>
         ${tf.freq === "w" ? html`<${Field} label=${t.fWd}><${Sel} label=${t.fWd} value=${tf.wd} opts=${WDAYS.map((w) => ({ v: String(w), l: DAY[L][w] }))} onChange=${(v) => setTf({ ...tf, wd: v })} /><//>` : null}
         ${tf.freq === "m" ? html`<${Field} label=${t.fDom}><${Sel} label=${t.fDom} value=${tf.dom} opts=${Array.from({ length: 31 }, (_, i) => ({ v: String(i + 1), l: String(i + 1) }))} onChange=${(v) => setTf({ ...tf, dom: v })} /><//>` : null}
@@ -1187,6 +1211,7 @@ function Settings({ d, t, L, act, posName, name, grp, setGrp, only }) {
       ${tf.to === "people" ? html`<fieldset style="border:1px solid var(--line);border-radius:var(--rc);padding:8px 10px;margin:0"><legend class="small"><b>${t.pickPeople}</b>${tf.people.length ? ` · ${tf.people.length}` : ""}</legend>
         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:2px 12px">${d.people.slice().sort((a, b) => a.name.localeCompare(b.name)).map((p) => html`<label class="small" style="display:flex;gap:8px;align-items:center;margin:3px 0"><input type="checkbox" checked=${tf.people.includes(p.id)} onChange=${(e) => setTf({ ...tf, people: e.target.checked ? [...tf.people, p.id] : tf.people.filter((x) => x !== p.id) })} />${p.name} <span class="muted">· ${posName(p.position)}</span></label>`)}</div>
       </fieldset>` : null}
+      ${tf.mode === "rot" && tf.to === "people" && tf.freq !== "once" ? html`<p class="subtle" style="margin:0">${t.rotNote}${tf.people.length ? ` ${t.rotOrder}: ${tf.people.map(name).join(" → ")}` : ""}</p>` : null}
       <p class="subtle" style="margin:0">${t.fDateHint}${tf.freq === "m" && Number(tf.dom) > 28 ? " " + t.domNote : ""}</p>
       <${Field} label=${t.note}><textarea class="inp" rows="2" placeholder=${t.opt} value=${tf.note} onInput=${(e) => setTf({ ...tf, note: e.target.value })}></textarea><//>
       <div><button class="btn p" onClick=${async () => { if (tf.to === "people" && !tf.people.length) { await ask(t.needPeople); return; } if (await act("admin.task.add", { spec: specFromForm() })) setTf({ ...tf, title: "", date: "", time: "", note: "", people: [] }); }}>${t.addTask}</button></div>
