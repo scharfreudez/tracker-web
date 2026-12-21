@@ -4,7 +4,7 @@ import { html, render, useState, useEffect, useMemo, useErrorBoundary } from "./
 try { const f = document.getElementById("gfonts"); if (f) f.media = "all"; } catch {}
 
 // Public settings only (no secrets).
-const CFG = { api: "https://hxnfvmhtrwrfdevcrqus.supabase.co/functions/v1/tracker/api", bot: "SyapBos_bot", version: "30" };
+const CFG = { api: "https://hxnfvmhtrwrfdevcrqus.supabase.co/functions/v1/tracker/api", bot: "SyapBos_bot", version: "31" };
 const TG_HASH = (() => { try { return new URLSearchParams(location.hash.slice(1)).get("tgWebAppData") || ""; } catch { return ""; } })();
 const tga = () => (window.Telegram && window.Telegram.WebApp) || null;
 // Inside Telegram the in-app browser ignores <a download>. Use Telegram's own download (Bot API 8.0+),
@@ -254,6 +254,26 @@ Object.assign(T.en, {
   posMulti: (n) => `${n} people hold this position. All of them become assignees of one task. Choose "Everyone" if all must press Done, or pick specific people.`,
 });
 Object.assign(T.en.errs, { undo_late: "Too late to undo, or already checked.", ext_pending: "An extension request is already waiting.", ext_earlier: "The new deadline must be after the current one.", reason: "Write the reason.", lead_once: "Jr Spv can only create one-off tasks.", lead_scope: "Only for staff in your section." });
+Object.assign(T.id, {
+  plXl: "Upload Excel", plXlH: "Banyak tugas atau event sekaligus dari file template", xlKind: "Jenis harus Tugas atau Event.", xlEvUnit: "Event tidak bisa 'Per outlet'.", xlKindH: "Jenis", xlTask: "Tugas", xlEv: "Event",
+  xlSum: (a, b, c) => `${a} tugas, ${b} event siap${c ? `, ${c} baris bermasalah (tidak disimpan)` : ""}.`,
+  xlSaved: (r) => `${r.tasks || 0} tugas dan ${r.events || 0} event disimpan${r.errors && r.errors.length ? `, ${r.errors.length} baris gagal` : ""}.`,
+  xlLast: "Unggahan terakhir (7 hari)", xlCnt: (a, b) => `${a || 0} tugas, ${b || 0} event`, xlUndoBtn: "Batalkan unggahan",
+  xlUndoQ: (n) => `Batalkan unggahan "${n}"? Tugas yang belum disentuh dihapus, jadwal rutin dimatikan, event dihapus. Tugas yang sudah dikerjakan tetap ada.`,
+  xlUndone: (r) => `Dibatalkan: ${r.deleted || 0} tugas dihapus, ${r.templates || 0} jadwal dimatikan, ${r.events || 0} event dihapus${r.kept ? `, ${r.kept} tugas tetap ada karena sudah dikerjakan` : ""}.`,
+  xlUndoNote: "Pembatalan hanya oleh pengunggah atau admin, maksimal 7 hari.", xlTitle: "Upload Excel",
+});
+Object.assign(T.id.errs, { xl_empty: "Tidak ada baris yang siap disimpan." });
+Object.assign(T.en, {
+  plXl: "Upload Excel", plXlH: "Many tasks or events at once from the template file", xlKind: "Kind must be Tugas or Event.", xlEvUnit: "An event cannot be 'Per outlet'.", xlKindH: "Kind", xlTask: "Task", xlEv: "Event",
+  xlSum: (a, b, c) => `${a} tasks, ${b} events ready${c ? `, ${c} problem rows (not saved)` : ""}.`,
+  xlSaved: (r) => `${r.tasks || 0} tasks and ${r.events || 0} events saved${r.errors && r.errors.length ? `, ${r.errors.length} rows failed` : ""}.`,
+  xlLast: "Recent uploads (7 days)", xlCnt: (a, b) => `${a || 0} tasks, ${b || 0} events`, xlUndoBtn: "Undo upload",
+  xlUndoQ: (n) => `Undo upload "${n}"? Untouched tasks are deleted, routine schedules switched off, events deleted. Tasks that already have progress stay.`,
+  xlUndone: (r) => `Undone: ${r.deleted || 0} tasks deleted, ${r.templates || 0} schedules switched off, ${r.events || 0} events deleted${r.kept ? `, ${r.kept} tasks kept because work had started` : ""}.`,
+  xlUndoNote: "Only the uploader or an admin can undo, within 7 days.", xlTitle: "Upload Excel",
+});
+Object.assign(T.en.errs, { xl_empty: "No rows are ready to save." });
 // Inside Telegram the browser's confirm() may be blocked: use Telegram's own dialog there.
 const ask = (msg) => { const w = tga(); if (w && w.initData && w.showConfirm && w.isVersionAtLeast && w.isVersionAtLeast("6.2")) return new Promise((r) => { try { w.showConfirm(msg, r); } catch { r(confirm(msg)); } }); return Promise.resolve(confirm(msg)); };
 const wd = (date, n, hol) => { let d = date, k = 0; for (let i = 0; i < 40 && k < n; i++) { const x = new Date(d + "T00:00:00Z"); x.setUTCDate(x.getUTCDate() + 1); d = x.toISOString().slice(0, 10); const w = x.getUTCDay(); if (w && w !== 6 && !hol.has(d)) k++; } return d; };
@@ -448,7 +468,7 @@ function App() {
   const [msg, setMsg] = useState(null);
   const [maint, setMaint] = useState(null);
   const [grp, setGrp] = useState("team");
-  const [q, setQ] = useState(""), [fp, setFp] = useState(""), [fs, setFs] = useState(""), [rng, setRng] = useState("all"), [nr, setNr] = useState("7"), [newOpen, setNewOpen] = useState(false), [want, setWant] = useState(null), [plus, setPlus] = useState(false);
+  const [q, setQ] = useState(""), [fp, setFp] = useState(""), [fs, setFs] = useState(""), [rng, setRng] = useState("all"), [nr, setNr] = useState("7"), [newOpen, setNewOpen] = useState(false), [want, setWant] = useState(null), [plus, setPlus] = useState(false), [xlOpen, setXlOpen] = useState(false);
   const t = T[L];
   useEffect(() => applyTheme(theme), [theme]);
   useEffect(() => { document.documentElement.lang = L; }, [L]);
@@ -559,10 +579,12 @@ function App() {
   const plusItems = [
     ...(d.canCreate ? [["task", t.plTask, t.plTaskH]] : []),
     ...(d.canEvent ? [["event", t.plEvent, t.plEventH]] : []),
+    ...(d.canXl ? [["xl", t.plXl, t.plXlH]] : []),
     ["meeting", t.plMeet, t.plMeetH], ["leave", t.plLeave, t.plLeaveH], ["rem", t.plRem, t.plRemH]];
   const pick = (k) => {
     setPlus(false);
     if (k === "task") return goNew();
+    if (k === "xl") return setXlOpen(true);
     setWant({ k, n: Date.now() });
     if (k === "event" || k === "meeting") goManage("agenda"); else goManage(k === "leave" ? "leave" : "rem");
   };
@@ -636,7 +658,11 @@ function App() {
   ${plus ? html`<div class="sheetbg" onClick=${() => setPlus(false)}><div class="sheet" role="dialog" aria-label=${t.plNew} onClick=${(e) => e.stopPropagation()}>
     <h2 style="font-size:16px;margin:0">${t.plNew}</h2>
     ${plusItems.map(([k, l, h]) => html`<button class="sheetopt" onClick=${() => pick(k)}><b>${l}</b><span class="small muted">${h}</span></button>`)}
-    <button class="btn" onClick=${() => setPlus(false)}>${t.cancel}</button></div></div>` : null}`;
+    <button class="btn" onClick=${() => setPlus(false)}>${t.cancel}</button></div></div>` : null}
+  ${xlOpen && d.canXl ? html`<div class="sheetbg" onClick=${() => setXlOpen(false)}><div class="sheet wide" role="dialog" aria-label=${t.xlTitle} onClick=${(e) => e.stopPropagation()}>
+    <h2 style="font-size:16px;margin:0">${t.xlTitle}</h2><p class="small muted" style="margin:0">${t.xlNote}</p>
+    <${ImportPanel} d=${d} t=${t} L=${L} act=${act} />
+    <button class="btn" onClick=${() => setXlOpen(false)}>${t.close2 || t.cancel}</button></div></div>` : null}`;
 
   // Bulk: select several tasks in a group, then mark them Done or approve them in one go (each still checked by the server).
   async function runBulk(op, ids) {
@@ -1149,30 +1175,9 @@ function Kpi({ d, t, name, posName, ppl }) {
 }
 
 // ---------- settings (Acct Mgr only; the server checks this too) ----------
-function Settings({ d, t, L, act, posName, name, grp, setGrp, only }) {
-  const a = d.admin;
-  const [pf, setPf] = useState({ name: "", position: "invacct" });
-  const [qf, setQf] = useState({ name: "", section: "AUDIT", level: "1" });
-  const [tf, setTf] = useState({ title: "", to: "pos:arbank", people: [], mode: "any", freq: "d", date: "", time: "", levels: "1", note: "", wd: "4", dom: "15" });
-  const [mf, setMf] = useState({ date: "", from: "19:00", to: "19:30" });
-  const [ef, setEf] = useState({ title: "", date: "", time: "", audience: "all", note: "" });
-  const [rf, setRf] = useState({ message: "", time: "16:00", schedule: "pre", audience: "AR" });
-  const [hf, setHf] = useState({ date: "", name: "", kind: "nat" });
-  const [appUrl, setAppUrl] = useState(d.appUrl || "");
+// Excel upload (parsed in the browser, checked on the server, only ready rows are saved). Used in Settings and in the "＋" menu.
+function ImportPanel({ d, t, L, act }) {
   const [imp, setImp] = useState(null);
-  const [copied, setCopied] = useState("");
-  const [deact, setDeact] = useState(""), [deTo, setDeTo] = useState(""), [bak, setBak] = useState(null);
-  const [te, setTe] = useState(null), [lf, setLf] = useState({ person: "", from: "", to: "", note: "" });
-  const notReady = d.people.filter((p) => p.level >= 2 && !p.ready);
-  const holders = (pid) => d.people.filter((p) => p.position === pid).map((p) => p.name);
-  const posOpts = d.positions.map((p) => ({ v: p.id, l: `${p.name} · ${t.lvName[p.level]}${p.section !== "ALL" ? " · " + (SEC[p.section] || p.section) : ""}` }));
-  const toOpts = d.positions.map((p) => ({ v: "pos:" + p.id, l: `${t.optPos}: ${p.name} (${holders(p.id).join(", ") || t.vacant})` })).concat(d.people.map((p) => ({ v: "per:" + p.id, l: `${t.optPer}: ${p.name} · ${posName(p.position)}` })));
-  const audOpts = ["all", "AR", "INV", "GL", "AUDIT"].map((k) => ({ v: k, l: t.aud[k] }));
-  const inviteLink = (code) => `https://t.me/${d.bot}?start=${code}`;
-  const sched = (p) => p.freq === "d" ? t.freq.d : p.freq === "w" ? `${t.freq.w}, ${DAY[L][new Date(p.anchor_date + "T00:00:00Z").getUTCDay()]}` : `${t.freq.m}, ${t.dom} ${Number(p.anchor_date.slice(8, 10))}`;
-  const toLabel = (p) => p.target_position_id ? `${posName(p.target_position_id)} (${holders(p.target_position_id).join(", ") || t.vacant})` : p.rotate ? `${t.rot}: ${p.target_people.map(name).join(" → ")}` : p.target_people.map(name).join(", ");
-  const specFromForm = () => ({ title: tf.title.trim(), position: tf.to.startsWith("pos:") ? tf.to.slice(4) : undefined, people: tf.to === "people" ? tf.people : undefined, mode: tf.mode === "rot" ? "any" : tf.mode, rotate: tf.mode === "rot" && tf.to === "people" && tf.freq !== "once" ? true : undefined, freq: tf.freq, date: anchorFor(tf.freq, tf.date || (tf.freq === "once" ? "" : wibDate()), tf.wd, tf.dom), time: tf.time || undefined, levels: tf.levels, note: tf.note });
-
   // Excel import: parse in the browser, validate on the server, save only ready rows.
   const onFile = async (e) => {
     const file = e.target.files && e.target.files[0]; e.target.value = "";
@@ -1186,7 +1191,7 @@ function Settings({ d, t, L, act, posName, name, grp, setGrp, only }) {
       if (Array.isArray(res) && res[0] && !Array.isArray(res[0]) && res[0].data) rows = (res.find((x) => x.sheet === "Tasklist") || res[0]).data;
       const out = parseRows(rows || []);
       const specs = out.filter((r) => r.spec).map((r) => r.spec);
-      const v = specs.length ? await call("admin.task.validate", { rows: specs, lang: L }) : { results: [] };
+      const v = specs.length ? await call("task.xl.validate", { rows: specs, lang: L }) : { results: [] };
       let i = 0;
       out.forEach((r) => { if (r.spec) { r.err = r.err || v.results[i]; i++; } });
       setImp({ name: file.name, rows: out });
@@ -1227,7 +1232,17 @@ function Settings({ d, t, L, act, posName, name, grp, setGrp, only }) {
       const time = hhmm(r[7]);
       const spec = { title, section: SECMAP[String(r[1] || "").toLowerCase()] || (r[1] ? "x" : undefined), position: pos?.id, people: perUnit ? undefined : (wantAll ? everyone : ids.filter(Boolean)), per_unit: perUnit || undefined,
         mode: /^(semua|every)/i.test(String(r[4] || "")) || (wantAll && !String(r[4] || "").trim()) ? "all" : "any", rotate: /^(bergilir|rotat)/i.test(String(r[4] || "")) || undefined, freq: FREQ[String(r[5] || "").toLowerCase()] || "", date: iso(r[6]), time: time === "bad" ? "99:99" : time || undefined, levels: wantAll && everyone.some((id) => (d.people.find((p) => p.id === id)?.level || 0) >= 4) ? "0" : r[8] === "" ? "" : String(Number(r[8])), note: String(r[9] || "") };
-      out.push({ no: i + 1, title, spec, err, all: wantAll ? everyone.length : 0 });
+      const kindRaw = String(r[10] || "").trim().toLowerCase();
+      const isEv = /^(event|acara|kegiatan)$/.test(kindRaw);
+      if (kindRaw && !isEv && !/^(tugas|task)$/.test(kindRaw)) err = err || t.xlKind;
+      if (isEv) {
+        const secOnly = wantAll && names.length > 0 && names.every((x) => allTok(x) && /\s/.test(x.trim()));
+        spec.kind = "event"; spec.section = undefined; spec.levels = undefined; spec.mode = undefined; spec.rotate = undefined; spec.per_unit = undefined;
+        spec.freq = FREQ[String(r[5] || "").toLowerCase()] || (String(r[5] || "").trim() ? "x" : "once");
+        if (perUnit) err = err || t.xlEvUnit;
+        else if (wantAll && !secOnly) { spec.all = true; spec.people = undefined; }
+      }
+      out.push({ no: i + 1, title, spec, err, kind: isEv ? "event" : "task", all: wantAll ? everyone.length : 0 });
     }
     const byTitle = {};
     for (const r of out) if (r.spec && r.spec.freq && r.spec.freq !== "once") (byTitle[r.title.toLowerCase()] = byTitle[r.title.toLowerCase()] || []).push(r);
@@ -1235,6 +1250,58 @@ function Settings({ d, t, L, act, posName, name, grp, setGrp, only }) {
     return out;
   };
   const ready = imp ? imp.rows.filter((r) => r.spec && !r.err) : [];
+  const nT = ready.filter((r) => r.kind !== "event").length, nE = ready.length - nT;
+  const batches = d.xlBatches || [];
+  const undo = async (b) => {
+    if (!(await ask(t.xlUndoQ(b.file_name || "Excel")))) return;
+    await act("task.xl.undo", { batch: b.id }, (j) => t.xlUndone(j.result || {}));
+  };
+  return html`<div class="xlp" style="display:flex;flex-direction:column;gap:10px">
+    <div class="btns">
+      <a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="./Template_Tasklist_Tim_Akunting.xlsx" download onClick=${(e) => dlFile(e, "./Template_Tasklist_Tim_Akunting.xlsx", "Template_Tasklist_Tim_Akunting.xlsx")}>${t.dlTpl}</a>
+      <label class="btn p" style="display:inline-flex;align-items:center;cursor:pointer">${t.upLabel}<input class="sr" type="file" accept=".xlsx" onChange=${onFile} /></label>
+    </div>
+    ${imp ? html`<div style="border:1px solid var(--border);border-radius:var(--rc);padding:12px;background:var(--soft);display:flex;flex-direction:column;gap:10px">
+      <b>${imp.name}</b>
+      ${imp.err ? html`<p class="err" role="alert">${imp.err}</p>` : null}
+      ${imp.rows.length ? html`<div class="tblw"><table style="min-width:600px;background:var(--surface)"><thead><tr><th>${t.hRow}</th><th>${t.hTitle}</th><th>${t.xlKindH}</th><th>${t.hStatus}</th></tr></thead><tbody>
+        ${imp.rows.map((r) => html`<tr><td>${r.no}</td><td><b>${r.title}</b></td><td>${r.skip ? "" : r.kind === "event" ? t.xlEv : t.xlTask}</td><td class=${r.skip ? "muted" : r.err ? "late" : ""} style=${"min-width:200px;white-space:normal;" + (!r.skip && !r.err ? "color:var(--successtext);font-weight:600" : "")}>${r.skip ? t.stSkip : r.err || (t.stOk + (r.all ? ` · ${t.impAll(r.all)}` : ""))}</td></tr>`)}
+      </tbody></table></div>` : null}
+      ${imp.rows.length ? html`<p class="small muted" style="margin:0">${t.xlSum(nT, nE, imp.rows.filter((r) => r.spec && r.err).length)}</p>` : null}
+      <div class="btns">
+        ${ready.length ? html`<button class="btn p" onClick=${async () => { const j = await act("task.xl.import", { rows: ready.map((r) => r.spec), file: imp.name }, (x) => t.xlSaved(x.result || {})); if (j) setImp(null); }}>${t.impBtn} (${ready.length})</button>` : null}
+        <button class="btn" onClick=${() => setImp(null)}>${t.cancel}</button>
+      </div>
+    </div>` : null}
+    ${batches.length ? html`<div style="display:flex;flex-direction:column;gap:6px"><b class="small">${t.xlLast}</b>
+      ${batches.map((b) => html`<div class="kv" style="align-items:center;gap:8px;flex-wrap:wrap"><span class="small" style="flex:1;min-width:160px">${b.file_name || "Excel"} · ${fmt(b.at, L)} · ${t.xlCnt(b.n_tasks, b.n_events)}${d.admin && b.by_person ? " · " + (d.people.find((p) => p.id === b.by_person)?.name || "") : ""}</span><button class="btn sm" onClick=${() => undo(b)}>${t.xlUndoBtn}</button></div>`)}
+      <p class="small muted" style="margin:0">${t.xlUndoNote}</p></div>` : null}
+  </div>`;
+}
+
+function Settings({ d, t, L, act, posName, name, grp, setGrp, only }) {
+  const a = d.admin;
+  const [pf, setPf] = useState({ name: "", position: "invacct" });
+  const [qf, setQf] = useState({ name: "", section: "AUDIT", level: "1" });
+  const [tf, setTf] = useState({ title: "", to: "pos:arbank", people: [], mode: "any", freq: "d", date: "", time: "", levels: "1", note: "", wd: "4", dom: "15" });
+  const [mf, setMf] = useState({ date: "", from: "19:00", to: "19:30" });
+  const [ef, setEf] = useState({ title: "", date: "", time: "", audience: "all", note: "" });
+  const [rf, setRf] = useState({ message: "", time: "16:00", schedule: "pre", audience: "AR" });
+  const [hf, setHf] = useState({ date: "", name: "", kind: "nat" });
+  const [appUrl, setAppUrl] = useState(d.appUrl || "");
+  const [copied, setCopied] = useState("");
+  const [deact, setDeact] = useState(""), [deTo, setDeTo] = useState(""), [bak, setBak] = useState(null);
+  const [te, setTe] = useState(null), [lf, setLf] = useState({ person: "", from: "", to: "", note: "" });
+  const notReady = d.people.filter((p) => p.level >= 2 && !p.ready);
+  const holders = (pid) => d.people.filter((p) => p.position === pid).map((p) => p.name);
+  const posOpts = d.positions.map((p) => ({ v: p.id, l: `${p.name} · ${t.lvName[p.level]}${p.section !== "ALL" ? " · " + (SEC[p.section] || p.section) : ""}` }));
+  const toOpts = d.positions.map((p) => ({ v: "pos:" + p.id, l: `${t.optPos}: ${p.name} (${holders(p.id).join(", ") || t.vacant})` })).concat(d.people.map((p) => ({ v: "per:" + p.id, l: `${t.optPer}: ${p.name} · ${posName(p.position)}` })));
+  const audOpts = ["all", "AR", "INV", "GL", "AUDIT"].map((k) => ({ v: k, l: t.aud[k] }));
+  const inviteLink = (code) => `https://t.me/${d.bot}?start=${code}`;
+  const sched = (p) => p.freq === "d" ? t.freq.d : p.freq === "w" ? `${t.freq.w}, ${DAY[L][new Date(p.anchor_date + "T00:00:00Z").getUTCDay()]}` : `${t.freq.m}, ${t.dom} ${Number(p.anchor_date.slice(8, 10))}`;
+  const toLabel = (p) => p.target_position_id ? `${posName(p.target_position_id)} (${holders(p.target_position_id).join(", ") || t.vacant})` : p.rotate ? `${t.rot}: ${p.target_people.map(name).join(" → ")}` : p.target_people.map(name).join(", ");
+  const specFromForm = () => ({ title: tf.title.trim(), position: tf.to.startsWith("pos:") ? tf.to.slice(4) : undefined, people: tf.to === "people" ? tf.people : undefined, mode: tf.mode === "rot" ? "any" : tf.mode, rotate: tf.mode === "rot" && tf.to === "people" && tf.freq !== "once" ? true : undefined, freq: tf.freq, date: anchorFor(tf.freq, tf.date || (tf.freq === "once" ? "" : wibDate()), tf.wd, tf.dom), time: tf.time || undefined, levels: tf.levels, note: tf.note });
+
 
   return html`
   ${only ? null : html`<section class="card"><h2 style="font-size:18px">${t.tSet}</h2>
@@ -1322,21 +1389,7 @@ function Settings({ d, t, L, act, posName, name, grp, setGrp, only }) {
   </section>
 
   <section class="card" id="s-xl" style=${grp === "tasks" ? "" : "display:none"}><h2 style="font-size:16px">${t.sXl}</h2><p class="small muted" style="margin:0">${t.xlNote}</p>
-    <div class="btns">
-      <a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="./Template_Tasklist_Tim_Akunting.xlsx" download onClick=${(e) => dlFile(e, "./Template_Tasklist_Tim_Akunting.xlsx", "Template_Tasklist_Tim_Akunting.xlsx")}>${t.dlTpl}</a>
-      <label class="btn p" style="display:inline-flex;align-items:center;cursor:pointer">${t.upLabel}<input class="sr" type="file" accept=".xlsx" onChange=${onFile} /></label>
-    </div>
-    ${imp ? html`<div style="border:1px solid var(--border);border-radius:var(--rc);padding:12px;background:var(--soft);display:flex;flex-direction:column;gap:10px">
-      <b>${imp.name}</b>
-      ${imp.err ? html`<p class="err" role="alert">${imp.err}</p>` : null}
-      ${imp.rows.length ? html`<div class="tblw"><table style="min-width:600px;background:var(--surface)"><thead><tr><th>${t.hRow}</th><th>${t.hTitle}</th><th>${t.hStatus}</th></tr></thead><tbody>
-        ${imp.rows.map((r) => html`<tr><td>${r.no}</td><td><b>${r.title}</b></td><td class=${r.skip ? "muted" : r.err ? "late" : ""} style=${!r.skip && !r.err ? "color:var(--successtext);font-weight:600" : ""}>${r.skip ? t.stSkip : r.err || (t.stOk + (r.all ? ` · ${t.impAll(r.all)}` : ""))}</td></tr>`)}
-      </tbody></table></div>` : null}
-      <div class="btns">
-        ${ready.length ? html`<button class="btn p" onClick=${async () => { const j = await act("admin.task.import", { rows: ready.map((r) => r.spec) }, `${ready.length} ${t.impSaved}`); if (j) setImp(null); }}>${t.impBtn} (${ready.length})</button>` : null}
-        <button class="btn" onClick=${() => setImp(null)}>${t.cancel}</button>
-      </div>
-    </div>` : null}
+    <${ImportPanel} d=${d} t=${t} L=${L} act=${act} />
   </section>
 
   <section class="card" id="s-ev" style="display:none"><h2 style="font-size:16px">${t.sEv}</h2>

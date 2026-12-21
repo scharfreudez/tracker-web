@@ -191,6 +191,7 @@ details.fold[open]>summary{border-bottom:1px solid var(--line)}
 .sheet{width:100%;max-width:440px;background:var(--surface,#fff);border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
 .sheetopt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-height:52px;padding:10px 14px;border:1px solid var(--border,#ddd);border-radius:12px;background:transparent;color:inherit;cursor:pointer;font:inherit}
 .sheetopt:hover,.sheetopt:focus-visible{border-color:var(--accent)}
+.sheet.wide{max-width:760px;max-height:88vh;overflow:auto}
 @media (min-width:701px){.sheetbg{align-items:center}.sheet{border-radius:16px}}
 .stickyf{position:sticky;top:52px;z-index:5}
 @keyframes flashbg{0%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:0 0 0 0 transparent}}
