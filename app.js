@@ -4,7 +4,7 @@ import { html, render, useState, useEffect, useMemo, useErrorBoundary } from "./
 try { const f = document.getElementById("gfonts"); if (f) f.media = "all"; } catch {}
 
 // Public settings only (no secrets).
-const CFG = { api: "https://hxnfvmhtrwrfdevcrqus.supabase.co/functions/v1/tracker/api", bot: "SyapBos_bot", version: "31" };
+const CFG = { api: "https://hxnfvmhtrwrfdevcrqus.supabase.co/functions/v1/tracker/api", bot: "SyapBos_bot", version: "32" };
 const TG_HASH = (() => { try { return new URLSearchParams(location.hash.slice(1)).get("tgWebAppData") || ""; } catch { return ""; } })();
 const tga = () => (window.Telegram && window.Telegram.WebApp) || null;
 // Inside Telegram the in-app browser ignores <a download>. Use Telegram's own download (Bot API 8.0+),
@@ -455,6 +455,33 @@ function Health({ h, t, L, act }) {
   </section>`;
 }
 
+Object.assign(T.id, {
+  pkOpen: "Pilih banyak tugas (edit, setujui, hapus)", pkTitle: "Aksi massal", pkN: (a, b) => `${a} dipilih dari ${b}`, pkAll: (n) => `Pilih semua (${n})`, pkClose: "Selesai memilih", pkCnt: (n) => `${n} tugas`, pkLv: (n) => n ? `cek ${n} level` : "tanpa cek", pkSel: (n) => `${n} dipilih`,
+  pkMore: "Pilih, kembalikan, edit", pkRet: "Kembalikan", pkEdit: "Ubah", pkDel: "Hapus", pkOne: "Ubah judul, level cek, atau hapus", pkRes: (ok, f) => `${ok} berhasil${f ? `, ${f} tidak diproses:` : ""}${f ? "" : "."}`,
+  pkEditT: (n) => `Ubah ${n} tugas`, pkEditH: "Isi hanya yang ingin diubah. Sisanya tetap.", pkEditQ: (n) => `Terapkan perubahan ke ${n} tugas?`, pkKeep: "Tidak diubah", pkDl: "Tanggal deadline", pkDate: "Ganti ke satu tanggal", pkShift: "Geser hari kerja", pkDays: "Jumlah hari kerja", pkLater: "Mundur", pkEarlier: "Maju",
+  pkTime: "Jam deadline", pkTimeH: "Kosong = jam tetap", pkFrom: "Ganti PIC dari", pkTo: "Menjadi", pkLevels: "Level cek", pkLvO: ["0 · tanpa cek", "1 · atasan langsung", "2 · sampai Spv", "3 · sampai Mgr"], pkFind: "Cari teks di judul", pkRepl: "Ganti dengan",
+  pkRetT: (n) => `Kembalikan ${n} tugas`, pkDelT: (n) => `Hapus ${n} tugas`, pkDelH: "Bisa dipulihkan selama 90 hari dari \"Tugas terhapus\" di bawah daftar ini. PIC mendapat satu pesan ringkas.", pkUndH: "Done dibatalkan dan tugas dihitung terlambat.", pkWhy: "Alasan (wajib)", extNoAll: (n) => `Tolak semua (${n})`,
+  trT: "Tugas terhapus", trBy: (n, a) => `Dihapus ${n}, ${a}`, trRe: "Pulihkan", trOk: "Tugas dipulihkan.",
+  moT: "Monitoring tugas", moRe: "Periksa lagi", moH: (n, h) => `${n} tugas terbuka diperiksa pukul ${h}. Ringkasan dikirim ke Telegram Anda setiap hari kerja 08.15.`, moS: { high: "Perlu tindakan", mid: "Perlu dicek", low: "Info" }, moOk: "Tidak ada yang perlu ditindak.", moIgn: (n) => `${n} temuan diabaikan.`, moShow: "Tampilkan lagi",
+  moNew: (n) => `${n} baru sejak pemeriksaan terakhir`, moPick: (n) => `Tindak ${n} tugas`, moOnce: (n) => `Jadikan Sekali (${n})`, moOff: (n) => `Matikan jadwal (${n})`, moOnceQ: (n) => `Ubah ${n} jadwal berulang menjadi tugas sekali di tanggal mulainya?`, moOffQ: (n) => `Matikan ${n} jadwal berulang? Tugas yang sudah dibuat tetap ada.`, moIgnA: "Abaikan semua", moIgn1: "Abaikan", moIgnQ: (n) => `Abaikan ${n} temuan ini?`,
+  moL: { dup: "Dobel persis", rep: "Judul dan periode sama, deadline beda", before: "Deadline sebelum periodenya selesai", period: "Bulan/tahun di judul tidak cocok", tpl: "Judul bertanggal tetapi berulang", order: "Pengecekan bentrok dengan pekerjaannya", leave: "PIC cuti di hari deadline", event: "Deadline bentrok dengan event PIC", clash: "Dua agenda berdekatan", off: "Deadline di hari libur", load: "Terlalu banyak deadline dalam 1 hari", over: "Terlambat", stale: "Cek tertahan", self: "Disetujui oleh PIC-nya sendiri", nolink: "PIC belum terhubung", nopic: "Tanpa PIC aktif", early: "Done jauh sebelum deadline", level: "Level cek tidak seragam" },
+  moD: { dup: "Judul, deadline dan PIC sama. Yang dipilih hanya salinannya; tugas pertama tetap.", rep: "Kemungkinan salah ketik bulan di salah satu judul.", before: "Laporan \"s.d.\" suatu tanggal diminta selesai sebelum tanggal itu.", period: "Selisih judul dan deadline lebih dari 1 bulan (atau 21 hari untuk judul bertanggal).", tpl: "Akan muncul terus setiap minggu atau bulan dengan judul yang sama.", order: "Tugas \"Cek …\" jatuh tempo sebelum atau bersamaan dengan pekerjaan yang dicek.", leave: "Pindahkan PIC atau deadline.", event: "PIC punya event di hari yang sama, misalnya stock opname.", clash: "Orang yang sama, selisih kurang dari 1 jam.", off: "Pindahkan ke hari kerja.", load: "5 deadline atau lebih untuk satu orang di hari yang sama.", over: "Belum selesai dan sudah lewat deadline.", stale: "Menunggu pemeriksa yang sama lebih dari 1 hari kerja. Tanggal = sejak kapan.", self: "Tugas atau perpanjangan deadline disetujui orang yang mengerjakannya (35 hari terakhir).", nolink: "Deadline 7 hari ke depan, PIC belum menerima pengingat.", nopic: "Tidak ada orang aktif yang mengerjakan.", early: "Done lebih dari 7 hari sebelum deadline (14 hari terakhir).", level: "Jenis tugas sama, jumlah cek berbeda." },
+});
+Object.assign(T.en, {
+  pkOpen: "Select many tasks (edit, approve, delete)", pkTitle: "Bulk actions", pkN: (a, b) => `${a} selected of ${b}`, pkAll: (n) => `Select all (${n})`, pkClose: "Done selecting", pkCnt: (n) => `${n} tasks`, pkLv: (n) => n ? `${n} check level${n > 1 ? "s" : ""}` : "no check", pkSel: (n) => `${n} selected`,
+  pkMore: "Select, return, edit", pkRet: "Return", pkEdit: "Edit", pkDel: "Delete", pkOne: "Change title, check levels, or delete", pkRes: (ok, f) => `${ok} done${f ? `, ${f} not processed:` : "."}`,
+  pkEditT: (n) => `Edit ${n} tasks`, pkEditH: "Fill in only what should change. The rest stays.", pkEditQ: (n) => `Apply the changes to ${n} tasks?`, pkKeep: "No change", pkDl: "Deadline date", pkDate: "Set one date", pkShift: "Move by working days", pkDays: "Working days", pkLater: "Later", pkEarlier: "Earlier",
+  pkTime: "Deadline time", pkTimeH: "Empty = keep the time", pkFrom: "Replace assignee", pkTo: "With", pkLevels: "Check levels", pkLvO: ["0 · no check", "1 · direct superior", "2 · up to Spv", "3 · up to Mgr"], pkFind: "Find text in title", pkRepl: "Replace with",
+  pkRetT: (n) => `Return ${n} tasks`, pkDelT: (n) => `Delete ${n} tasks`, pkDelH: "Can be restored for 90 days from \"Deleted tasks\" below this list. Assignees get one short message.", pkUndH: "The Done is voided and the task counts as late.", pkWhy: "Reason (required)", extNoAll: (n) => `Decline all (${n})`,
+  trT: "Deleted tasks", trBy: (n, a) => `Deleted by ${n}, ${a}`, trRe: "Restore", trOk: "Task restored.",
+  moT: "Task monitoring", moRe: "Check again", moH: (n, h) => `${n} open tasks checked at ${h}. A summary goes to your Telegram every working day at 08:15.`, moS: { high: "Needs action", mid: "Needs a look", low: "Info" }, moOk: "Nothing needs action.", moIgn: (n) => `${n} findings ignored.`, moShow: "Show again",
+  moNew: (n) => `${n} new since the last check`, moPick: (n) => `Act on ${n} tasks`, moOnce: (n) => `Make one-off (${n})`, moOff: (n) => `Switch off (${n})`, moOnceQ: (n) => `Turn ${n} repeating schedules into one-off tasks on their start date?`, moOffQ: (n) => `Switch off ${n} repeating schedules? Tasks already created stay.`, moIgnA: "Ignore all", moIgn1: "Ignore", moIgnQ: (n) => `Ignore these ${n} findings?`,
+  moL: { dup: "Exact duplicates", rep: "Same title and period, different deadline", before: "Deadline before the period ends", period: "Month/year in the title does not fit", tpl: "Dated title but repeating", order: "Check clashes with its work", leave: "Assignee on leave on the due date", event: "Due on the same day as an event", clash: "Two agenda items close together", off: "Deadline on a day off", load: "Too many deadlines in one day", over: "Overdue", stale: "Check stuck", self: "Approved by its own assignee", nolink: "Assignee not connected", nopic: "No active assignee", early: "Done long before the deadline", level: "Uneven check levels" },
+  moD: { dup: "Same title, deadline and assignee. Only the copies are selected; the first task stays.", rep: "Probably a wrong month in one of the titles.", before: "A report \"up to\" a date is due before that date.", period: "Title and deadline are more than 1 month apart (or 21 days for dated titles).", tpl: "Will come back every week or month with the same title.", order: "The \"Cek …\" task is due before or together with the work it checks.", leave: "Move the assignee or the deadline.", event: "The assignee has an event that day, such as a stock count.", clash: "Same person, less than 1 hour apart.", off: "Move it to a working day.", load: "5 or more deadlines for one person on the same day.", over: "Not finished and past the deadline.", stale: "Waiting for the same checker over 1 working day. Date = since when.", self: "A task or extension approved by the person doing it (last 35 days).", nolink: "Due within 7 days, assignee gets no reminders.", nopic: "Nobody active is on it.", early: "Done over 7 days before the deadline (last 14 days).", level: "Same kind of task, different number of checks." },
+});
+Object.assign(T.id.errs, { title: "Judul kosong atau lebih dari 120 karakter.", levels: "Level cek melebihi jumlah atasan PIC.", no_match: "Teks yang dicari tidak ada di judul.", self_remove: "Hanya Acct Mgr yang bisa melepas Anda dari tugas Anda sendiri.", "nothing to change": "Tidak ada yang berubah.", server: "Kesalahan server." });
+Object.assign(T.en.errs, { title: "Title is empty or longer than 120 characters.", levels: "More check levels than the assignee has superiors.", no_match: "The text is not in the title.", self_remove: "Only the Acct Mgr can take you off your own task.", "nothing to change": "Nothing changed.", server: "Server error." });
+
 // ---------- app ----------
 function App() {
   const [L, setL] = useState(store.get("tt_lang") || "en");
@@ -464,6 +491,7 @@ function App() {
   const [d, setD] = useState(null);
   const [tab, setTab] = useState("dash"), [msub, setMsub] = useState("agenda");
   const [sel, setSel] = useState(null);
+  const [pk, setPk] = useState(null), [pkPre, setPkPre] = useState(null); // bulk picker: selected ids, and the preset it was opened with
   const [bulk, setBulk] = useState(null); // { group, ids: Set } while selecting
   const [msg, setMsg] = useState(null);
   const [maint, setMaint] = useState(null);
@@ -574,6 +602,9 @@ function App() {
   const jump = (id) => { const el = document.getElementById(id); if (!el) return; if (el.tagName === "DETAILS") el.open = true; el.scrollIntoView({ behavior: "smooth", block: "start" }); el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); };
   const task = d.tasks.find((x) => x.id === sel);
   const tgOff = !ppl[me.id]?.telegram;
+  // Open the bulk picker with these tasks already ticked (from the check board, monitoring or a task's detail).
+  const goPick = (ids) => { setQ(""); setFp(""); setFs(""); setRng("all"); setSel(null); setPk(new Set(ids)); setPkPre(ids); setTab("manage"); setMsub("tasks"); setTimeout(() => document.getElementById("picker")?.scrollIntoView({ block: "start" }), 80); };
+  const openTask = (id) => { setSel(id); if (innerWidth < 900) setTimeout(() => document.getElementById("detail")?.scrollIntoView({ behavior: "smooth" }), 50); };
   function goNew() { if (!me.admin) { setNewOpen(true); goManage("tasks", "newlead"); return; } goManage("tasks", "s-tasks"); }
   // One "＋" menu for everything that can be created; each person sees what their access level allows.
   const plusItems = [
@@ -613,11 +644,12 @@ function App() {
         ${me.admin && d.people.filter((p) => p.level >= 2 && p.level < 4 && !p.ready).length ? html`<div class="warn" role="status"><b>${t.notReadyDash(d.people.filter((p) => p.level >= 2 && p.level < 4 && !p.ready).map((p) => p.name).join(", "))}</b><button class="btn sm" onClick=${() => { setTab("set"); setGrp("team"); setTimeout(() => jump("s-people"), 120); }}>${t.openTeam}</button></div>` : null}
         ${tgOff ? html`<div class="warn"><b>${t.tgOff}</b><a class="btn p" style="display:inline-flex;align-items:center;text-decoration:none" href=${"https://t.me/" + CFG.bot}>${t.openBot}</a></div>` : null}
         ${extMine.length ? html`<section class="card flush" id="extwait"><div class="ghead"><h2 style="font-size:15px">${t.extWait}</h2><span class="small muted">${extMine.length}</span></div>
+          ${extMine.length > 1 ? html`<div class="btns" style="padding:0 16px 8px">${[[true, t.cbAll(extMine.length)], [false, t.extNoAll(extMine.length)]].map(([y, l]) => html`<button class=${"btn sm" + (y ? " p" : "")} onClick=${async () => { if (!(await ask(l + "?"))) return; const j = await act("task.ext.bulk", { ids: extMine.map((x) => x.id), ok: y }); if (j) setMsg({ ok: !j.result?.failed?.length, text: t.pkRes(j.result?.ok ?? 0, j.result?.failed?.length ?? 0) }); }}>${l}</button>`)}</div>` : null}
           ${extMine.map((r) => { const x = d.tasks.find((y) => y.id === r.task_id); return html`<div class="row" style="cursor:default;flex-wrap:wrap"><span class="grow"><b>${x ? x.title : "?"}</b><span class="small muted">${name(r.person_id)} · ${x ? fmt(x.activeDue, L) : ""} → <b>${fmt(r.new_due, L)}</b></span><span class="small">${r.reason}</span></span>
             <span class="btns"><button class="btn sm p" onClick=${() => act("task.ext.decide", { id: r.id, ok: true }, t.extApproved)}>${t.extOk}</button><button class="btn sm" onClick=${() => act("task.ext.decide", { id: r.id, ok: false }, t.extRejected)}>${t.extNo}</button></span></div>`; })}</section>` : null}
         ${d.meetings.some((m) => m.ops.length) ? html`<section class="card flush" id="g-meet"><div class="ghead"><h2 style="font-size:15px">${t.mMeet}</h2><span class="small muted">${mWait}</span></div>
           ${d.meetings.filter((m) => m.ops.length).map((m) => html`<div class="row" onClick=${() => goManage("agenda", "mt-" + m.id)}><span class="grow"><b>${m.topic}</b><span class="small muted">${t.by} ${name(m.proposer)} · ${fmt(m.when_at, L)}</span></span><span class="small muted">›</span></div>`)}</section>` : null}
-        ${gCheck.length > 1 ? html`<${CheckBoard} list=${gCheck} all=${d.tasks} t=${t} L=${L} name=${name} act=${act} setMsg=${setMsg} />` : null}
+        ${gCheck.length > 1 ? html`<${CheckBoard} list=${gCheck} all=${d.tasks} t=${t} L=${L} name=${name} act=${act} setMsg=${setMsg} goPick=${goPick} />` : null}
         <${Group} id=${gCheck.length > 1 ? "g-mine2" : "g-mine"} title=${t.gMine} list=${gCheck.length > 1 ? gMine.filter((x) => !x.can.check) : gMine} />
         ${me.level > 1 ? html`<${Group} id="g-teamover" title=${t.gTeamOver} color="var(--danger)" list=${gTeamOver} fold=${true} />` : null}
         ${me.level > 1 ? html`<${Group} id="g-teamtoday" title=${t.gTeamToday} list=${gTeamToday} fold=${true} />` : null}
@@ -631,18 +663,21 @@ function App() {
       ${tab === "manage" && msub === "rem" ? html`<${Reminders} want=${want} d=${d} t=${t} L=${L} name=${name} act=${act} />` : null}
       ${tab === "manage" && msub === "cal" ? html`<${CalView} d=${d} t=${t} L=${L} tasks=${scope.filter((x) => open(x) || x.status === "done")} />` : null}
       ${tab === "manage" && msub === "tasks" ? (() => { const qq = q.trim().toLowerCase(); const lim = rng === "7d" ? Date.now() + 7 * 864e5 : rng === "1m" ? Date.now() + 31 * 864e5 : 0; const fl = d.tasks.filter((x) => (!qq || x.title.toLowerCase().includes(qq)) && (!fp || x.assignees.some((a) => a.person_id === fp)) && (!fs || x.status === fs) && (!lim || new Date(x.activeDue).getTime() <= lim));
-        return html`<section class="card stickyf" style="gap:8px"><div style="display:flex;gap:6px"><input class="inp" style="flex:1" type="search" placeholder=${t.srch} aria-label=${t.srch} value=${q} onInput=${(e) => setQ(e.target.value)} /><select class="inp rngsel" title=${t.rngLbl} aria-label=${t.rngLbl} value=${rng} onChange=${(e) => setRng(e.target.value)}>${[["all", t.rngAll], ["7d", "7D"], ["1m", "1M"]].map(([k, l]) => html`<option value=${k}>${l}</option>`)}</select></div>
+        return html`${pkPre ? null : html`<section class="card stickyf" style="gap:8px"><div style="display:flex;gap:6px"><input class="inp" style="flex:1" type="search" placeholder=${t.srch} aria-label=${t.srch} value=${q} onInput=${(e) => setQ(e.target.value)} /><select class="inp rngsel" title=${t.rngLbl} aria-label=${t.rngLbl} value=${rng} onChange=${(e) => setRng(e.target.value)}>${[["all", t.rngAll], ["7d", "7D"], ["1m", "1M"]].map(([k, l]) => html`<option value=${k}>${l}</option>`)}</select></div>
           <div class="fgrid"><${Sel} label=${t.fltPerson} value=${fp} onChange=${setFp} opts=${[{ v: "", l: t.fltPerson }].concat(d.people.slice().sort((a, b) => a.name.localeCompare(b.name)).map((p) => ({ v: p.id, l: p.name })))} /><${Sel} label=${t.fltStatus} value=${fs} onChange=${setFs} opts=${[{ v: "", l: t.fltStatus }].concat(["todo", "returned", "done", "checked"].map((k) => ({ v: k, l: t.st[k] })))} /></div>
-          ${qq || fp || fs || lim ? html`<span class="small muted">${t.found(fl.length)}${lim ? " · " + t.rngNote : ""}</span>` : null}</section>
-        ${me.level >= 2 && !fs
+          ${qq || fp || fs || lim ? html`<span class="small muted">${t.found(fl.length)}${lim ? " · " + t.rngNote : ""}</span>` : null}
+          ${!pk && me.level >= 2 ? html`<div><button class="btn sm p" onClick=${() => { setPkPre(null); setPk(new Set()); }}>☑ ${t.pkOpen}</button></div>` : null}</section>`}
+        ${pk ? html`<${BulkPicker} key=${pkPre ? pkPre.join() : "all"} list=${fl.filter((x) => x.status !== "checked")} preset=${pkPre} d=${d} t=${t} L=${L} name=${name} act=${act} setMsg=${setMsg} picked=${pk} setPicked=${setPk} close=${() => { setPk(null); setPkPre(null); }} />`
+          : me.level >= 2 && !fs
           // Jr Spv+ (Fer, 15 Dec 2026): one line per task and date; tap it to see who has not finished yet.
           ? html`<${Group} id="g-tk-open" title=${t.allTk} list=${fl.filter((x) => x.status !== "checked")} grouped=${true} cap=${400} />
                  <${Group} id="g-tk-closed" title=${t.closedTk} list=${fl.filter((x) => x.status === "checked")} grouped=${true} cap=${400} fold=${!qq && !fp} />`
           : ["todo", "returned", "done", "checked"].filter((k) => !fs || k === fs).map((k) => html`<${Group} id=${"g-st-" + k} title=${t.st[k]} list=${fl.filter((x) => x.status === k)} fold=${k === "checked" && !qq && !fp} />`)}`; })() : null}
-      ${tab === "manage" && msub === "tasks" && me.level >= 3 ? html`<${BulkEdit} d=${d} t=${t} L=${L} name=${name} act=${act} />` : null}
+      ${tab === "manage" && msub === "tasks" && me.level >= 3 && !pk ? html`<${Trash} t=${t} L=${L} name=${name} act=${act} setMsg=${setMsg} />` : null}
       ${tab === "manage" && msub === "tasks" && me.admin ? html`<${Settings} d=${d} t=${t} L=${L} act=${act} posName=${posName} name=${name} grp="tasks" setGrp=${() => {}} only=${true} />` : null}
       ${tab === "pw" ? html`<${PwForm} d=${d} t=${t} back=${() => setTab("set")} reload=${load} />` : null}
       ${tab === "privacy" && d.consentMode !== "off" ? html`<${Privacy} d=${d} t=${t} L=${L} act=${act} back=${() => setTab("set")} />` : null}
+      ${tab === "report" && me.level >= 4 ? html`<${Monitor} d=${d} t=${t} L=${L} name=${name} act=${act} setMsg=${setMsg} goPick=${goPick} openTask=${openTask} goAgenda=${() => goManage("agenda")} />` : null}
       ${tab === "report" ? html`<${Kpi} d=${d} t=${t} name=${name} posName=${posName} ppl=${ppl} />` : null}
       ${tab === "set" ? html`<section class="card"><h2 style="font-size:16px">${t.meTitle}</h2>
         <div class="fgrid"><label class="f">${t.theme}<select class="inp" aria-label=${t.theme} value=${theme} onChange=${(e) => setPrefs(L, e.target.value)}>${TKEYS.map((k) => html`<option value=${k}>${THEMES[k].n[L === "id" ? 0 : 1]}</option>`)}</select></label>
@@ -651,10 +686,10 @@ function App() {
       ${tab === "set" && me.admin ? html`<${Settings} d=${d} t=${t} L=${L} act=${act} posName=${posName} name=${name} grp=${grp === "tasks" ? "team" : grp} setGrp=${setGrp} />` : null}
     </main>
     <aside class="side">
-      ${task ? html`<${Detail} x=${task} t=${t} L=${L} name=${name} act=${act} close=${() => setSel(null)} me=${me} fds=${d.admin ? d.admin.falseDones : null} ext=${(d.extReqs || []).filter((r) => r.task_id === task.id)} />` : null}
+      ${task ? html`<${Detail} x=${task} t=${t} L=${L} name=${name} act=${act} close=${() => setSel(null)} me=${me} fds=${d.admin ? d.admin.falseDones : null} ext=${(d.extReqs || []).filter((r) => r.task_id === task.id)} />${(task.can.edit || task.can.del) && me.level >= 2 ? html`<button class="btn" onClick=${() => goPick([task.id])}>${t.pkOne}</button>` : null}` : null}
     </aside>
   </div>
-  ${tab !== "set" ? html`<button class="fab" onClick=${() => setPlus(true)} aria-label=${t.plNew}><span aria-hidden="true">＋</span> ${t.plNew}</button>` : null}
+  ${tab !== "set" && tab !== "report" && !(tab === "manage" && msub === "tasks" && pk && pk.size) ? html`<button class="fab" onClick=${() => setPlus(true)} aria-label=${t.plNew}><span aria-hidden="true">＋</span> ${t.plNew}</button>` : null}
   ${plus ? html`<div class="sheetbg" onClick=${() => setPlus(false)}><div class="sheet" role="dialog" aria-label=${t.plNew} onClick=${(e) => e.stopPropagation()}>
     <h2 style="font-size:16px;margin:0">${t.plNew}</h2>
     ${plusItems.map(([k, l, h]) => html`<button class="sheetopt" onClick=${() => pick(k)}><b>${l}</b><span class="small muted">${h}</span></button>`)}
@@ -861,6 +896,9 @@ function EventForm({ d, t, L, act, ev, done, posName }) {
 }
 
 /** Supervisors see per-outlet tasks as one line per task and day ("Rekon kas outlet · 22 outlet"), opened to list the outlets. */
+const KIND_RE = /\s+(?:sd\s+|s\.d\.?\s+)?(?:\d{1,2}\s+)?(?:januari|februari|maret|april|mei|juni|juli|agustus|september|oktober|november|desember)(?:\s+\d{4})?\s*$/i;
+/** Kind of task: the title without the unit and without the period at the end ("Posting Bank sd 3 Januari 2027" -> "Posting Bank"). Same rule as kindOf() in monitor.ts. */
+const kindOf = (x) => { const b = baseTitle(x); return b.replace(KIND_RE, "").replace(/\s+\d{4}$/, "").replace(/\s+/g, " ").trim() || b; };
 const baseTitle = (x) => x.unit && x.title.endsWith(" · " + x.unit) ? x.title.slice(0, -(3 + x.unit.length)) : x.title;
 function anchorFor(freq, start, wd, dom) {
   if (!start || (freq !== "w" && freq !== "m" && freq !== "weekly" && freq !== "monthly")) return start;
@@ -877,10 +915,10 @@ const WDAYS = [1, 2, 3, 4, 5, 6, 0];
 
 // "Waiting for my check", approve in bulk by task or by person. Only tasks the PIC already marked Done can be approved here;
 // open tasks of the same kind are only counted ("belum Done"). Each approval is still validated by the server.
-function CheckBoard({ list, all, t, L, name, act, setMsg }) {
+function CheckBoard({ list, all, t, L, name, act, setMsg, goPick }) {
   const [by, setBy] = useState("task"), [openK, setOpenK] = useState(null);
   const open2 = (x) => x.status === "todo" || x.status === "returned";
-  const keyOf = (x) => by === "task" ? baseTitle(x) : (x.assignees[0] ? x.assignees[0].person_id : "?");
+  const keyOf = (x) => by === "task" ? kindOf(x) : (x.assignees[0] ? x.assignees[0].person_id : "?");
   const labelOf = (k, x) => by === "task" ? k : name(k);
   const gs = new Map();
   for (const x of list) { const k = keyOf(x); if (!gs.has(k)) gs.set(k, { k, label: labelOf(k, x), items: [] }); gs.get(k).items.push(x); }
@@ -900,35 +938,121 @@ function CheckBoard({ list, all, t, L, name, act, setMsg }) {
     ${groups.map((g) => { const np = pend(g), o = openK === g.k; return html`<div class="row" style="cursor:default;flex-wrap:wrap;align-items:center;gap:8px">
       <button class="grow" style="all:unset;cursor:pointer;flex:1;min-width:0" aria-expanded=${o} onClick=${() => setOpenK(o ? null : g.k)}><b>${g.label}</b><span class="small muted"> · ${g.items.length}${np ? ` · ${t.cbPend(np)}` : ""}</span></button>
       <button class="btn sm p" onClick=${async () => { if (await ask(t.bCheckQ(g.items.length))) run(g.items.map((x) => x.id)); }}>${t.cbOk(g.items.length)}</button>
-      ${o ? html`<div style="flex-basis:100%;display:flex;flex-direction:column;gap:4px">${g.items.slice().sort((a, b) => new Date(a.activeDue) - new Date(b.activeDue)).map((x) => html`<div class="small" style="display:flex;justify-content:space-between;gap:8px"><span>${by === "task" ? name(x.assignees[0]?.person_id) : baseTitle(x)}${x.unit ? " · " + x.unit : ""}</span><span class="muted">${fmtD(wibDate(x.activeDue), L)}</span></div>`)}</div>` : null}</div>`; })}
-    ${groups.length > 1 ? html`<div style="padding:8px 16px"><button class="btn sm" onClick=${async () => { if (await ask(t.bCheckQ(list.length))) run(list.map((x) => x.id)); }}>${t.cbAll(list.length)}</button></div>` : null}</section>`;
+      ${o ? html`<div style="flex-basis:100%;display:flex;flex-direction:column;gap:4px">${g.items.slice().sort((a, b) => new Date(a.activeDue) - new Date(b.activeDue)).map((x) => html`<div class="small" style="display:flex;justify-content:space-between;gap:8px"><span>${by === "task" ? (baseTitle(x) !== g.k ? baseTitle(x) + " · " : "") + name(x.assignees[0]?.person_id) : baseTitle(x)}${x.unit ? " · " + x.unit : ""}</span><span class="muted">${fmtD(wibDate(x.activeDue), L)}</span></div>`)}</div>` : null}</div>`; })}
+    <div class="btns" style="padding:8px 16px">${groups.length > 1 ? html`<button class="btn sm p" onClick=${async () => { if (await ask(t.bCheckQ(list.length))) run(list.map((x) => x.id)); }}>${t.cbAll(list.length)}</button>` : null}<button class="btn sm" onClick=${() => goPick(list.map((x) => x.id))}>☑ ${t.pkMore}</button></div></section>`;
 }
 
-// Edit many open tasks of the same kind at once: add or remove a person, or move the deadline. Each task is checked by the server.
-function BulkEdit({ d, t, L, name, act }) {
-  const open2 = (x) => (x.status === "todo" || x.status === "returned") && x.can.edit;
-  const kinds = new Map();
-  for (const x of d.tasks) if (open2(x)) { const k = baseTitle(x); if (!kinds.has(k)) kinds.set(k, []); kinds.get(k).push(x); }
-  const [k, setK] = useState(""), [add, setAdd] = useState(""), [rem, setRem] = useState(""), [date, setDate] = useState("");
-  if (!kinds.size) return null;
-  const list = k ? kinds.get(k) || [] : [];
-  const inAll = [...new Set(list.flatMap((x) => x.assignees.map((a) => a.person_id)))];
-  const go = async () => {
-    if (!list.length || (!add && !rem && !date)) return;
-    const parts = [add ? `${t.beAdd}: ${name(add)}` : "", rem ? `${t.beRem}: ${name(rem)}` : "", date ? `${t.beDate}: ${date}` : ""].filter(Boolean).join(", ");
-    if (!(await ask(`${k} (${list.length}): ${parts}?`))) return;
-    const j = await act("task.bulkedit", { ids: list.map((x) => x.id), add: add || undefined, remove: rem || undefined, date: date || undefined });
-    if (j) { const r = j.result || {}; setAdd(""); setRem(""); setDate(""); alert(t.bRes(r.ok ?? 0, r.failed?.length ?? 0)); }
-  };
-  return html`<details class="card" id="bulkedit"><summary style="cursor:pointer"><b>${t.beTitle}</b></summary>
-    <p class="small muted" style="margin:6px 0">${t.beHint}</p>
-    <div class="fgrid">
-      <${Sel} label=${t.beTask} value=${k} onChange=${(v) => { setK(v); setRem(""); }} opts=${[{ v: "", l: t.beTask }].concat([...kinds.keys()].sort().map((x) => ({ v: x, l: `${x} (${kinds.get(x).length})` })))} />
-      <${Sel} label=${t.beAdd} value=${add} onChange=${setAdd} opts=${[{ v: "", l: t.beAdd }].concat(d.people.filter((p) => p.id !== d.me.id).sort((a, b) => a.name.localeCompare(b.name)).map((p) => ({ v: p.id, l: p.name })))} />
-      <${Sel} label=${t.beRem} value=${rem} onChange=${setRem} opts=${[{ v: "", l: t.beRem }].concat(inAll.map((id) => ({ v: id, l: name(id) })))} />
-      <${Field} label=${t.beDate}><input class="inp" type="date" value=${date} onInput=${(e) => setDate(e.target.value)} /><//>
-    </div>
-    <div><button class="btn p" disabled=${!list.length || (!add && !rem && !date)} onClick=${go}>${t.beGo(list.length)}</button></div></details>`;
+// Bulk actions for approvers: pick any tasks (by filter, by kind or one by one), then approve, return, finish, edit or delete them
+// in one go. Every task is still checked by the server; the ones that fail are reported with the reason.
+const errText = (t, e) => t.errs[e] || e;
+async function runTasks(act, t, setMsg, body, ids) {
+  let ok = 0; const errs = {}; let failed = 0;
+  for (let i = 0; i < ids.length; i += 100) {
+    const j = await act("task.bulk", { ...body, ids: ids.slice(i, i + 100) });
+    if (!j) { if (!ok && !failed) return false; failed += ids.length - i; break; }
+    ok += j.result?.ok ?? 0;
+    for (const f of j.result?.failed || []) { failed++; errs[f.err] = (errs[f.err] || 0) + 1; }
+  }
+  setMsg({ ok: !failed, text: `${t.pkRes(ok, failed)}${failed ? " " + Object.entries(errs).slice(0, 3).map(([e, n]) => `${n}× ${errText(t, e)}`).join(" ") : ""}` });
+  return true;
+}
+function BulkPicker({ list, d, t, L, name, act, setMsg, picked, setPicked, close, preset }) {
+  const [openK, setOpenK] = useState(null), [sheet, setSheet] = useState(null);
+  const E0 = { dm: "", date: "", shift: "1", dir: "1", time: "", from: "", to: "", add: "", remove: "", levels: "", find: "", repl: "", note: "", kind: "fix" };
+  const [f, setF] = useState(E0), up = (k) => (v) => setF((o) => ({ ...o, [k]: v }));
+  const can = (x) => x.can && (x.can.done || x.can.check || x.can.edit || x.can.del);
+  const base = preset ? d.tasks.filter((x) => picked.has(x.id) || (preset || []).includes(x.id)) : list;
+  const rows = base.filter((x) => can(x)).sort((a, b) => new Date(a.activeDue) - new Date(b.activeDue));
+  const gs = new Map(); for (const x of rows) { const k = kindOf(x); if (!gs.has(k)) gs.set(k, []); gs.get(k).push(x); }
+  const groups = [...gs.entries()].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+  const sel = d.tasks.filter((x) => picked.has(x.id) && can(x));
+  const of = (k) => sel.filter((x) => x.can[k]).map((x) => x.id);
+  const A = { check: of("check"), done: of("done"), edit: of("edit"), del: of("del") };
+  const set = (ids, on) => { const n = new Set(picked); for (const id of ids) on ? n.add(id) : n.delete(id); setPicked(n); };
+  const allOn = rows.length > 0 && rows.every((x) => picked.has(x.id));
+  const go = async (body, ids) => { if (await runTasks(act, t, setMsg, body, ids)) { setSheet(null); setF(E0); setPicked(new Set()); if (preset) close(); } };
+  const pics = [...new Set(sel.filter((x) => x.can.edit).flatMap((x) => x.assignees.map((a) => a.person_id)))].sort((a, b) => name(a).localeCompare(name(b)));
+  const ppl = d.people.slice().sort((a, b) => a.name.localeCompare(b.name)).map((p) => ({ v: p.id, l: p.name }));
+  const edit = () => { const e = {};
+    if (f.dm === "date" && f.date) e.date = f.date; if (f.dm === "shift" && Number(f.shift)) e.shift = Number(f.shift) * Number(f.dir); if (f.time) e.time = f.time;
+    if (f.from && f.to) { e.from = f.from; e.to = f.to; } if (f.add) e.add = f.add; if (f.remove) e.remove = f.remove; if (f.levels !== "") e.levels = Number(f.levels); if (f.find) { e.find = f.find; e.repl = f.repl; } return e; };
+  const e = edit(), nE = Object.keys(e).length;
+  const box = (ids, label) => { const n = ids.filter((id) => picked.has(id)).length; return html`<input type="checkbox" aria-label=${label} checked=${n === ids.length && n > 0} ref=${(el) => { if (el) el.indeterminate = n > 0 && n < ids.length; }} onChange=${() => set(ids, n < ids.length)} />`; };
+  return html`<section class="card flush" id="picker" style="scroll-margin-top:76px"><div class="ghead"><h2 style="font-size:15px">${t.pkTitle}</h2><span class="small muted">${t.pkN(sel.length, rows.length)}</span></div>
+    <div class="btns" style="padding:0 16px 8px"><button class="btn sm" onClick=${() => set(rows.map((x) => x.id), !allOn)}>${allOn ? t.bNone : t.pkAll(rows.length)}</button>
+      <button class="btn sm" onClick=${close}>${t.pkClose}</button></div>
+    ${!rows.length ? html`<div class="row subtle" style="cursor:default">${t.none}</div>` : null}
+    ${groups.map(([k, xs]) => { const o = openK === k || groups.length === 1; const pl = [...new Set(xs.flatMap((x) => x.assignees.map((a) => a.person_id)))];
+      return html`<div key=${"pk" + k}><div class="row pkrow" style="cursor:default">${box(xs.map((x) => x.id), k)}
+        <button class="grow" style="all:unset;cursor:pointer;flex:1;min-width:0" aria-expanded=${o} onClick=${() => setOpenK(o ? "" : k)}><b>${k}</b><span class="small muted"> · ${t.pkCnt(xs.length)} · ${pl.slice(0, 3).map(name).join(", ")}${pl.length > 3 ? ` +${pl.length - 3}` : ""} ${o ? "▴" : "▾"}</span></button></div>
+        ${o ? xs.map((x) => html`<label key=${x.id} class="row pkrow sub">${box([x.id], x.title)}<span class="grow"><b>${x.title}</b><span class=${"small " + (isOpenTk(x) && new Date(x.activeDue) < new Date() ? "late" : "muted")}>${x.assignees.map((a) => name(a.person_id)).join(", ")} · ${fmt(x.activeDue, L)} · ${t.pkLv(x.levels)}</span></span><${Pill} k=${x.status}>${t.st[x.status]}<//></label>`) : null}</div>`; })}
+  </section>
+  ${sel.length ? html`<div class="pkbar" role="toolbar" aria-label=${t.pkTitle}><div class="pkin"><b class="small">${t.pkSel(sel.length)}</b><div class="btns">
+    ${A.check.length ? html`<button class="btn sm p" data-fx="stamp" onClick=${async () => { if (await ask(t.bCheckQ(A.check.length))) go({ op: "check" }, A.check); }}>✔️ ${t.bCheck} (${A.check.length})</button><button class="btn sm" onClick=${() => setSheet("return")}>↩️ ${t.pkRet} (${A.check.length})</button>` : null}
+    ${A.done.length ? html`<button class="btn sm p" onClick=${async () => { if (await ask(t.bDoneQ(A.done.length))) go({ op: "done" }, A.done); }}>✅ ${t.bDone} (${A.done.length})</button>` : null}
+    ${A.edit.length ? html`<button class="btn sm" onClick=${() => setSheet("edit")}>✏️ ${t.pkEdit} (${A.edit.length})</button>` : null}
+    ${A.del.length ? html`<button class="btn sm d" onClick=${() => setSheet("delete")}>🗑 ${t.pkDel} (${A.del.length})</button>` : null}
+  </div></div></div>` : null}
+  ${sheet ? html`<div class="sheetbg" onClick=${() => setSheet(null)}><div class="sheet wide" role="dialog" aria-label=${t.pkTitle} onClick=${(ev) => ev.stopPropagation()}>
+    ${sheet === "edit" ? html`<h2 style="font-size:16px;margin:0">${t.pkEditT(A.edit.length)}</h2><p class="small muted" style="margin:0">${t.pkEditH}</p>
+      <div class="fgrid">
+        <${Field} label=${t.pkDl}><${Sel} label=${t.pkDl} value=${f.dm} onChange=${up("dm")} opts=${[{ v: "", l: t.pkKeep }, { v: "date", l: t.pkDate }, { v: "shift", l: t.pkShift }]} /><//>
+        ${f.dm === "date" ? html`<${Field} label=${t.beDate}><input class="inp" type="date" value=${f.date} onInput=${(ev) => up("date")(ev.target.value)} /><//>` : null}
+        ${f.dm === "shift" ? html`<${Field} label=${t.pkDays}><div style="display:flex;gap:6px"><${Sel} label=${t.pkShift} value=${f.dir} onChange=${up("dir")} opts=${[{ v: "1", l: t.pkLater }, { v: "-1", l: t.pkEarlier }]} /><input class="inp" type="number" min="1" max="60" style="max-width:80px" aria-label=${t.pkDays} value=${f.shift} onInput=${(ev) => up("shift")(ev.target.value)} /></div><//>` : null}
+        <${Field} label=${t.pkTime} hint=${t.pkTimeH}><input class="inp" type="time" value=${f.time} onInput=${(ev) => up("time")(ev.target.value)} /><//>
+        <${Field} label=${t.pkFrom}><${Sel} label=${t.pkFrom} value=${f.from} onChange=${up("from")} opts=${[{ v: "", l: t.pkKeep }].concat(pics.map((p) => ({ v: p, l: name(p) })))} /><//>
+        ${f.from ? html`<${Field} label=${t.pkTo}><${Sel} label=${t.pkTo} value=${f.to} onChange=${up("to")} opts=${[{ v: "", l: "—" }].concat(ppl.filter((p) => p.v !== f.from))} /><//>` : null}
+        <${Field} label=${t.beAdd}><${Sel} label=${t.beAdd} value=${f.add} onChange=${up("add")} opts=${[{ v: "", l: t.pkKeep }].concat(ppl)} /><//>
+        <${Field} label=${t.beRem}><${Sel} label=${t.beRem} value=${f.remove} onChange=${up("remove")} opts=${[{ v: "", l: t.pkKeep }].concat(pics.map((p) => ({ v: p, l: name(p) })))} /><//>
+        <${Field} label=${t.pkLevels}><${Sel} label=${t.pkLevels} value=${f.levels} onChange=${up("levels")} opts=${[{ v: "", l: t.pkKeep }].concat([0, 1, 2, 3].map((n) => ({ v: String(n), l: t.pkLvO[n] })))} /><//>
+        <${Field} label=${t.pkFind}><input class="inp" value=${f.find} placeholder="2026" onInput=${(ev) => up("find")(ev.target.value)} /><//>
+        ${f.find ? html`<${Field} label=${t.pkRepl}><input class="inp" value=${f.repl} placeholder="2027" onInput=${(ev) => up("repl")(ev.target.value)} /><//>` : null}
+        <${Field} label=${t.note}><input class="inp" value=${f.note} placeholder=${t.opt} onInput=${(ev) => up("note")(ev.target.value)} /><//>
+      </div>
+      <div class="btns"><button class="btn p" disabled=${!nE} onClick=${async () => { if (await ask(t.pkEditQ(A.edit.length))) go({ op: "edit", edit: e, note: f.note }, A.edit); }}>${t.beGo(A.edit.length)}</button><button class="btn" onClick=${() => setSheet(null)}>${t.cancel}</button></div>`
+    : html`<h2 style="font-size:16px;margin:0">${sheet === "return" ? t.pkRetT(A.check.length) : t.pkDelT(A.del.length)}</h2>
+      ${sheet === "delete" ? html`<p class="small muted" style="margin:0">${t.pkDelH}</p>` : html`<div class="seg2">${[["fix", t.giveBack], ["undone", t.undone]].map(([k, l]) => html`<button class=${"chip" + (f.kind === k ? " on" : "")} aria-pressed=${f.kind === k} onClick=${() => up("kind")(k)}>${l}</button>`)}</div>${f.kind === "undone" ? html`<p class="small late" style="margin:0">${t.pkUndH}</p>` : null}`}
+      <${Field} label=${t.pkWhy}><input class="inp" value=${f.note} onInput=${(ev) => up("note")(ev.target.value)} /><//>
+      <div class="btns"><button class=${"btn " + (sheet === "delete" ? "d" : "p")} disabled=${!f.note.trim()} onClick=${() => sheet === "delete" ? go({ op: "delete", note: f.note }, A.del) : go({ op: "return", kind: f.kind, note: f.note }, A.check)}>${sheet === "delete" ? `${t.pkDel} (${A.del.length})` : `${t.pkRet} (${A.check.length})`}</button><button class="btn" onClick=${() => setSheet(null)}>${t.cancel}</button></div>`}
+  </div></div>` : null}`;
+}
+
+/** Deleted tasks (kept 90 days), with restore. Loaded only when opened. */
+function Trash({ t, L, name, act, setMsg }) {
+  const [l, setL2] = useState(null);
+  const load = async () => { try { setL2((await call("task.trash")).items); } catch { setL2([]); } };
+  return html`<details class="card flush fold" onToggle=${(e) => { if (e.currentTarget.open) load(); }}><summary class="ghead" style="cursor:pointer;list-style:none"><h2 style="font-size:15px">${t.trT}</h2><span class="small muted">${l ? l.length : ""} ▾</span></summary>
+    ${l && !l.length ? html`<div class="row subtle" style="cursor:default">${t.none}</div>` : null}
+    ${(l || []).map((x) => html`<div key=${x.id} class="row" style="cursor:default"><span class="grow"><b>${x.title}</b><span class="small muted">${(x.who || []).map(name).join(", ")} · ${fmt(x.due_at, L)}</span><span class="small muted">${t.trBy(name(x.deleted_by), fmt(x.deleted_at, L))}: ${x.reason}</span></span>
+      <button class="btn sm" onClick=${async () => { const j = await act("task.restore", { ids: [x.id] }); if (j) { setMsg({ ok: !!j.result?.ok, text: j.result?.ok ? t.trOk : errText(t, j.result?.failed?.[0]?.err) }); load(); } }}>${t.trRe}</button></div>`)}</details>`;
+}
+
+// ---------- daily monitoring (Acct Mgr only) ----------
+function Monitor({ d, t, L, name, act, setMsg, goPick, openTask, goAgenda }) {
+  const [m, setM] = useState(null), [err, setErr] = useState(false);
+  const load = async (a = "monitor.get", b) => { setErr(false); try { setM(await call(a, b)); } catch { setErr(true); } };
+  useEffect(() => { load(); }, []);
+  const have = new Set(d.tasks.map((x) => x.id));
+  const tplDo = async (op, ids) => { if (!(await ask(op === "once" ? t.moOnceQ(ids.length) : t.moOffQ(ids.length)))) return; const j = await act("template.bulk", { op, ids }); if (j) { setMsg({ ok: !j.result?.failed?.length, text: t.pkRes(j.result?.ok ?? 0, j.result?.failed?.length ?? 0) }); load(); } };
+  if (err) return html`<section class="card"><h2 style="font-size:16px">${t.moT}</h2><p class="err" role="alert">${t.errLoad}</p><div><button class="btn sm" onClick=${() => load()}>${t.retry}</button></div></section>`;
+  if (!m) return html`<section class="card"><h2 style="font-size:16px">${t.moT}</h2><p class="small muted" style="margin:0">${t.loading}</p></section>`;
+  const cnt = (s2) => m.flags.filter((f) => f.sev === s2).reduce((a, f) => a + f.total, 0);
+  return html`<section class="card" id="monitor"><div class="kv" style="align-items:center"><h2 style="font-size:16px">${t.moT}</h2><button class="btn sm" onClick=${() => load()}>↻ ${t.moRe}</button></div>
+      <p class="small muted" style="margin:0">${t.moH(m.tasks, hm(m.at, L))}</p>
+      <div class="metrics">${[["high", "var(--danger)"], ["mid", ""], ["low", ""]].map(([k, c]) => html`<div class="metric"><span class="small muted">${t.moS[k]}</span><b style=${c && cnt(k) ? "color:" + c : ""}>${cnt(k)}</b></div>`)}</div>
+      ${!m.flags.length ? html`<p class="ok" style="margin:0">${t.moOk}</p>` : null}
+      ${m.ignored ? html`<div class="small muted">${t.moIgn(m.ignored)} <button class="btn sm" onClick=${() => load("monitor.reset")}>${t.moShow}</button></div>` : null}</section>
+    ${m.flags.map((f) => { const ids = [...new Set(f.items.flatMap((i) => i.pick))].filter((x) => have.has(x)), tp = f.items.map((i) => i.tpl).filter(Boolean);
+      return html`<details key=${"mo" + f.code} class="card flush fold"><summary class="ghead" style="cursor:pointer;list-style:none"><span><h3 style=${"font-size:14px;margin:0;" + (f.sev === "high" ? "color:var(--danger)" : "")}>${t.moL[f.code] || f.code}</h3>${f.fresh ? html`<span class="small muted">${t.moNew(f.fresh)}</span>` : null}</span><span class="small muted">${f.total} ▾</span></summary>
+        <p class="small muted" style="margin:0;padding:0 16px 8px">${t.moD[f.code]}</p>
+        <div class="btns" style="padding:0 16px 8px">${ids.length ? html`<button class="btn sm p" onClick=${() => goPick(ids)}>☑ ${t.moPick(ids.length)}</button>` : null}
+          ${tp.length ? html`<button class="btn sm p" onClick=${() => tplDo("once", tp)}>${t.moOnce(tp.length)}</button><button class="btn sm" onClick=${() => tplDo("off", tp)}>${t.moOff(tp.length)}</button>` : null}
+          ${f.code === "clash" ? html`<button class="btn sm" onClick=${goAgenda}>${t.agSee}</button>` : null}
+          <button class="btn sm" onClick=${async () => { if (await ask(t.moIgnQ(f.items.length))) load("monitor.ignore", { keys: f.items.map((i) => i.key) }); }}>${t.moIgnA}</button></div>
+        ${f.items.slice(0, 60).map((i) => { const id = i.ids.find((x) => have.has(x)); return html`<div key=${i.key} class="row" style="cursor:default"><button class="grow" style="all:unset;cursor:pointer;flex:1;min-width:0" onClick=${() => id && openTask(id)}><b>${i.title}</b>${i.n > 1 ? html`<span class="small muted"> · ${i.n}×</span>` : null}
+          <div class="small muted">${i.who.map(name).join(", ")}${i.due ? ` · ${fmt(i.due, L)}` : ""}${i.due2 ? ` → ${fmt(i.due2, L)}` : ""}${i.note ? ` · ${i.note}` : ""}</div></button>
+          <button class="btn sm" aria-label=${t.moIgn1} onClick=${() => load("monitor.ignore", { keys: [i.key] })}>${t.moIgn1}</button></div>`; })}
+        ${f.items.length > 60 ? html`<p class="small muted" style="padding:0 16px">+${f.items.length - 60}</p>` : null}</details>`; })}`;
 }
 
 function groupTasks(list) {

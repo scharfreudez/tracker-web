@@ -196,3 +196,11 @@ details.fold[open]>summary{border-bottom:1px solid var(--line)}
 .stickyf{position:sticky;top:52px;z-index:5}
 @keyframes flashbg{0%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:0 0 0 0 transparent}}
 .flash{animation:flashbg 1.6s ease-out}
+
+/* Bulk picker (22 Dec 2026) */
+.pkrow{flex-wrap:nowrap}
+.pkrow input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:var(--accent)}
+.pkrow.sub{padding-left:32px;cursor:pointer;background:var(--soft)}
+.pkbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:var(--bw,2px) solid var(--ink,var(--border));padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.pkin{max-width:1100px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+#picker{margin-bottom:140px}
