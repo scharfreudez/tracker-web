@@ -1,3 +1,4 @@
+:root{--ease-out:cubic-bezier(.23,1,.32,1)}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;line-height:1.5;font-variant-numeric:tabular-nums}
@@ -15,7 +16,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .hrow{display:flex;gap:12px;align-items:center;justify-content:space-between}
 .hmuted{color:var(--hmuted);font-size:12px}
 .tabs{display:flex;gap:4px;overflow-x:auto;margin:0;padding:4px;background:var(--ubg);border:var(--bw,1px) solid var(--uborder);border-radius:calc(var(--rc) + 4px);scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
-.tab{flex:1 0 auto;background:none;border:0;border-radius:var(--rc);color:var(--utext);padding:8px 14px;min-height:40px;font-weight:700;font-size:13.5px;white-space:nowrap;transition:background .15s,color .15s}
+.tab{flex:1 0 auto;background:none;border:0;border-radius:var(--rc);color:var(--utext);padding:8px 14px;min-height:40px;font-weight:700;font-size:13.5px;white-space:nowrap;transition:background .2s var(--ease-out),color .2s var(--ease-out),scale .16s var(--ease-out)}
 .tab:hover:not(.on){background:rgba(128,128,128,.16)}
 .tab.on{background:var(--surface);color:var(--accent);box-shadow:0 1px 3px rgba(20,10,40,.10)}
 .badge{margin-left:6px;background:var(--badgebg);color:var(--badgetext);border-radius:999px;padding:0 7px;font-size:12px}
@@ -44,7 +45,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .p-info{background:var(--pi-bg);color:var(--pi-fg)}
 .p-changed{background:var(--surface);color:var(--text2);border:1px solid var(--strongborder)}
 .late{color:var(--danger);font-weight:600}
-.btn{position:relative;overflow:hidden;border-radius:var(--rc);padding:0 14px;min-height:44px;font-weight:600;background:var(--surface);color:var(--text);border:var(--bw,1px) solid var(--ink,var(--inputborder));box-shadow:var(--bshadow,none);transition:transform .12s,box-shadow .12s,filter .12s}
+.btn{position:relative;overflow:hidden;border-radius:var(--rc);padding:0 14px;min-height:44px;font-weight:600;background:var(--surface);color:var(--text);border:var(--bw,1px) solid var(--ink,var(--inputborder));box-shadow:var(--bshadow,none);transition:transform .16s var(--ease-out),scale .16s var(--ease-out),box-shadow .16s var(--ease-out),filter .2s var(--ease-out)}
 .btn:hover{filter:brightness(.97)}
 .btn.p{background:var(--btnbg,var(--accent));color:var(--btnfg,var(--onaccent));border-color:var(--ink,var(--accent))}
 .btn.d{color:var(--danger);border-color:var(--dangerline)}
@@ -135,27 +136,35 @@ td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
 }
 .card{scroll-margin-top:76px}
 
-/* ---------- click animations ---------- */
+/* ---------- motion (25 Dec 2026): ease-out, 200-300 ms, press .96 without spring ---------- */
 .btn:active{transform:translate(1px,2px);box-shadow:none}
-.fx-ripple{position:absolute;border-radius:999px;pointer-events:none;background:currentColor;opacity:.28;transform:scale(0);animation:fxRipple .55s ease-out forwards}
+.chip,.fab,.sheetopt,.metric,.calc,.dot{transition:scale .16s var(--ease-out)}
+@media (prefers-reduced-motion:no-preference){.btn:active,.chip:active,.tab:active,.fab:active,.sheetopt:active,button.metric:active,.calc:active,.dot:active{scale:.96}}
+.fx-ripple{position:absolute;border-radius:999px;pointer-events:none;background:currentColor;opacity:.28;transform:scale(0);animation:fxRipple .3s var(--ease-out) forwards}
 @keyframes fxRipple{to{transform:scale(1);opacity:0}}
-.fx-shake{animation:fxShake .45s cubic-bezier(.36,.07,.19,.97)}
+.fx-shake{animation:fxShake .3s var(--ease-out)}
 @keyframes fxShake{10%,90%{transform:translateX(-1px)}20%,80%{transform:translateX(3px)}30%,50%,70%{transform:translateX(-6px) rotate(-1deg)}40%,60%{transform:translateX(6px) rotate(1deg)}}
-.fx-jelly{animation:fxJelly .5s}
-@keyframes fxJelly{30%{transform:scale(1.18,.84)}45%{transform:scale(.88,1.1)}60%{transform:scale(1.06,.95)}80%{transform:scale(.98,1.02)}100%{transform:scale(1)}}
-.fx-pop{animation:fxPop .35s cubic-bezier(.34,1.56,.64,1)}
-@keyframes fxPop{0%{transform:scale(.86)}100%{transform:scale(1)}}
-.fx-twirl{animation:fxTwirl .5s cubic-bezier(.34,1.56,.64,1)}
-@keyframes fxTwirl{from{transform:rotate(-180deg) scale(.7)}to{transform:rotate(0) scale(1)}}
-.fx-spin span{display:inline-block;animation:fxSpin .5s cubic-bezier(.34,1.56,.64,1)}
+.fx-spin span{display:inline-block;animation:fxSpin .3s var(--ease-out)}
 @keyframes fxSpin{from{transform:rotate(0)}to{transform:rotate(180deg)}}
-.fx-sweep{background-image:linear-gradient(100deg,transparent 30%,var(--accentsoft) 50%,transparent 70%);background-size:250% 100%;animation:fxSweep .6s ease-out}
+.fx-sweep{background-image:linear-gradient(100deg,transparent 30%,var(--accentsoft) 50%,transparent 70%);background-size:250% 100%;animation:fxSweep .3s var(--ease-out)}
 @keyframes fxSweep{from{background-position:120% 0}to{background-position:-40% 0}}
-.fx-bit{position:fixed;z-index:60;width:8px;height:8px;border-radius:2px;pointer-events:none;animation:fxBit .9s cubic-bezier(.2,.7,.3,1) forwards}
+/* confetti and stamp are the "done" celebration: longer than 300 ms on purpose */
+.fx-bit{position:fixed;z-index:60;width:8px;height:8px;border-radius:2px;pointer-events:none;animation:fxBit .9s var(--ease-out) forwards}
 @keyframes fxBit{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--rot));opacity:0}}
-.fx-stamp{position:fixed;z-index:60;pointer-events:none;font-weight:900;font-size:22px;line-height:1;padding:8px 12px;border-radius:12px;border:3px solid currentColor;color:var(--successtext);background:var(--successbg);animation:fxStamp .9s cubic-bezier(.34,1.56,.64,1) forwards}
+.fx-stamp{position:fixed;z-index:60;pointer-events:none;font-weight:900;font-size:22px;line-height:1;padding:8px 12px;border-radius:12px;border:3px solid currentColor;color:var(--successtext);background:var(--successbg);animation:fxStamp .9s var(--ease-out) forwards}
 @keyframes fxStamp{0%{transform:translate(-50%,-50%) scale(2.2) rotate(-14deg);opacity:0}35%{transform:translate(-50%,-50%) scale(1) rotate(-8deg);opacity:1}75%{opacity:1}100%{transform:translate(-50%,-90%) scale(.95) rotate(-8deg);opacity:0}}
-@media (prefers-reduced-motion:reduce){.fx-ripple,.fx-bit,.fx-stamp{display:none}.fx-shake,.fx-jelly,.fx-pop,.fx-twirl,.fx-sweep,.fx-spin span{animation:none}}
+/* enter: bottom sheets slide up; desktop modals stay centred. The app has no popover menu any more. */
+.sheetbg{animation:fadeIn .2s var(--ease-out)}
+.sheetbg>.sheet{animation:drawerIn .3s var(--ease-out)}
+.pkbar{animation:drawerIn .25s var(--ease-out)}
+@media (min-width:701px){.sheetbg>.sheet{animation:modalIn .25s var(--ease-out)}}
+.toast{animation:riseIn .2s var(--ease-out)}
+#detail{animation:riseIn .24s var(--ease-out)}
+@keyframes fadeIn{from{opacity:0}}
+@keyframes drawerIn{from{translate:0 100%}}
+@keyframes modalIn{from{opacity:0;scale:.96}}
+@keyframes riseIn{from{opacity:0;translate:0 8px}}
+@media (prefers-reduced-motion:reduce){.fx-ripple,.fx-bit,.fx-stamp{display:none}.fx-shake,.fx-sweep,.fx-spin span,.sheetbg,.sheetbg>.sheet,.pkbar,.toast,#detail{animation:none}}
 
 /* one action at a time: buttons look disabled while a request runs */
 body.busy .btn{opacity:.55;pointer-events:none;cursor:progress}

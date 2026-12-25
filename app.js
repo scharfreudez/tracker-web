@@ -1,10 +1,10 @@
-import { html, render, useState, useEffect, useMemo, useErrorBoundary } from "./vendor/preact-htm.js?v=6";
+import { html, render, useState, useEffect, useLayoutEffect, useMemo, useErrorBoundary } from "./vendor/preact-htm.js?v=6";
 
 // Web fonts load without blocking the first paint (enabled here because CSP blocks inline handlers).
 try { const f = document.getElementById("gfonts"); if (f) f.media = "all"; } catch {}
 
 // Public settings only (no secrets).
-const CFG = { api: "https://hxnfvmhtrwrfdevcrqus.supabase.co/functions/v1/tracker/api", bot: "SyapBos_bot", version: "34" };
+const CFG = { api: "https://hxnfvmhtrwrfdevcrqus.supabase.co/functions/v1/tracker/api", bot: "SyapBos_bot", version: "35" };
 const TG_HASH = (() => { try { return new URLSearchParams(location.hash.slice(1)).get("tgWebAppData") || ""; } catch { return ""; } })();
 const tga = () => (window.Telegram && window.Telegram.WebApp) || null;
 // Inside Telegram the in-app browser ignores <a download>. Use Telegram's own download (Bot API 8.0+),
@@ -104,6 +104,7 @@ function fxRipple(el, e) {
   s.style.left = (e.clientX || r.left + r.width / 2) - r.left - d / 2 + "px"; s.style.top = (e.clientY || r.top + r.height / 2) - r.top - d / 2 + "px";
   el.appendChild(s); setTimeout(() => s.remove(), 600);
 }
+// Press feedback (scale .96) is CSS only; these are the extra effects per kind of control.
 if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.addEventListener("click", (e) => {
   const el = e.target.closest && e.target.closest("button, summary, a.chip, a.btn");
   if (!el || el.disabled) return;
@@ -112,12 +113,27 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.addEventLi
   else if (kind === "stamp") { fxStamp(el); fxRipple(el, e); }
   else if (kind === "shake") fxClass(el, "fx-shake");
   else if (el.classList.contains("fab")) fxClass(el, "fx-spin");
-  else if (el.classList.contains("tab")) fxClass(el, "fx-pop");
-  else if (el.tagName === "SUMMARY") fxClass(el, "fx-twirl");
-  else if (el.classList.contains("chip")) fxClass(el, "fx-jelly");
   else if (el.classList.contains("row")) fxClass(el, "fx-sweep");
   else if (el.classList.contains("btn")) fxRipple(el, e);
 }, true);
+// iOS (including Telegram's webview) only applies :active when a touch listener exists.
+document.addEventListener("touchstart", () => {}, { passive: true });
+
+// ---------- enter: list items fade up one after another, 50 ms apart ----------
+const EASE_OUT = "cubic-bezier(.23,1,.32,1)";
+function staggerIn(root) {
+  if (!root || !root.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const picked = [];
+  for (const el of root.querySelectorAll(".metric, .warn, .card, .row")) {
+    if (el.classList.contains("card") && el.querySelector(".row, .metric")) continue; // its rows move instead
+    if (picked.some((p) => p.contains(el))) continue;
+    const r = el.getBoundingClientRect();
+    if (r.height > 0 && r.bottom > 0 && r.top < innerHeight) picked.push(el);
+  }
+  // Only what is on screen moves; anything past the tenth item arrives with the tenth.
+  picked.forEach((el, i) => el.animate([{ opacity: 0, translate: "0 8px" }, { opacity: 1, translate: "0 0" }],
+    { duration: 240, delay: Math.min(i, 9) * 50, easing: EASE_OUT, fill: "backwards" }));
+}
 
 // ---------- text ----------
 const T = {
@@ -551,6 +567,9 @@ function App() {
     } finally { act.busy = false; document.body.classList.remove("busy"); }
   };
   const setPrefs = (nl, nt) => { store.set("tt_lang", nl); store.set("tt_theme", nt); setL(nl); setTheme(nt); call("me.prefs", { lang: nl, theme: nt }).catch(() => {}); };
+
+  // Runs on the first screen and on each tab change, not when data refreshes after an action.
+  useLayoutEffect(() => { staggerIn(document.querySelector(".layout > .main")); }, [phase === "boot" || !d, tab, msub]);
 
   if (phase === "boot") return html`<p class="wrap">${t.loading}</p>`;
   if (phase === "login") return html`<${Login} L=${L} error=${loginErr} onSession=${() => { setLoginErr(""); setPhase("boot"); load(); }} />`;
