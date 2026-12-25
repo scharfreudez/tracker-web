@@ -4,7 +4,7 @@ import { html, render, useState, useEffect, useLayoutEffect, useMemo, useErrorBo
 try { const f = document.getElementById("gfonts"); if (f) f.media = "all"; } catch {}
 
 // Public settings only (no secrets).
-const CFG = { api: "https://hxnfvmhtrwrfdevcrqus.supabase.co/functions/v1/tracker/api", bot: "SyapBos_bot", version: "35" };
+const CFG = { api: "https://hxnfvmhtrwrfdevcrqus.supabase.co/functions/v1/tracker/api", bot: "SyapBos_bot", version: "36" };
 const TG_HASH = (() => { try { return new URLSearchParams(location.hash.slice(1)).get("tgWebAppData") || ""; } catch { return ""; } })();
 const tga = () => (window.Telegram && window.Telegram.WebApp) || null;
 // Inside Telegram the in-app browser ignores <a download>. Use Telegram's own download (Bot API 8.0+),
@@ -290,6 +290,8 @@ Object.assign(T.en, {
   xlUndoNote: "Only the uploader or an admin can undo, within 7 days.", xlTitle: "Upload Excel",
 });
 Object.assign(T.en.errs, { xl_empty: "No rows are ready to save." });
+Object.assign(T.id.errs, { title: "Judul wajib, maks 120 karakter.", "topic/date/time": "Isi topik, tanggal, dan jam rapat.", "date/time": "Isi tanggal dan jam.", "name/position": "Isi nama dan pilih posisi.", "id/position": "Pilih orang dan posisinya.", position: "Isi nama posisi, seksi, dan level.", rule: "Isi pesan, jam, jadwal, dan penerima aturan.", holiday: "Isi tanggal, nama, dan jenis hari libur.", share: "Isi angka 0,05 sampai 1.", url: "Alamat harus diawali https://" });
+Object.assign(T.en.errs, { title: "Title is required, max 120 characters.", "topic/date/time": "Fill in the meeting topic, date and time.", "date/time": "Fill in the date and time.", "name/position": "Write the name and pick a position.", "id/position": "Pick the person and position.", position: "Write the position name, section and level.", rule: "Fill in the message, time, schedule and audience.", holiday: "Fill in the date, name and type of the holiday.", share: "Use a number from 0.05 to 1.", url: "The address must start with https://" });
 // Inside Telegram the browser's confirm() may be blocked: use Telegram's own dialog there.
 const ask = (msg) => { const w = tga(); if (w && w.initData && w.showConfirm && w.isVersionAtLeast && w.isVersionAtLeast("6.2")) return new Promise((r) => { try { w.showConfirm(msg, r); } catch { r(confirm(msg)); } }); return Promise.resolve(confirm(msg)); };
 const wd = (date, n, hol) => { let d = date, k = 0; for (let i = 0; i < 40 && k < n; i++) { const x = new Date(d + "T00:00:00Z"); x.setUTCDate(x.getUTCDate() + 1); d = x.toISOString().slice(0, 10); const w = x.getUTCDay(); if (w && w !== 6 && !hol.has(d)) k++; } return d; };

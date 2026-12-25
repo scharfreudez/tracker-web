@@ -180,6 +180,7 @@ details.fold[open]>summary{border-bottom:1px solid var(--line)}
 .calc.today{border-color:var(--accent)}
 .calc.sel{background:var(--btnbg,var(--accent));color:var(--btnfg,var(--on-accent,#fff))}
 .calc.hol span{color:var(--danger)}
+.calc.sel.hol span{color:inherit}
 .calc .dot{width:5px;height:5px;border-radius:50%;background:var(--accent);display:block}
 .calc.sel .dot{background:currentColor}
 .calgrid.sm{gap:1px}
