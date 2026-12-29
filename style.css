@@ -51,6 +51,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .btn.d{color:var(--danger);border-color:var(--dangerline)}
 .btn.sm{min-height:36px;font-size:12.5px;padding:0 10px}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
+.lk{background:none;border:0;padding:0 2px;min-height:36px;font:inherit;font-size:13px;font-weight:600;color:var(--accent);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.lks{column-gap:16px}
+.lkt{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+body.busy .lk{opacity:.5;pointer-events:none}
 .chip{position:relative;border-radius:999px;padding:0 12px;min-height:40px;font-size:13px;font-weight:600;background:var(--soft);color:var(--text);border:var(--bw,1px) solid var(--ink,var(--border))}
 .chip:hover{border-color:var(--strongborder)}
 .chip.on{background:var(--btnbg,var(--accent));color:var(--btnfg,var(--onaccent));border-color:var(--ink,var(--accent))}
