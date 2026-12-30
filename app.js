@@ -4,7 +4,7 @@ import { html, render, useState, useEffect, useLayoutEffect, useRef, useMemo, us
 try { const f = document.getElementById("gfonts"); if (f) f.media = "all"; } catch {}
 
 // Public settings only (no secrets).
-const CFG = { api: "https://hxnfvmhtrwrfdevcrqus.supabase.co/functions/v1/tracker/api", bot: "SyapBos_bot", version: "39" };
+const CFG = { api: "https://hxnfvmhtrwrfdevcrqus.supabase.co/functions/v1/tracker/api", bot: "SyapBos_bot", version: "40" };
 const TG_HASH = (() => { try { return new URLSearchParams(location.hash.slice(1)).get("tgWebAppData") || ""; } catch { return ""; } })();
 const tga = () => (window.Telegram && window.Telegram.WebApp) || null;
 // Inside Telegram the in-app browser ignores <a download>. Use Telegram's own download (Bot API 8.0+),
@@ -583,6 +583,8 @@ function App() {
       catch (e) { setLoginErr(e.message === "not_linked" ? T[L].notLinked : T[L].errLoad); setPhase("login"); return; }
     }
     if (!store.get("tt_session")) { setPhase("login"); return; }
+    const n = new URLSearchParams(location.search).get("n");
+    if (n) call("notif.open", { n }).catch(() => {});
     await load();
   })(); }, []);
 
@@ -1541,24 +1543,29 @@ function Performa({ d, me, name, posName, ppl }) {
   const ranked = people.filter((x) => x.r.due).sort((a, b) => b.r.pct - a.r.pct || b.r.due - a.r.due);
   const rest = people.filter((x) => !x.r.due);
   const bar = (p) => html`<span class="pbar"><i style=${`width:${p}%`} class=${"h-" + heat(p)}></i></span>`;
-  const items = view === "sec" ? secs : ranked;
+  const taps = people.map((x) => { const r = rows.find((y) => y.id === x.id); return { ...x, sent: r?.sent || 0, tapped: r?.tapped || 0 }; }).filter((x) => x.sent).map((x) => ({ ...x, pct: Math.round((x.tapped / x.sent) * 100) })).sort((a, b) => b.pct - a.pct || b.sent - a.sent);
+  const items = view === "sec" ? secs : view === "per" ? ranked : taps;
   const cur = wide ? items.find((x) => view + x.id === openP) || items[0] : null;
   const nums = (r) => STATS().map(([f, l]) => html`<div><span>${l}</span><b>${r[f]}</b></div>`);
+  const tapNums = (x) => [[say("Terkirim", "Sent"), x.sent], [say("Diketuk", "Tapped"), x.tapped]].map(([l, v]) => html`<div><span>${l}</span><b>${v}</b></div>`);
+  const since = d.notifSince ? say(`Dicatat sejak ${fmtD(d.notifSince, "id")}.`, `Recorded since ${fmtD(d.notifSince, "en")}.`) : say("Pencatatan baru dimulai, belum ada notifikasi yang tercatat.", "Recording has just started; no notifications yet.");
   const row = (x, sub, pct) => { const on = wide ? !!cur && cur.id === x.id : openP === view + x.id; return html`<div class="pitem" key=${view + x.id}>
     <button class="pline" aria-expanded=${on} onClick=${() => setOpenP(!wide && on ? null : view + x.id)}>
       ${x.p ? html`<${Ava} n=${x.title} />` : null}<span class="pname"><b>${x.title}</b><span class="small muted">${sub}</span></span>${pct === null ? null : html`${bar(pct)}<b class="ppct">${pct}%</b>`}</button>
-    ${on && !wide ? html`<div class="pmore">${nums(x.r)}</div>` : null}</div>`; };
+    ${on && !wide ? html`<div class="pmore">${view === "tap" ? tapNums(x) : nums(x.r)}</div>` : null}</div>`; };
   const nothing = say("Belum ada tugas jatuh tempo", "No tasks due yet");
   return html`<div class="perf" ref=${root}>
     <section class="card psum">${all.due ? html`<b class="huge"><${Num} v=${all.pct} suf="%" /></b><span class="small muted">${say("tepat waktu, 35 hari terakhir.", "on time, last 35 days.")} ${all.late} ${say("terlambat", "late")}, ${all.overdue_open} ${say("masih terbuka", "still open")}.</span>` : html`<span class="small muted">${nothing}.</span>`}</section>
-    ${team ? html`<div class="ftabs" role="group" aria-label=${say("Tampilan performa", "Performance view")}>${[["sec", say("Per seksi", "By section")], ["per", say("Per orang", "By person")]].map(([k, l]) => html`<button class=${"chip" + (view === k ? " on" : "")} aria-pressed=${view === k} onClick=${() => { setView(k); setOpenP(null); }}>${l}</button>`)}</div>
+    ${team ? html`<div class="ftabs" role="group" aria-label=${say("Tampilan performa", "Performance view")}>${[["sec", say("Per seksi", "By section")], ["per", say("Per orang", "By person")], ["tap", say("Notifikasi", "Notifications")]].map(([k, l]) => html`<button class=${"chip" + (view === k ? " on" : "")} aria-pressed=${view === k} onClick=${() => { setView(k); setOpenP(null); }}>${l}</button>`)}</div>
     <div class="psplit"><section class="card flush plist">
       ${view === "sec" ? secs.map((x) => row(x, x.r.due ? `${x.r.late} ${say("terlambat", "late")}` : nothing, x.r.due ? x.r.pct : null)) : null}
       ${view === "per" ? html`${ranked.map((x) => row(x, `${x.r.late} ${say("terlambat", "late")}`, x.r.pct))}${rest.length ? html`<p class="rest">${nothing}: ${rest.map((x) => x.title).join(", ")}.</p>` : null}` : null}
+      ${view === "tap" ? html`<p class="rest">${since}</p>${taps.map((x) => row(x, say(`${x.tapped} dari ${x.sent} diketuk`, `${x.tapped} of ${x.sent} tapped`), x.pct))}` : null}
     </section>
-    ${cur ? html`<aside class="card ppane" aria-label="Detail" key=${view + cur.id}><h2>${cur.title}</h2>${cur.r.due ? html`<div class="pmore">${nums(cur.r)}</div>` : html`<p class="small muted">${nothing}.</p>`}</aside>` : null}</div>` : null}
+    ${cur ? html`<aside class="card ppane" aria-label="Detail" key=${view + cur.id}><h2>${cur.title}</h2>${view === "tap" ? html`<div class="pmore">${tapNums(cur)}</div>` : cur.r.due ? html`<div class="pmore">${nums(cur.r)}</div>` : html`<p class="small muted">${nothing}.</p>`}</aside>` : null}</div>` : null}
     <details class="how"><summary>${say("Cara hitung", "How it is calculated")}</summary>
       <p><b>${say("% tepat waktu:", "% on time:")}</b> ${say("sama dengan KPI di halaman Laporan: tugas yang selesai sebelum atau pada deadline, dibagi tugas yang jatuh tempo dalam 35 hari terakhir.", "the same as the KPI on the Report page: tasks finished on or before the deadline, divided by tasks that came due in the last 35 days.")}</p>
+      ${team ? html`<p><b>${say("Notifikasi:", "Notifications:")}</b> ${say("pesan bot yang salah satu tombolnya ditekan, dibagi pesan bot bertombol yang terkirim dalam 35 hari terakhir. Telegram tidak memberi tanda dibaca, jadi pesan yang hanya dibaca tidak terhitung.", "bot messages where one of the buttons was pressed, divided by the bot messages with buttons sent in the last 35 days. Telegram gives no read receipts, so a message that was only read is not counted.")}</p>` : null}
       ${team ? html`<p><b>${say("Per seksi:", "By section:")}</b> ${say("gabungan angka orang di seksi itu. Tugas yang dikerjakan beberapa orang terhitung untuk tiap orang.", "the figures of the people in that section added together. A task shared by several people counts for each of them.")}</p>` : null}</details>
   </div>`;
 }
