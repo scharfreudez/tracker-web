@@ -577,3 +577,15 @@ html[data-tone=slate] #g-mine:has(.row),html[data-tone=slate] #g-mine2:has(.row)
 html[data-tone=slate] #g-mine:has(.row)>.ghead h2,html[data-tone=slate] #g-mine2:has(.row)>.ghead h2,html[data-tone=slate] #g-teamover summary h2,html[data-tone=slate] #g-teamover summary,html[data-tone=slate] #g-teamover summary span{color:#2F4F4F!important}
 html[data-tone=slate] #g-mine:has(.row)>.ghead>span,html[data-tone=slate] #g-mine2:has(.row)>.ghead>span,html[data-tone=slate] #g-teamover summary>span{background:#E3B505;color:#2F4F4F!important;border-radius:999px;padding:1px 9px;font-weight:700}
 html[data-tone=slate] .late,html[data-tone=slate] .due-today{background:#E3B505;color:#2F4F4F!important;border-radius:6px;padding:1px 7px;width:fit-content;align-self:flex-start;justify-self:start}
+
+/* v41: the rail already lists the views on wide screens; the floating Add opens a little faster */
+@media (min-width:1200px) and (min-height:541px){:where(html[data-theme=hub]) .main .vmenu{display:none}}
+:where(html[data-theme=hub]) .dial,:where(html[data-theme=hub]) .dialbg{--slow:2}
+/* v42 */
+:where(html[data-theme=hub]) .ontime{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 4px;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+:where(html[data-theme=hub]) .ontime .meter{flex:1}
+:where(html[data-theme=hub]) .calday{border-radius:10px}
+html[data-theme=hub] [style*="border-radius:var(--rc)"]{border-radius:12px!important}
+:where(html[data-theme=hub]) .rowq>.row{padding-right:4px!important}
+:where(html[data-theme=hub]) .layout>.pane{padding-bottom:84px}
+:where(html[data-theme=hub]) .perf .metrics{margin:0}

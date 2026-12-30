@@ -221,3 +221,76 @@ details.fold[open]>summary{border-bottom:1px solid var(--line)}
 
 /* leave status "Approved": the row label colour was overriding the chip text, which made it unreadable */
 .kv span.chip.on:first-child,.chip.on .muted{color:var(--btnfg,var(--onaccent))}
+
+/* v41 (30 Dec 2026): Kelola view menu, one-row search, action colours */
+.vbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;position:relative;z-index:7}
+.vmenu{position:relative;z-index:2}
+.vbtn{min-width:148px;display:inline-flex;align-items:center;gap:10px;text-align:left;overflow:visible}
+.chev{display:inline-block;transition:rotate 200ms var(--ease-out)}
+[aria-expanded=true]>.chev{rotate:180deg}
+.vpop{position:absolute;left:0;top:calc(100% + 6px);width:260px;padding:6px;display:flex;flex-direction:column;gap:2px;background:var(--surface);color:var(--text);border:var(--bw,1px) solid var(--ink,var(--border));border-radius:var(--r);box-shadow:var(--shadow,0 10px 30px rgba(20,10,40,.16));transform-origin:0 0;animation:vpopIn 200ms var(--ease-out)}
+.vopt{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 10px;border:0;border-radius:var(--rc);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;transition:scale 200ms var(--ease-out);animation:riseIn 200ms var(--ease-out) backwards}
+.vopt:hover,.vopt:focus-visible{background:var(--soft)}
+.vopt.on{font-weight:800}
+.vopt:active{scale:.96}
+.vtick{width:16px;flex:none}
+.srow{display:flex;gap:6px;align-items:center}.srow>input{flex:1;min-width:0}
+.advb{flex:none;display:inline-flex;align-items:center;gap:6px}
+.advf{display:flex;flex-direction:column;gap:8px;animation:riseIn 240ms var(--ease-out)}
+@media (max-width:700px){.advf .fgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.advb.has .chev{display:none}}
+.agrow{padding:8px 16px;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.pktop{position:sticky;top:0;z-index:4;background:var(--surface);padding:8px 16px;align-items:center}
+.pkinfo{margin:0;padding:8px 16px}
+#picker:has(.pktop){overflow:clip;margin-bottom:0}
+html[data-theme] .btn.d{background:#C62828;color:#fff;border-color:var(--ink,#C62828)}
+html[data-theme] .btn.g{background:#0B6B3A;color:#fff;border-color:var(--ink,#0B6B3A)}
+html[data-theme] .btn.w{background:#FFD8A8;color:#5C2B00;border-color:var(--ink,#E8A65A)}
+html[data-theme=hub] .btn.d{border-color:#C62828}html[data-theme=hub] .btn.g{border-color:#0B6B3A}html[data-theme=hub] .btn.w{border-color:#E8A65A}
+.lk.d{color:var(--danger)}
+@keyframes vpopIn{from{opacity:0;scale:.96}}
+@media (prefers-reduced-motion:reduce){.vpop,.vopt,.advf{animation:none}.chev{transition:none}}
+/* v42 (30 Dec 2026): audit per role. Actions first, optional parts closed, nothing hidden far down */
+details.more{border:2px dashed var(--strongborder);border-radius:min(var(--rc),14px);background:var(--soft)}
+details.more>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 12px;font-size:13.5px}
+details.more>summary::-webkit-details-marker{display:none}
+details.more .plus{display:grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;background:var(--btnbg,var(--accent));color:var(--btnfg,var(--onaccent));font-size:13px;transition:rotate 200ms var(--ease-out)}
+details.more[open]>summary .plus{rotate:45deg}
+details.more em{margin-left:auto;font-style:normal;font-size:12px;color:var(--text2);text-align:right}
+.morein{display:flex;flex-direction:column;gap:8px;padding:4px 12px 12px;animation:riseIn 240ms var(--ease-out)}
+.rowq{display:flex;align-items:center;gap:8px;padding-right:12px;border-top:1px solid var(--line)}
+.rowq>.row{flex:1;min-width:0;border-top:0}
+.rowq>.btn{flex:none}
+.row.req{cursor:default;flex-wrap:wrap}.row.req>.grow{flex:1 1 200px}
+.rq{align-self:flex-start;font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--soft);color:var(--text2);border:1px solid var(--strongborder)}
+.mops{display:flex;flex-direction:column;gap:8px}.mops:has(.softbox){flex:1 1 100%}
+.softbox{background:var(--soft);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.moreb{padding:10px 16px;border-top:1px solid var(--line)}
+.cbi{display:flex;justify-content:space-between;gap:8px;width:100%;min-height:40px;align-items:center;padding:0;border:0;background:none;color:inherit;font:inherit;font-size:13px;text-align:left;cursor:pointer}
+.ftabs{display:flex;gap:6px;flex-wrap:wrap}.ftabs .chip span{opacity:.8;margin-left:3px}
+.metrics.m3{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.mlink{text-align:left;font:inherit;color:inherit;cursor:pointer}.mlink:disabled{cursor:default;opacity:1}
+.golink{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.vbar{z-index:7}
+.kh{font-size:15px;margin:4px 0 0}
+.shead{display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:-16px;background:var(--surface);z-index:2;padding:6px 0}
+.sheetbg .sheet{color:var(--text)}
+.addsheet{gap:12px}.addsheet .card{border:0;box-shadow:none;padding:0;background:none}.addform{display:flex;flex-direction:column;gap:10px}
+.addsheet #newlead>.kv,.addsheet #evform>h2,.addsheet #meetform>h2,.addsheet #lvform>.ghead{display:none}
+body:has(.addsheet) .toast,body:has(.sheetbg) .toast{position:fixed;top:8px;left:12px;right:12px;z-index:60}
+.metric>.small:first-child{white-space:normal}
+.ptab .btn.d,.cal .btn.d{background:var(--surface)!important;color:#C62828!important;border-color:#C62828!important}
+html[data-theme=dark] .ptab .btn.d,html[data-theme=dark] .cal .btn.d{color:#FF9A92!important;border-color:#FF9A92!important}
+.xpand{scroll-margin-top:12px}
+/* phones: the floating Add is a round icon, so it covers as little of the list as possible */
+@media (max-width:899px){.fab{width:52px;padding:0;justify-content:center;font-size:20px}.fab .fabt,.dfab .dtext{display:none}.dfab{width:52px;padding:0!important;justify-content:center}}
+@media (max-width:700px){
+  .ptab table{min-width:0!important;display:block}.ptab thead{display:none}.ptab tbody{display:block}
+  .ptab tr{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+  .ptab td{display:block;padding:0;border:0;text-align:left!important;white-space:normal!important}
+  .ptab td:nth-child(1){flex:1 1 30%}.ptab td:nth-child(2){flex:1 1 60%}.ptab td:nth-child(2) select{width:100%}
+  .ptab td:last-child{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px}
+  .ptab td:empty{display:none}
+}
+/* tables with buttons in the last column: that column stays in view while the rest scrolls sideways */
+#s-tasks .tblw td:last-child,#s-leave .tblw td:last-child,#s-hol .tblw td:last-child{position:sticky;right:0;background:var(--surface)}
+@media (prefers-reduced-motion:reduce){.morein{animation:none}}
