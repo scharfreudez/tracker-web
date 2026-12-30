@@ -218,3 +218,6 @@ details.fold[open]>summary{border-bottom:1px solid var(--line)}
 .pkbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:var(--bw,2px) solid var(--ink,var(--border));padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
 .pkin{max-width:1100px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
 #picker{margin-bottom:140px}
+
+/* leave status "Approved": the row label colour was overriding the chip text, which made it unreadable */
+.kv span.chip.on:first-child,.chip.on .muted{color:var(--btnfg,var(--onaccent))}
